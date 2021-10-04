@@ -24,8 +24,6 @@ namespace Vcon
         IRmqConnectionProvider _rmqConnectionProvider; // IDisposable 
         IJsonHandler _jsonHandler;
 
-        //SessionHandler _sessionHandler;
-
         ISubscriptionsList _subscriptionsList;
         SortedList<Int64, Subscription> _udpTransferList;
 
@@ -222,22 +220,20 @@ namespace Vcon
                                     {
                                         // Subscription
                                         _periodicDataList[subscription.SessionId].Add(new ObjdirResponseAndSubscription(response, subscription, (timestampBefore+timestampAfter)/2));
-
                                         _udpTransferList.Add(DateTime.FromFileTimeUtc(key).AddMilliseconds(subscription.Period).ToFileTime(), subscription);
-
-                                        //_udpTransferList.Add(DateTime.Now.AddMilliseconds(subscription.Period).ToFileTime(), subscription);
                                     }
                                     else
                                     {
                                         // Direct Request
                                         _cq.Enqueue(new ObjdirResponseAndSubscription(response, subscription, (timestampBefore + timestampAfter) / 2));
-                                        _ = Task.Run(() => EmtyTheQueueAsync());
+                                        _ = Task.Run(() => EmptyTheQueue());
                                     }
                                 }
                                 else
                                 {
                                     if (subscription.Id != 0)
                                     {
+                                        // Subscription
                                         _udpTransferList.Add(DateTime.Now.AddMilliseconds(subscription.Period).ToFileTime(), subscription);
                                     }
                                 }
@@ -257,7 +253,9 @@ namespace Vcon
             }
         }
 
-        public void EmtyTheQueueAsync()
+        // Send VconDirectResponse
+        // Called whenever there is one
+        public void EmptyTheQueue()
         {
             while (_cq.IsEmpty == false)
             {
@@ -270,6 +268,8 @@ namespace Vcon
             }
         }
 
+        // Send PeriodicData
+        // Called by Timer thread
         public void SendPeriodicData(object sessionId)
         {
             string _sessionId = (string)sessionId;

@@ -75,10 +75,10 @@ namespace Vcon.Rmq
                 _channel.QueueDeclare(queue: QueueName, durable: false, exclusive: true, autoDelete: true, arguments: null);
                 Log.Information($"RMQ: Declared queue \"{QueueName}\"");
 
-                _channel.QueueBindNoWait(queue: QueueName, exchange: ExchangeName, routingKey: RoutingKeyControl, arguments: null);
-                _channel.QueueBindNoWait(queue: QueueName, exchange: ExchangeName, routingKey: RoutingKeyDirectRequest, arguments: null);
-                _channel.QueueBindNoWait(queue: QueueName, exchange: ExchangeName, routingKey: RoutingKeySubscribeRequest, arguments: null);
-                _channel.QueueBindNoWait(queue: QueueName, exchange: ExchangeName, routingKey: RoutingKeyUnsubscribeRequest, arguments: null);
+                _channel.QueueBind(queue: QueueName, exchange: ExchangeName, routingKey: RoutingKeyControl, arguments: null);
+                _channel.QueueBind(queue: QueueName, exchange: ExchangeName, routingKey: RoutingKeyDirectRequest, arguments: null);
+                _channel.QueueBind(queue: QueueName, exchange: ExchangeName, routingKey: RoutingKeySubscribeRequest, arguments: null);
+                _channel.QueueBind(queue: QueueName, exchange: ExchangeName, routingKey: RoutingKeyUnsubscribeRequest, arguments: null);
                 Log.Information($"RMQ: Queue bindings set up.");
 
                 _consumer = new EventingBasicConsumer(_channel);
@@ -109,7 +109,7 @@ namespace Vcon.Rmq
                     }
                 };
 
-                _channel.BasicConsume(queue: QueueName, autoAck: true, consumer: _consumer);
+                string consumerTag = _channel.BasicConsume(queue: QueueName, autoAck: true, consumer: _consumer);
 
                 _channel.ConfirmSelect();
                 _channel.BasicReturn += (model, ea) =>
@@ -166,8 +166,11 @@ namespace Vcon.Rmq
 
         public void Disconnect()
         {
-            _connection?.Dispose();
+            _channel?.Close();
+            _connection?.Close();
+
             _channel?.Dispose();
+            _connection?.Dispose();
 
             _connection = null;
             _channel = null;

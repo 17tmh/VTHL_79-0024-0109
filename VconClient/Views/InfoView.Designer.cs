@@ -34,9 +34,9 @@ namespace VconClient.Views
             this.info3Label = new System.Windows.Forms.Label();
             this.closeButton = new System.Windows.Forms.Button();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.info4Label = new System.Windows.Forms.Label();
+            this.info5Label = new System.Windows.Forms.Label();
             this.info6Label = new System.Windows.Forms.Label();
-            this.info7Label = new System.Windows.Forms.Label();
-            this.info8Label = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -88,41 +88,41 @@ namespace VconClient.Views
             this.pictureBox1.TabIndex = 5;
             this.pictureBox1.TabStop = false;
             // 
+            // info4Label
+            // 
+            this.info4Label.Location = new System.Drawing.Point(27, 180);
+            this.info4Label.Name = "info4Label";
+            this.info4Label.Size = new System.Drawing.Size(264, 19);
+            this.info4Label.TabIndex = 8;
+            this.info4Label.Text = "info4";
+            this.info4Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
+            // 
+            // info5Label
+            // 
+            this.info5Label.Location = new System.Drawing.Point(27, 205);
+            this.info5Label.Name = "info5Label";
+            this.info5Label.Size = new System.Drawing.Size(264, 19);
+            this.info5Label.TabIndex = 9;
+            this.info5Label.Text = "info5";
+            this.info5Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
+            // 
             // info6Label
             // 
-            this.info6Label.Location = new System.Drawing.Point(27, 180);
+            this.info6Label.Location = new System.Drawing.Point(27, 230);
             this.info6Label.Name = "info6Label";
             this.info6Label.Size = new System.Drawing.Size(264, 19);
-            this.info6Label.TabIndex = 8;
+            this.info6Label.TabIndex = 10;
             this.info6Label.Text = "info6";
             this.info6Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            // 
-            // info7Label
-            // 
-            this.info7Label.Location = new System.Drawing.Point(27, 205);
-            this.info7Label.Name = "info7Label";
-            this.info7Label.Size = new System.Drawing.Size(264, 19);
-            this.info7Label.TabIndex = 9;
-            this.info7Label.Text = "info7";
-            this.info7Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            // 
-            // info8Label
-            // 
-            this.info8Label.Location = new System.Drawing.Point(27, 230);
-            this.info8Label.Name = "info8Label";
-            this.info8Label.Size = new System.Drawing.Size(264, 19);
-            this.info8Label.TabIndex = 10;
-            this.info8Label.Text = "info8";
-            this.info8Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
             // 
             // InfoView
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(319, 303);
-            this.Controls.Add(this.info8Label);
-            this.Controls.Add(this.info7Label);
             this.Controls.Add(this.info6Label);
+            this.Controls.Add(this.info5Label);
+            this.Controls.Add(this.info4Label);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.closeButton);
             this.Controls.Add(this.info3Label);
@@ -134,7 +134,6 @@ namespace VconClient.Views
             this.Name = "InfoView";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "VCON Test Client Info";
-            this.Shown += new System.EventHandler(this.InfoView_Shown);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
 
@@ -146,8 +145,8 @@ namespace VconClient.Views
         private System.Windows.Forms.Label info3Label;
         private System.Windows.Forms.Button closeButton;
         private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.Label info4Label;
+        private System.Windows.Forms.Label info5Label;
         private System.Windows.Forms.Label info6Label;
-        private System.Windows.Forms.Label info7Label;
-        private System.Windows.Forms.Label info8Label;
     }
 }

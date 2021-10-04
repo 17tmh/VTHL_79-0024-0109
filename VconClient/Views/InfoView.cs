@@ -25,12 +25,14 @@ namespace VconClient.Views
 
         public void ShowUp()
         {
+            Icon = Resources.voith_logo_icon;
+
             info1Label.Text = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyProductAttribute>().Product;
             info2Label.Text = $"Version {Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion}";
             info3Label.Text = $"HL_EL: {Resources.HlelNumber}";
-            info6Label.Text = $"{Resources.Authors}";
-            info7Label.Text = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCompanyAttribute>().Company;
-            info8Label.Text = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>().Copyright;
+            info4Label.Text = $"{Resources.Authors}";
+            info5Label.Text = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCompanyAttribute>().Company;
+            info6Label.Text = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>().Copyright;
 
             ShowDialog();
         }
@@ -38,11 +40,6 @@ namespace VconClient.Views
         private void closeButton_Click(object sender, EventArgs e)
         {
             Close();
-        }
-
-        private void InfoView_Shown(object sender, EventArgs e)
-        {
-            Icon = Resources.voith_logo_icon;
         }
     }
 }

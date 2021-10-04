@@ -8,7 +8,8 @@ using VthlLibrary.Hs4;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages;
 using VthlLibrary.Vcon.VconEventArgs;
-
+using System.Threading;
+using RabbitMQ.Client.Exceptions;
 
 namespace VconClient.Presenters
 {
@@ -18,9 +19,6 @@ namespace VconClient.Presenters
         IInfoPresenter _infoPresenter;
         IRmqCredentialsPresenter _rmqCredentialsPresenter;
         IRmqConnectionProvider _rmqConnectionProvider;
-
-        bool _keepWaiting;
-        object _keepWaitingLock;
 
         public IMainView GetMainView()
         {
@@ -33,12 +31,6 @@ namespace VconClient.Presenters
             _infoPresenter = infoPresenter;
             _rmqCredentialsPresenter = rmqCredentialsPresenter;
             _rmqConnectionProvider = rmqConnectionProvider;
-
-            _keepWaitingLock = new object();
-            lock(_keepWaitingLock)
-            {
-                _keepWaiting = true;
-            }
 
             SubscribeToEvents();
             PrintWelcomeMessage();
@@ -168,10 +160,8 @@ namespace VconClient.Presenters
                     _mainView.SetConnectDisconnectButtonsEnable(true, false);
                 }
             };
-            
-          
+
             // RmqCredentialsPresenter
-            _rmqCredentialsPresenter.RmqConnectionParametersAvailable += async (sender, ea) => await PrintWaitingMessageAsync(sender, ea);
             _rmqCredentialsPresenter.RmqConnectionParametersAvailable += async (sender, ea) => await EstablishConnectionAsync(sender, ea);
 
             // RmqConnectionProvider
@@ -181,9 +171,7 @@ namespace VconClient.Presenters
 
                 sb.AppendLine("RMQ: Status received");
                 sb.AppendLine("=======================");
-                //string message = JsonConvert.SerializeObject(e.Status, Formatting.Indented);
-                string message = e.Status.SerializeToJson(true);
-                sb.AppendLine(message);
+                sb.AppendLine(e.Status.SerializeToJson(true));
                 sb.AppendLine("=======================");
 
                 _mainView.ReceiveBoxAppendLine(sb.ToString());
@@ -195,9 +183,7 @@ namespace VconClient.Presenters
 
                 sb.AppendLine("RMQ: DirectResponse received");
                 sb.AppendLine("=======================");
-                //string message = JsonConvert.SerializeObject(e.DirectResponse, Formatting.Indented);
-                string message = e.DirectResponse.SerializeToJson(true);
-                sb.AppendLine(message);
+                sb.AppendLine(e.DirectResponse.SerializeToJson(true));
                 sb.AppendLine("====== Timing ======");
 
                 sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(e.DirectResponse.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {e.DirectResponse.ObjDirFrame.Data}");
@@ -213,9 +199,7 @@ namespace VconClient.Presenters
 
                 sb.AppendLine("RMQ: PeriodicData received");
                 sb.AppendLine("=======================");
-                //string message = JsonConvert.SerializeObject(e.PeriodicData, Formatting.Indented);
-                string message = e.PeriodicData.SerializeToJson(true);
-                sb.AppendLine(message);
+                sb.AppendLine(e.PeriodicData.SerializeToJson(true));
                 sb.AppendLine("====== Timing ======");     
 
                 foreach (var item in e.PeriodicData.Data)
@@ -233,9 +217,7 @@ namespace VconClient.Presenters
 
                 sb.AppendLine("RMQ: SubscribeResponse received");
                 sb.AppendLine("=======================");
-                //string message = JsonConvert.SerializeObject(e.SubscribeResponse, Formatting.Indented);
-                string message = e.SubscribeResponse.SerializeToJson(true);
-                sb.AppendLine(message);
+                sb.AppendLine(e.SubscribeResponse.SerializeToJson(true));
                 sb.AppendLine("=======================");
 
                 _mainView.ReceiveBoxAppendLine(sb.ToString());
@@ -247,65 +229,69 @@ namespace VconClient.Presenters
 
                 sb.AppendLine("RMQ: UnsubscribeResponse received");
                 sb.AppendLine("=======================");
-                //string message = JsonConvert.SerializeObject(e.UnsubscribeResponse, Formatting.Indented);
-                string message = e.UnsubscribeResponse.SerializeToJson(true);
-                sb.AppendLine(message);
+                sb.AppendLine(e.UnsubscribeResponse.SerializeToJson(true));
                 sb.AppendLine("=======================");
 
                 _mainView.ReceiveBoxAppendLine(sb.ToString());
             };
         }
 
-        private async Task PrintWaitingMessageAsync(object sender, ConnectEventArgs ea)
-        {
-            while (true)
-            {
-                await Task.Delay(500);
-                //Thread.Sleep(500); // Not working, otherwise this function would be synchronous.
-                lock (_keepWaitingLock)
-                {
-                    if (_keepWaiting == false)
-                    {
-                        _keepWaiting = true;
-                        break; // Leave the while loop
-                    }
-                }
-                _mainView.ReceiveBoxAppendLine($"Trying to connect ...");
-                //_mainView.OutputBoxAppendLine($"Trying to connect ... from {Thread.CurrentThread.ManagedThreadId}"); // Executed by the UI thread!
-            }
-        }
-
         private async Task EstablishConnectionAsync(object sender, ConnectEventArgs ea)
         {
-            await Task.Run(() =>
-            {
-                _mainView.SetConnectDisconnectButtonsEnable(false, false);
-                _rmqConnectionProvider.SetParameters(ea.HostName,
-                                                     ea.UserName,
-                                                     ea.Password,
-                                                     ea.VirtualHost,
-                                                     ea.ExchangeName,
-                                                     ea.SessionId);
+            CancellationTokenSource cts = new CancellationTokenSource(); // CancellationTokenSource is thread-safe!
 
+            Task SetUpConnection = Task.Run(() =>
+            {
                 try
                 {
+                    _mainView.SetConnectDisconnectButtonsEnable(false, false);
+                    _rmqConnectionProvider.SetParameters(ea.HostName,
+                                                         ea.UserName,
+                                                         ea.Password,
+                                                         ea.VirtualHost,
+                                                         ea.ExchangeName,
+                                                         ea.SessionId);
+
                     _rmqConnectionProvider.Connect();
+                    //cts.Cancel();
                     _mainView.ReceiveBoxAppendLine($"RMQ: Connection established. Declared queue \"{_rmqConnectionProvider.SessionId}\" with bindings.");
                     _mainView.SetConnectDisconnectButtonsEnable(false, true);
                 }
-                catch (Exception ex)
+                catch (BrokerUnreachableException ex)
                 {
-                    _mainView.ReceiveBoxAppendLine($"RMQ: Error occurred. Error message:");
+                    //cts.Cancel();
+                    _mainView.ReceiveBoxAppendLine($"RMQ: Error occurred while connecting:");
                     _mainView.ReceiveBoxAppendLine(ex.Message);
                     _mainView.SetConnectDisconnectButtonsEnable(true, false);
                     _rmqConnectionProvider.Disconnect();
                 }
-
-                lock (_keepWaitingLock)
+                catch (Exception ex)
                 {
-                    _keepWaiting = false;
+                    _mainView.ReceiveBoxAppendLine(ex.ToString());
+                }
+                finally
+                {
+                    cts.Cancel();
                 }
             });
+
+            Task ShowThatYouAreAlive = Task.Run(async () => {
+                do
+                {
+                    try
+                    {
+                        _mainView.ReceiveBoxAppendLine($"RMQ: Trying to connect ...");
+                        await Task.Delay(TimeSpan.FromMilliseconds(500), cts.Token); // Delay is terminated by cts
+                    }
+                    catch (TaskCanceledException){}
+                    catch (Exception ex)
+                    {
+                        _mainView.ReceiveBoxAppendLine(ex.ToString());
+                    }
+                } while (cts.Token.IsCancellationRequested == false);
+            });
+
+            await Task.WhenAll(new Task[] { SetUpConnection, ShowThatYouAreAlive });
         }
     }
 }

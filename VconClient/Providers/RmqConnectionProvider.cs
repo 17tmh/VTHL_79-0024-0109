@@ -79,7 +79,7 @@ namespace VconClient.Providers
         {
             // Compose connection string
             _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{Vhost}");
-
+            //_connectionFactory.RequestedHeartbeat = TimeSpan.Zero;
             // Create connection and model
             _connection = _connectionFactory.CreateConnection();
             _channel = _connection.CreateModel();
@@ -88,11 +88,11 @@ namespace VconClient.Providers
             _channel.QueueDeclare(queue: SessionId, durable: false, exclusive: true, autoDelete: true, arguments: null);
 
             // Bind to queue with routing keys
-            _channel.QueueBindNoWait(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.status", arguments: null);
-            _channel.QueueBindNoWait(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.direct-response", arguments: null);
-            _channel.QueueBindNoWait(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.subscribe-response", arguments: null);
-            _channel.QueueBindNoWait(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.periodic-data", arguments: null);
-            _channel.QueueBindNoWait(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.unsubscribe-response", arguments: null);
+            _channel.QueueBind(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.status", arguments: null);
+            _channel.QueueBind(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.direct-response", arguments: null);
+            _channel.QueueBind(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.subscribe-response", arguments: null);
+            _channel.QueueBind(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.periodic-data", arguments: null);
+            _channel.QueueBind(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.unsubscribe-response", arguments: null);
 
             _consumer = new EventingBasicConsumer(_channel);
             _consumer.Received += (model, ea) =>
@@ -146,15 +146,14 @@ namespace VconClient.Providers
                 }
             };
 
+
+            _channel.BasicConsume(queue: SessionId, autoAck: true, consumer: _consumer);
+
             _channel.ConfirmSelect();
             _channel.BasicReturn += (model, ea) =>
             {
                 BasicReturnEvent?.Invoke(model, ea);
             };
-
-            _channel.BasicConsume(queue: SessionId,
-                         autoAck: true,
-                         consumer: _consumer);
 
             _connection.ConnectionShutdown += (sender, ea) =>
              {
@@ -164,8 +163,11 @@ namespace VconClient.Providers
 
         public void Disconnect()
         {
-            _connection?.Dispose();
+            _channel?.Close();
+            _connection?.Close();
+            
             _channel?.Dispose();
+            _connection?.Dispose();
 
             _connection = null;
             _channel = null;
