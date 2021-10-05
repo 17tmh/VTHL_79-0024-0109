@@ -24,5 +24,6 @@ namespace VthlLibrary.Vcon.Messages
             Header = new Header(GetType().Name, VconBase.ClientToVcon, VconBase.SessionIdForConstructor);
             RequestStatus = true;
         }
+
     }
 }

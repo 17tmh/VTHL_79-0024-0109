@@ -205,11 +205,9 @@ namespace VconClient.Providers
                     {
                         case ControlAndStatusRequest:
                             rk = VconControlRoutingKey;
-                            //rk = $"{VconBase.CommandRoutingKeyPrefix}.{vconMessage.GetType().Name}";
                             break;
                         case ObjectRequest:
                             rk = VconDirectRequestRoutingKey;
-                            //rk = $"{VconBase.CommandRoutingKeyPrefix}.{vconMessage.GetType().Name}";
                             break;
                         case ObjectSubscribeRequest:
                                 rk = VconSubscribeRequestRoutingKey;

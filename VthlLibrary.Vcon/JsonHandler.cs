@@ -92,7 +92,7 @@ namespace VthlLibrary.Vcon
                         if (header.TryGetProperty("Type", out JsonElement type))
                         {
                             typeAsString = $"{ typeof(ControlAndStatusRequest).Namespace}.{ type.GetString()}";
-                            typeAsType = typeof(ControlAndStatusRequest).Assembly.GetType(typeAsString);
+                            typeAsType = typeof(ControlAndStatusRequest).Assembly.GetType(typeAsString, true);
 
                             if (_vconMessageSchemas[typeAsType].Validate(jsonDocument.RootElement).IsValid)
                             {
@@ -105,13 +105,13 @@ namespace VthlLibrary.Vcon
                     }
                 }
             }
-            catch (InvalidOperationException)
-            {
-                result = ParsingResult.VconMessageSyntaxError;
-            }
             catch (JsonException)
             {
                 result = ParsingResult.JsonSyntaxError;
+            }
+            catch (Exception)
+            {
+                result = ParsingResult.VconMessageSyntaxError;
             }
 
             return result;
