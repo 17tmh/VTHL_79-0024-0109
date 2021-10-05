@@ -43,10 +43,10 @@ namespace VthlLibrary.Vcon
             _vconMessageSchemas.Add(typeof(ObjectRequest), ObjectRequest.MessageSchema);
             _vconMessageSchemas.Add(typeof(ObjectResponse), ObjectResponse.MessageSchema);
             _vconMessageSchemas.Add(typeof(ObjectSubscribeRequest), ObjectSubscribeRequest.MessageSchema);
-            _vconMessageSchemas.Add(typeof(SubscribeResponse), new JsonSchemaBuilder().FromType(typeof(SubscribeResponse)).AdditionalProperties(false));
+            _vconMessageSchemas.Add(typeof(SubscribeResponse), SubscribeResponse.MessageSchema);
             _vconMessageSchemas.Add(typeof(SubscriptionDataAsync), new JsonSchemaBuilder().FromType(typeof(SubscriptionDataAsync)).AdditionalProperties(false));
-            _vconMessageSchemas.Add(typeof(UnsubscribeRequest), new JsonSchemaBuilder().FromType(typeof(UnsubscribeRequest)).AdditionalProperties(false));
-            _vconMessageSchemas.Add(typeof(UnsubscribeResponse), new JsonSchemaBuilder().FromType(typeof(UnsubscribeResponse)).AdditionalProperties(false));
+            _vconMessageSchemas.Add(typeof(UnsubscribeRequest), UnsubscribeRequest.MessageSchema);
+            _vconMessageSchemas.Add(typeof(UnsubscribeResponse), UnsubscribeResponse.MessageSchema);
 
 
             //foreach (var type in _vconMessageTypesList)

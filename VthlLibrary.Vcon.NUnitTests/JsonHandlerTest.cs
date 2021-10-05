@@ -44,7 +44,7 @@ namespace VthlLibrary.Vcon.NUnitTests
             _vconSubscribeRequest = new ObjectSubscribeRequest(new ObjectAccess(ObjectAccess.IdentifierRead, 0x2000, 0, 0), 100);
             _vconSubscribeResponse = new SubscribeResponse(sesssionId, true, "none", 1);
             _vconPeriodicData = new SubscriptionDataAsync(sesssionId, new List<VconFrameAndTimeAndId>());
-            _vconUnsubscribeRequest = new UnsubscribeRequest();
+            _vconUnsubscribeRequest = new UnsubscribeRequest(1);
             _vconUnsubscribeResponse = new UnsubscribeResponse(sesssionId, true, "none", 1);
 
             _exampleList.Add(_vconControl);

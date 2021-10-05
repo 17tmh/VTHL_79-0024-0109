@@ -8,8 +8,8 @@ namespace VthlLibrary.Vcon
         public const string ClientToVcon = "FromClientToVcon";
         public const string SessionIdForConstructor = "SessionIdDefault";
 
-        //public const string EventRoutingKeyPrefix = "Vcon.Event";
-        //public const string CommandRoutingKeyPrefix = "Vcon.Command";
+        public const string EventRoutingKeyPrefix = "Vcon.Event";
+        public const string CommandRoutingKeyPrefix = "Vcon.Command";
 
     }
 }

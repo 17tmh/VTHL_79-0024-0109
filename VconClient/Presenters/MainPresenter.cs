@@ -88,7 +88,7 @@ namespace VconClient.Presenters
 
             _mainView.LoadUnsubscribeButtonClicked += (_, _) =>
             {
-                UnsubscribeRequest control = new UnsubscribeRequest();
+                UnsubscribeRequest control = new UnsubscribeRequest(1);
                 _mainView.SendBoxSetText(control.SerializeToJson(true));
             };
 
