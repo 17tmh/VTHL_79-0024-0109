@@ -19,13 +19,12 @@ namespace VconClient.Views
         event EventHandler<StringEventArgs> LoadSubscribeButtonClicked;
         event EventHandler<StringEventArgs> LoadDirectRequestButtonClicked;
 
-        void ReceiveBoxAppendLine(string s);
-        void ReceiveBoxAppend(string s);
-        void ReceiveBoxClear();
-
         void SendBoxClear();
         void SendBoxSetText(string s);
 
+        void ReceiveBoxAppendLine(string s);
+        void ReceiveBoxAppend(string s);
+        void ReceiveBoxClear();
 
         void ReceiveDataBoxClear();
         void ReceiveDataBoxAppendLine(string s);

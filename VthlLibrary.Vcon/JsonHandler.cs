@@ -80,24 +80,34 @@ namespace VthlLibrary.Vcon
         {
             ParsingResult result = ParsingResult.VconMessageSyntaxError;
             output = default;
+            string typeAsString;
+            Type typeAsType;
 
             try
             {
-                
                 using (JsonDocument jsonDocument = JsonDocument.Parse(json))
                 {
-                    
-                    foreach (var type in _vconMessageTypesList)
+                    if (jsonDocument.RootElement.TryGetProperty("Header", out JsonElement header))
                     {
-                        if (_vconMessageSchemas[type].Validate(jsonDocument.RootElement).IsValid)
+                        if (header.TryGetProperty("Type", out JsonElement type))
                         {
-                            // Validation okay, so deserialization should work.
-                            output = (IVconMessage)_deserialize.MakeGenericMethod(new[] { type }).Invoke(null, new[] { json, null });
-                            result = ParsingResult.ValidVconMessage;
-                            break;
+                            typeAsString = $"{ typeof(VconControl).Namespace}.Vcon{ type.GetString()}";
+                            typeAsType = typeof(VconControl).Assembly.GetType(typeAsString);
+
+                            if (_vconMessageSchemas[typeAsType].Validate(jsonDocument.RootElement).IsValid)
+                            {
+                                // Validation okay, so deserialization should work.
+                                output = (IVconMessage)_deserialize.MakeGenericMethod(new[] { typeAsType }).Invoke(null, new[] { json, null });
+                                result = ParsingResult.ValidVconMessage;
+                            }
+
                         }
                     }
                 }
+            }
+            catch (InvalidOperationException)
+            {
+                result = ParsingResult.VconMessageSyntaxError;
             }
             catch (JsonException)
             {
@@ -107,7 +117,10 @@ namespace VthlLibrary.Vcon
             return result;
         }
 
-        public Type[] GetTypesArray()
+
+
+
+public Type[] GetTypesArray()
         {
             return _vconMessageTypesList.ToArray();
         }

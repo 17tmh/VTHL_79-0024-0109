@@ -28,7 +28,7 @@ namespace VthlLibrary.Vcon.Messages
 
         public VconStatus(string sessionId, string vconVersion, List<UInt32> subscriptionIdList)
         {
-            Header = new VconHeader("VconStatus", VconBase.VconToClient, sessionId);
+            Header = new VconHeader("Status", VconBase.VconToClient, sessionId);
             VconVersion = vconVersion;
             SubscriptionIdList = subscriptionIdList;
         }

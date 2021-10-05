@@ -126,6 +126,7 @@ namespace VconClient.Presenters
                 }
             };
 
+            // RmqConnectionProvider
             _rmqConnectionProvider.SentMessage += (sender, ea) =>
             {
                 if (ea.MyType == typeof(VconControl) || ea.MyType == typeof(VconSubscribeRequest) || ea.MyType == typeof(VconUnsubscribeRequest))
@@ -161,10 +162,6 @@ namespace VconClient.Presenters
                 }
             };
 
-            // RmqCredentialsPresenter
-            _rmqCredentialsPresenter.RmqConnectionParametersAvailable += async (sender, ea) => await EstablishConnectionAsync(sender, ea);
-
-            // RmqConnectionProvider
             _rmqConnectionProvider.ReceivedStatus += (sender, e) => 
             {
                 StringBuilder sb = new StringBuilder();
@@ -234,6 +231,9 @@ namespace VconClient.Presenters
 
                 _mainView.ReceiveBoxAppendLine(sb.ToString());
             };
+
+            // RmqCredentialsPresenter
+            _rmqCredentialsPresenter.RmqConnectionParametersAvailable += async (sender, ea) => await EstablishConnectionAsync(sender, ea);
         }
 
         private async Task EstablishConnectionAsync(object sender, ConnectEventArgs ea)
@@ -253,13 +253,11 @@ namespace VconClient.Presenters
                                                          ea.SessionId);
 
                     _rmqConnectionProvider.Connect();
-                    //cts.Cancel();
                     _mainView.ReceiveBoxAppendLine($"RMQ: Connection established. Declared queue \"{_rmqConnectionProvider.SessionId}\" with bindings.");
                     _mainView.SetConnectDisconnectButtonsEnable(false, true);
                 }
                 catch (BrokerUnreachableException ex)
                 {
-                    //cts.Cancel();
                     _mainView.ReceiveBoxAppendLine($"RMQ: Error occurred while connecting:");
                     _mainView.ReceiveBoxAppendLine(ex.Message);
                     _mainView.SetConnectDisconnectButtonsEnable(true, false);

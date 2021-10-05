@@ -95,12 +95,6 @@ namespace Vcon.Udp
             return response;
         }
 
-        // Async
-        //public async Task<ObjDirResponse> SendAndReceiveAsync(ObjDirRequest objdirRequest)
-        //{
-
-        //}
-
         public void Dispose()
         {
             _udpSocket.Close();

@@ -199,6 +199,9 @@ namespace VconClient.Providers
                     string jsonstring = vconMessage.SerializeToJson();
                     var body = Encoding.UTF8.GetBytes(jsonstring);
                     
+
+
+
                     if(vconMessage is VconControl)
                     {
                         _channel.BasicPublish(exchange: ExchangeName, routingKey: VconControlRoutingKey, basicProperties: null, body: body, mandatory: true);

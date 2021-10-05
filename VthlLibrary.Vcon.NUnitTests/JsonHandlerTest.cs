@@ -97,7 +97,7 @@ namespace VthlLibrary.Vcon.NUnitTests
                     _jsonHandler.TryParseJson(json, out IVconMessage output);
 
                     sw.Stop();
-                    Console.WriteLine($"{_vconControl.GetType().Name}: {sw.GetUs()} us");
+                    Console.WriteLine($"{output.GetType().Name}: {sw.GetUs()} us");
 
                     // Compare
                     Assert.AreEqual(example.GetType(), output.GetType());
@@ -110,8 +110,6 @@ namespace VthlLibrary.Vcon.NUnitTests
         {
             for (int i = 0; i < 100; i++)
             {
-
-
                     // Serialize 
                     string json = _vconControl.SerializeToJson(true);
 
@@ -122,7 +120,7 @@ namespace VthlLibrary.Vcon.NUnitTests
                     _jsonHandler.TryParseJson(json, out VconControl output);
 
                     sw.Stop();
-                Console.WriteLine($"{_vconControl.GetType().Name}: {sw.GetUs()} us");
+                Console.WriteLine($"{output.GetType().Name}: {sw.GetUs()} us");
 
                 // Compare
                 Assert.AreEqual(_vconControl.GetType(), output.GetType());
