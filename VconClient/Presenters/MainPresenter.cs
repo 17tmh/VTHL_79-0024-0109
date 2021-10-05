@@ -82,15 +82,13 @@ namespace VconClient.Presenters
 
             _mainView.LoadControlButtonClicked += (_, _) =>
             {
-                ControlAndStatusRequest control = new ControlAndStatusRequest();
-                //_mainView.SendBoxSetText(JsonConvert.SerializeObject(control, Formatting.Indented));
+                ControlAndStatusRequest control = new ControlAndStatusRequest(true, true, 1234);
                 _mainView.SendBoxSetText(control.SerializeToJson(true));
             };
 
             _mainView.LoadUnsubscribeButtonClicked += (_, _) =>
             {
                 UnsubscribeRequest control = new UnsubscribeRequest();
-                //_mainView.SendBoxSetText(JsonConvert.SerializeObject(control, Formatting.Indented));
                 _mainView.SendBoxSetText(control.SerializeToJson(true));
             };
 

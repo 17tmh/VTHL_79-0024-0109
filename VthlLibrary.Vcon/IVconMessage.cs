@@ -5,6 +5,6 @@ namespace VthlLibrary.Vcon
 {
     public interface IVconMessage
     {
-        Header Header { get; set; }
+        Header Header { get; }
     }
 }

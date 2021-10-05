@@ -37,17 +37,29 @@ namespace VthlLibrary.Vcon
             _vconMessageTypesList.Add(typeof(UnsubscribeResponse));
 
             // Fill the dictionary using the types
-            foreach (var type in _vconMessageTypesList)
-            {
-                // Add AdditionalProperties = false !!!
-                JsonSchema schema = new JsonSchemaBuilder().FromType(type).AdditionalProperties(false);
-                _vconMessageSchemas.Add(type, schema);
-            }
+
+            _vconMessageSchemas.Add(typeof(ControlAndStatusRequest), ControlAndStatusRequest.MessageSchema);
+            _vconMessageSchemas.Add(typeof(ControlAndStatusResponse), ControlAndStatusResponse.MessageSchema);
+            _vconMessageSchemas.Add(typeof(ObjectRequest), new JsonSchemaBuilder().FromType(typeof(ObjectRequest)).AdditionalProperties(false));
+            _vconMessageSchemas.Add(typeof(ObjectResponse), new JsonSchemaBuilder().FromType(typeof(ObjectResponse)).AdditionalProperties(false));
+            _vconMessageSchemas.Add(typeof(ObjectSubscribeRequest), new JsonSchemaBuilder().FromType(typeof(ObjectSubscribeRequest)).AdditionalProperties(false));
+            _vconMessageSchemas.Add(typeof(SubscribeResponse), new JsonSchemaBuilder().FromType(typeof(SubscribeResponse)).AdditionalProperties(false));
+            _vconMessageSchemas.Add(typeof(SubscriptionDataAsync), new JsonSchemaBuilder().FromType(typeof(SubscriptionDataAsync)).AdditionalProperties(false));
+            _vconMessageSchemas.Add(typeof(UnsubscribeRequest), new JsonSchemaBuilder().FromType(typeof(UnsubscribeRequest)).AdditionalProperties(false));
+            _vconMessageSchemas.Add(typeof(UnsubscribeResponse), new JsonSchemaBuilder().FromType(typeof(UnsubscribeResponse)).AdditionalProperties(false));
+
+
+            //foreach (var type in _vconMessageTypesList)
+            //{
+            //    // Add AdditionalProperties = false !!!
+            //    JsonSchema schema = new JsonSchemaBuilder().FromType(type).AdditionalProperties(false);
+            //    _vconMessageSchemas.Add(type, schema);
+            //}
 
             _deserialize = typeof(JsonSerializer).GetMethod("Deserialize", 1, new Type[] { typeof(string), typeof(JsonSerializerOptions) });
         }
 
-        public ParsingResult TryParseJson<T>(string json, out T output)
+        public ParsingResult TryParseJson<T>(string json, out T output) where T : IVconMessage
         {
             ParsingResult result = ParsingResult.VconMessageSyntaxError;
             output = default;
@@ -58,19 +70,18 @@ namespace VthlLibrary.Vcon
                 {
                     if (_vconMessageSchemas[typeof(T)].Validate(jsonDocument.RootElement).IsValid)
                     {
-                        // Validation okay, so deserialization should work.
                         output = JsonSerializer.Deserialize<T>(json);
                         result = ParsingResult.ValidVconMessage;
-                    }
-                    else
-                    {
-                        result = ParsingResult.VconMessageSyntaxError;
                     }
                 }
             }
             catch (JsonException)
             {
                 result = ParsingResult.JsonSyntaxError;
+            }
+            catch (Exception)
+            {
+                result = ParsingResult.VconMessageSyntaxError;
             }
 
             return result;
@@ -79,28 +90,24 @@ namespace VthlLibrary.Vcon
         public ParsingResult TryParseJson(string json, out IVconMessage output)
         {
             ParsingResult result = ParsingResult.VconMessageSyntaxError;
-            output = default;
-            string typeAsString;
-            Type typeAsType;
+            output = null;
 
             try
             {
                 using (JsonDocument jsonDocument = JsonDocument.Parse(json))
                 {
-                    if (jsonDocument.RootElement.TryGetProperty("Header", out JsonElement header))
+                    if (jsonDocument.RootElement.TryGetProperty("Header", out JsonElement headerProperty))
                     {
-                        if (header.TryGetProperty("Type", out JsonElement type))
+                        if (headerProperty.TryGetProperty("Type", out JsonElement typeProperty))
                         {
-                            typeAsString = $"{ typeof(ControlAndStatusRequest).Namespace}.{ type.GetString()}";
-                            typeAsType = typeof(ControlAndStatusRequest).Assembly.GetType(typeAsString, true);
+                            string typeAsString = $"{ typeof(ControlAndStatusRequest).Namespace}.{typeProperty.GetString()}";
+                            Type typeAsType = typeof(ControlAndStatusRequest).Assembly.GetType(typeAsString, true);
 
                             if (_vconMessageSchemas[typeAsType].Validate(jsonDocument.RootElement).IsValid)
                             {
-                                // Validation okay, so deserialization should work.
                                 output = (IVconMessage)_deserialize.MakeGenericMethod(new[] { typeAsType }).Invoke(null, new[] { json, null });
                                 result = ParsingResult.ValidVconMessage;
                             }
-
                         }
                     }
                 }
