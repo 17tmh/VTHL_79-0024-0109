@@ -5,9 +5,9 @@ namespace VthlLibrary.Vcon.VconEventArgs
 {
     public class StatusEventArgs : EventArgs
     {
-        public VconStatus Status { get; private set; }
+        public ControlAndStatusResponse Status { get; private set; }
 
-        public StatusEventArgs(VconStatus status)
+        public StatusEventArgs(ControlAndStatusResponse status)
         {
             Status = status;
         }

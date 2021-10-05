@@ -5,9 +5,9 @@ namespace VthlLibrary.Vcon.VconEventArgs
 {
     public class SubscribeRequestEventArgs : EventArgs
     {
-        public VconSubscribeRequest SubscribeRequest { get; private set; }
+        public ObjectSubscribeRequest SubscribeRequest { get; private set; }
 
-        public SubscribeRequestEventArgs(VconSubscribeRequest subscribeRequest)
+        public SubscribeRequestEventArgs(ObjectSubscribeRequest subscribeRequest)
         {
             SubscribeRequest = subscribeRequest;
         }

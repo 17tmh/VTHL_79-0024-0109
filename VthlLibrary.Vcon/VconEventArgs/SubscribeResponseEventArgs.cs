@@ -5,9 +5,9 @@ namespace VthlLibrary.Vcon.VconEventArgs
 {
     public class SubscribeResponseEventArgs : EventArgs
     {
-        public VconSubscribeResponse SubscribeResponse { get; private set; }
+        public SubscribeResponse SubscribeResponse { get; private set; }
 
-        public SubscribeResponseEventArgs(VconSubscribeResponse subscribeResponse)
+        public SubscribeResponseEventArgs(SubscribeResponse subscribeResponse)
         {
             SubscribeResponse = subscribeResponse;
         }

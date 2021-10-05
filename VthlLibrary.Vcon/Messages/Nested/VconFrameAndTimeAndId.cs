@@ -2,19 +2,19 @@
 using System;
 using System.Text.Json.Serialization;
 
-namespace VthlLibrary.Vcon.Messages
+namespace VthlLibrary.Vcon.Messages.Nested
 {
     public class VconFrameAndTimeAndId
     {
         [Required]
-        public VconObjDirFrame ObjDirFrame { get; set; }
+        public ObjectAccess ObjDirFrame { get; set; }
         [Required]
         public Int64 Timestamp { get; set; }
         [Required]
         public UInt32 SubscriptionId { get; set; }
 
         [JsonConstructor]
-        public VconFrameAndTimeAndId(VconObjDirFrame objDirFrame, long timestamp, uint subscriptionId)
+        public VconFrameAndTimeAndId(ObjectAccess objDirFrame, long timestamp, uint subscriptionId)
         {
             ObjDirFrame = objDirFrame;
             Timestamp = timestamp;

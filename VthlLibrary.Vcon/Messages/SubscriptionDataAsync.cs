@@ -1,29 +1,30 @@
 ﻿using Json.Schema.Generation;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages
 {
-    public class VconPeriodicData : IVconMessage
+    public class SubscriptionDataAsync : IVconMessage
     {
         // Common header
         [Required]
-        public VconHeader Header { get; set; }
+        public Header Header { get; set; }
 
         // Message-specific data
         [Required]
         public List<VconFrameAndTimeAndId> Data { get; set; }
 
         [JsonConstructor]
-        public VconPeriodicData(VconHeader header, List<VconFrameAndTimeAndId> data)
+        public SubscriptionDataAsync(Header header, List<VconFrameAndTimeAndId> data)
         {
             Header = header;
             Data = data;
         }
 
-        public VconPeriodicData(string sessionId, List<VconFrameAndTimeAndId> data)
+        public SubscriptionDataAsync(string sessionId, List<VconFrameAndTimeAndId> data)
         {
-            Header = new VconHeader("PeriodicData", VconBase.VconToClient, sessionId);
+            Header = new Header(GetType().Name, VconBase.VconToClient, sessionId);
             Data = data;
         }
     }

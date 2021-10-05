@@ -133,27 +133,27 @@ namespace Vcon.Rmq
             var body = Encoding.UTF8.GetBytes(message);
             string sessionId = vconMessage.Header.SessionId;
 
-            if (vconMessage is VconStatus)
+            if (vconMessage is ControlAndStatusResponse)
             {
                 _channel.BasicPublish(exchange: ExchangeName, routingKey: $"vcon.event.{sessionId}.status", basicProperties: null, body: body, mandatory: true);
                 Log.Information("RMQ: Status sent.");
             }
-            else if (vconMessage is VconDirectResponse)
+            else if (vconMessage is ObjectResponse)
             {
                 _channel.BasicPublish(exchange: ExchangeName, routingKey: $"vcon.event.{sessionId}.direct-response", basicProperties: null, body: body, mandatory: true);
                 Log.Information("RMQ: DirectResponse sent.");
             }
-            else if (vconMessage is VconPeriodicData)
+            else if (vconMessage is SubscriptionDataAsync)
             {
                 _channel.BasicPublish(exchange: ExchangeName, routingKey: $"vcon.event.{sessionId}.periodic-data", basicProperties: null, body: body, mandatory: true);
                 Log.Information("RMQ: PeriodicData sent.");
             }
-            else if (vconMessage is VconSubscribeResponse)
+            else if (vconMessage is SubscribeResponse)
             {
                 _channel.BasicPublish(exchange: ExchangeName, routingKey: $"vcon.event.{sessionId}.subscribe-response", basicProperties: null, body: body, mandatory: true);
                 Log.Information("RMQ: SubscribeResponse sent.");
             }
-            else if (vconMessage is VconUnsubscribeResponse)
+            else if (vconMessage is UnsubscribeResponse)
             {
                 _channel.BasicPublish(exchange: ExchangeName, routingKey: $"vcon.event.{sessionId}.unsubscribe-response", basicProperties: null, body: body, mandatory: true);
                 Log.Information("RMQ: UnsubscribeResponse sent.");

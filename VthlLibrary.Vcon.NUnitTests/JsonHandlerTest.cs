@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Versioning;
 using VthlLibrary.Vcon.Messages;
+using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.NUnitTests
 {
@@ -16,15 +17,15 @@ namespace VthlLibrary.Vcon.NUnitTests
 
         List<IVconMessage> _exampleList = new List<IVconMessage>();
 
-        VconControl _vconControl;
-        VconStatus _vconStatus;
-        VconDirectRequest _vconDirectRequest;
-        VconDirectResponse _vconDirectResponse;
-        VconSubscribeRequest _vconSubscribeRequest;
-        VconSubscribeResponse _vconSubscribeResponse;
-        VconPeriodicData _vconPeriodicData;
-        VconUnsubscribeRequest _vconUnsubscribeRequest;
-        VconUnsubscribeResponse _vconUnsubscribeResponse;
+        ControlAndStatusRequest _vconControl;
+        ControlAndStatusResponse _vconStatus;
+        ObjectRequest _vconDirectRequest;
+        ObjectResponse _vconDirectResponse;
+        ObjectSubscribeRequest _vconSubscribeRequest;
+        SubscribeResponse _vconSubscribeResponse;
+        SubscriptionDataAsync _vconPeriodicData;
+        UnsubscribeRequest _vconUnsubscribeRequest;
+        UnsubscribeResponse _vconUnsubscribeResponse;
 
         [SetUp]
         public void Setup()
@@ -36,15 +37,15 @@ namespace VthlLibrary.Vcon.NUnitTests
             string sesssionId = "TestSession";
             string version = "TestVersion";
 
-            _vconControl = new VconControl();
-            _vconStatus = new VconStatus(sesssionId, version, new List<UInt32>());
-            _vconDirectRequest = new VconDirectRequest(1, 2, 3, 4);
-            _vconDirectResponse = new VconDirectResponse(sesssionId, new VconObjDirFrame(5, 6, 7, 8), 1234567890);
-            _vconSubscribeRequest = new VconSubscribeRequest(1, 2, 3, 4, 100);
-            _vconSubscribeResponse = new VconSubscribeResponse(sesssionId, true, "none", 1);
-            _vconPeriodicData = new VconPeriodicData(sesssionId, new List<VconFrameAndTimeAndId>());
-            _vconUnsubscribeRequest = new VconUnsubscribeRequest();
-            _vconUnsubscribeResponse = new VconUnsubscribeResponse(sesssionId, true, "none", 1);
+            _vconControl = new ControlAndStatusRequest();
+            _vconStatus = new ControlAndStatusResponse(sesssionId, version, new List<UInt32>());
+            _vconDirectRequest = new ObjectRequest(1, 2, 3, 4);
+            _vconDirectResponse = new ObjectResponse(sesssionId, new ObjectAccess(5, 6, 7, 8), 1234567890);
+            _vconSubscribeRequest = new ObjectSubscribeRequest(1, 2, 3, 4, 100);
+            _vconSubscribeResponse = new SubscribeResponse(sesssionId, true, "none", 1);
+            _vconPeriodicData = new SubscriptionDataAsync(sesssionId, new List<VconFrameAndTimeAndId>());
+            _vconUnsubscribeRequest = new UnsubscribeRequest();
+            _vconUnsubscribeResponse = new UnsubscribeResponse(sesssionId, true, "none", 1);
 
             _exampleList.Add(_vconControl);
             _exampleList.Add(_vconStatus);
@@ -117,7 +118,7 @@ namespace VthlLibrary.Vcon.NUnitTests
                     sw.Start();
 
                     // Deserialize
-                    _jsonHandler.TryParseJson(json, out VconControl output);
+                    _jsonHandler.TryParseJson(json, out ControlAndStatusRequest output);
 
                     sw.Stop();
                 Console.WriteLine($"{output.GetType().Name}: {sw.GetUs()} us");

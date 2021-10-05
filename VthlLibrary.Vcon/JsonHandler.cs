@@ -26,15 +26,15 @@ namespace VthlLibrary.Vcon
         public JsonHandler()
         {
             // Fill the list with types
-            _vconMessageTypesList.Add(typeof(VconControl));
-            _vconMessageTypesList.Add(typeof(VconStatus));
-            _vconMessageTypesList.Add(typeof(VconDirectRequest));
-            _vconMessageTypesList.Add(typeof(VconDirectResponse));
-            _vconMessageTypesList.Add(typeof(VconSubscribeRequest));
-            _vconMessageTypesList.Add(typeof(VconSubscribeResponse));
-            _vconMessageTypesList.Add(typeof(VconPeriodicData));
-            _vconMessageTypesList.Add(typeof(VconUnsubscribeRequest));
-            _vconMessageTypesList.Add(typeof(VconUnsubscribeResponse));
+            _vconMessageTypesList.Add(typeof(ControlAndStatusRequest));
+            _vconMessageTypesList.Add(typeof(ControlAndStatusResponse));
+            _vconMessageTypesList.Add(typeof(ObjectRequest));
+            _vconMessageTypesList.Add(typeof(ObjectResponse));
+            _vconMessageTypesList.Add(typeof(ObjectSubscribeRequest));
+            _vconMessageTypesList.Add(typeof(SubscribeResponse));
+            _vconMessageTypesList.Add(typeof(SubscriptionDataAsync));
+            _vconMessageTypesList.Add(typeof(UnsubscribeRequest));
+            _vconMessageTypesList.Add(typeof(UnsubscribeResponse));
 
             // Fill the dictionary using the types
             foreach (var type in _vconMessageTypesList)
@@ -91,8 +91,8 @@ namespace VthlLibrary.Vcon
                     {
                         if (header.TryGetProperty("Type", out JsonElement type))
                         {
-                            typeAsString = $"{ typeof(VconControl).Namespace}.Vcon{ type.GetString()}";
-                            typeAsType = typeof(VconControl).Assembly.GetType(typeAsString);
+                            typeAsString = $"{ typeof(ControlAndStatusRequest).Namespace}.{ type.GetString()}";
+                            typeAsType = typeof(ControlAndStatusRequest).Assembly.GetType(typeAsString);
 
                             if (_vconMessageSchemas[typeAsType].Validate(jsonDocument.RootElement).IsValid)
                             {

@@ -1,29 +1,30 @@
 ﻿using Json.Schema.Generation;
 using System;
 using System.Text.Json.Serialization;
+using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages
 {
-    public class  VconUnsubscribeRequest : IVconMessage
+    public class  UnsubscribeRequest : IVconMessage
     {
         // Common header
         [Required]
-        public VconHeader Header { get; set; }
+        public Header Header { get; set; }
 
         // Message-specific data
         [Required]
         public UInt32 SubscriptionId { get; set; }
 
         [JsonConstructor]
-        public VconUnsubscribeRequest(VconHeader header, uint subscriptionId)
+        public UnsubscribeRequest(Header header, uint subscriptionId)
         {
             Header = header;
             SubscriptionId = subscriptionId;
         }
 
-        public VconUnsubscribeRequest()
+        public UnsubscribeRequest()
         {
-            Header = new VconHeader("UnsubscribeRequest", VconBase.ClientToVcon, VconBase.SessionIdForConstructor);
+            Header = new Header(GetType().Name, VconBase.ClientToVcon, VconBase.SessionIdForConstructor);
             SubscriptionId = 1;
         }
     }

@@ -5,9 +5,9 @@ namespace VthlLibrary.Vcon.VconEventArgs
 {
     public class PeriodicDataEventArgs : EventArgs
     {
-        public VconPeriodicData PeriodicData { get; private set; }
+        public SubscriptionDataAsync PeriodicData { get; private set; }
 
-        public PeriodicDataEventArgs(VconPeriodicData periodicData)
+        public PeriodicDataEventArgs(SubscriptionDataAsync periodicData)
         {
             PeriodicData = periodicData;
         }

@@ -2,15 +2,16 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages
 
 {
-    public class VconStatus : IVconMessage
+    public class ControlAndStatusResponse : IVconMessage
     {
         // Common header
         [Required]
-        public VconHeader Header { get; set; }
+        public Header Header { get; set; }
 
         // Message-specific data
         [Required]
@@ -19,16 +20,16 @@ namespace VthlLibrary.Vcon.Messages
         public List<UInt32> SubscriptionIdList { get; set; }
 
         [JsonConstructor]
-        public VconStatus(VconHeader header, string vconVersion, List<uint> subscriptionIdList)
+        public ControlAndStatusResponse(Header header, string vconVersion, List<uint> subscriptionIdList)
         {
             Header = header;
             VconVersion = vconVersion;
             SubscriptionIdList = subscriptionIdList;
         }
 
-        public VconStatus(string sessionId, string vconVersion, List<UInt32> subscriptionIdList)
+        public ControlAndStatusResponse(string sessionId, string vconVersion, List<UInt32> subscriptionIdList)
         {
-            Header = new VconHeader("Status", VconBase.VconToClient, sessionId);
+            Header = new Header(GetType().Name, VconBase.VconToClient, sessionId);
             VconVersion = vconVersion;
             SubscriptionIdList = subscriptionIdList;
         }

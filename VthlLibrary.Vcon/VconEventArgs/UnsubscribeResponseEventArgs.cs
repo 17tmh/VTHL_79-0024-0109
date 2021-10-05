@@ -5,9 +5,9 @@ namespace VthlLibrary.Vcon.VconEventArgs
 {
     public class UnsubscribeResponseEventArgs : EventArgs
     {
-        public VconUnsubscribeResponse UnsubscribeResponse { get; private set; }
+        public UnsubscribeResponse UnsubscribeResponse { get; private set; }
 
-        public UnsubscribeResponseEventArgs(VconUnsubscribeResponse unsubscribeResponse)
+        public UnsubscribeResponseEventArgs(UnsubscribeResponse unsubscribeResponse)
         {
             UnsubscribeResponse = unsubscribeResponse;
         }

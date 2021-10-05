@@ -11,10 +11,12 @@ using Serilog.Sinks.SystemConsole.Themes;
 using VthlLibrary.Hs4;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages;
+using VthlLibrary.Vcon.Messages.Nested;
 using VthlLibrary.Vcon.VconEventArgs;
 using Vcon.Udp;
 using Vcon.Rmq;
 using Vcon.Properties;
+
 
 namespace Vcon
 {
@@ -72,9 +74,9 @@ namespace Vcon
             {
                 string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                if (_jsonHandler.TryParseJson<VconControl>(jsonMessage, out VconControl control) == ParsingResult.ValidVconMessage)
+                if (_jsonHandler.TryParseJson<ControlAndStatusRequest>(jsonMessage, out ControlAndStatusRequest control) == ParsingResult.ValidVconMessage)
                 {
-                    VconStatus status = new VconStatus(control.Header.SessionId, Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion, _subscriptionsList.GetSubscriptionIds());
+                    ControlAndStatusResponse status = new ControlAndStatusResponse(control.Header.SessionId, Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion, _subscriptionsList.GetSubscriptionIds());
 
                     //VconStatus status = new VconStatus(control.Header.SessionId, $"{Resources.MajorVersion}.{Resources.MinorVersion}", _sessionHandler.GetSubscriptionIds());
 
@@ -86,7 +88,7 @@ namespace Vcon
             {
                 string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                if (_jsonHandler.TryParseJson<VconDirectRequest>(jsonMessage, out VconDirectRequest directRequest) == ParsingResult.ValidVconMessage)
+                if (_jsonHandler.TryParseJson<ObjectRequest>(jsonMessage, out ObjectRequest directRequest) == ParsingResult.ValidVconMessage)
                 {
                     lock (_lockingObject)
                     {
@@ -100,7 +102,7 @@ namespace Vcon
             {
                 string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                if (_jsonHandler.TryParseJson<VconSubscribeRequest>(jsonMessage, out VconSubscribeRequest subscribeRequest) == ParsingResult.ValidVconMessage)
+                if (_jsonHandler.TryParseJson<ObjectSubscribeRequest>(jsonMessage, out ObjectSubscribeRequest subscribeRequest) == ParsingResult.ValidVconMessage)
                 {
                     Subscription subscription = new Subscription(subscribeRequest.ObjDirFrame, subscribeRequest.Period, subscribeRequest.Header.SessionId);
                     bool result;
@@ -121,7 +123,7 @@ namespace Vcon
                         }
                     }
 
-                    VconSubscribeResponse status = new VconSubscribeResponse(subscribeRequest.Header.SessionId, result, "", subscription.Id);
+                    SubscribeResponse status = new SubscribeResponse(subscribeRequest.Header.SessionId, result, "", subscription.Id);
                     _rmqConnectionProvider.Send(status);
                 }
             };
@@ -130,16 +132,16 @@ namespace Vcon
             {
                 string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                if (_jsonHandler.TryParseJson<VconUnsubscribeRequest>(jsonMessage, out VconUnsubscribeRequest unsubscribeRequest) == ParsingResult.ValidVconMessage)
+                if (_jsonHandler.TryParseJson<UnsubscribeRequest>(jsonMessage, out UnsubscribeRequest unsubscribeRequest) == ParsingResult.ValidVconMessage)
                 {
-                    VconUnsubscribeResponse unsubscribeResponse;
+                    UnsubscribeResponse unsubscribeResponse;
 
                     lock (_lockingObject)
                     {
                         if (_subscriptionsList.IsValidPair(unsubscribeRequest.Header.SessionId, unsubscribeRequest.SubscriptionId))
                         {
                             _subscriptionsList.TryRemoveSubscriptionById(unsubscribeRequest.SubscriptionId);
-                            unsubscribeResponse = new VconUnsubscribeResponse(unsubscribeRequest.Header.SessionId, true, "", unsubscribeRequest.SubscriptionId);
+                            unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, true, "", unsubscribeRequest.SubscriptionId);
 
                             if (_subscriptionsList.SessionIdUsed(unsubscribeRequest.Header.SessionId) == false)
                             {
@@ -151,7 +153,7 @@ namespace Vcon
                         }
                         else
                         {
-                            unsubscribeResponse = new VconUnsubscribeResponse(unsubscribeRequest.Header.SessionId, false, "Error", unsubscribeRequest.SubscriptionId);
+                            unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, false, "Error", unsubscribeRequest.SubscriptionId);
                         }
 
                     }
@@ -261,8 +263,8 @@ namespace Vcon
             {
                 if (_cq.TryDequeue(out ObjdirResponseAndSubscription objdirResponseAndSubscription))
                 {
-                    VconObjDirFrame vconObjDirFrame = new VconObjDirFrame(objdirResponseAndSubscription.ObjdirResponse.RequestResponseCode, objdirResponseAndSubscription.ObjdirResponse.Address, objdirResponseAndSubscription.ObjdirResponse.Index, objdirResponseAndSubscription.ObjdirResponse.Data);
-                    VconDirectResponse directResponse = new VconDirectResponse(objdirResponseAndSubscription.Subscription.SessionId, vconObjDirFrame, objdirResponseAndSubscription.Timestamp);
+                    ObjectAccess vconObjDirFrame = new ObjectAccess(objdirResponseAndSubscription.ObjdirResponse.RequestResponseCode, objdirResponseAndSubscription.ObjdirResponse.Address, objdirResponseAndSubscription.ObjdirResponse.Index, objdirResponseAndSubscription.ObjdirResponse.Data);
+                    ObjectResponse directResponse = new ObjectResponse(objdirResponseAndSubscription.Subscription.SessionId, vconObjDirFrame, objdirResponseAndSubscription.Timestamp);
                     _rmqConnectionProvider.Send(directResponse);
                 }
             }
@@ -280,13 +282,13 @@ namespace Vcon
 
                 foreach (var item in _periodicDataList[_sessionId])
                 {
-                    VconObjDirFrame vconObjDirFrame = new VconObjDirFrame(item.ObjdirResponse.RequestResponseCode, item.ObjdirResponse.Address, item.ObjdirResponse.Index, item.ObjdirResponse.Data);
+                    ObjectAccess vconObjDirFrame = new ObjectAccess(item.ObjdirResponse.RequestResponseCode, item.ObjdirResponse.Address, item.ObjdirResponse.Index, item.ObjdirResponse.Data);
                     data.Add(new VconFrameAndTimeAndId(vconObjDirFrame, item.Timestamp, item.Subscription.Id));
                 }
 
                 _periodicDataList[_sessionId].Clear();
 
-                VconPeriodicData periodicData = new VconPeriodicData(_sessionId, data);
+                SubscriptionDataAsync periodicData = new SubscriptionDataAsync(_sessionId, data);
                 _rmqConnectionProvider.Send(periodicData);
             }
         }

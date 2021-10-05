@@ -1,32 +1,33 @@
 ﻿using Json.Schema.Generation;
 using System;
 using System.Text.Json.Serialization;
+using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages
 {
-    public class VconDirectResponse : IVconMessage
+    public class ObjectResponse : IVconMessage
     {
         // Common header
         [Required]
-        public VconHeader Header { get; set; }
+        public Header Header { get; set; }
 
         // Message-specific data
         [Required]
-        public VconObjDirFrame ObjDirFrame { get; set; }
+        public ObjectAccess ObjDirFrame { get; set; }
         [Required]
         public Int64 Timestamp { get; set; }
 
         [JsonConstructor]
-        public VconDirectResponse(VconHeader header, VconObjDirFrame objDirFrame, long timestamp)
+        public ObjectResponse(Header header, ObjectAccess objDirFrame, long timestamp)
         {
             Header = header;
             ObjDirFrame = objDirFrame;
             Timestamp = timestamp;
         }
 
-        public VconDirectResponse(string sessionId, VconObjDirFrame objDirFrame, Int64 timestamp)
+        public ObjectResponse(string sessionId, ObjectAccess objDirFrame, Int64 timestamp)
         {
-            Header = new VconHeader("DirectResponse", VconBase.VconToClient, sessionId);
+            Header = new Header(GetType().Name, VconBase.VconToClient, sessionId);
             ObjDirFrame = objDirFrame;
             Timestamp = timestamp;
         }

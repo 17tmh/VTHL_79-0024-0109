@@ -5,9 +5,9 @@ namespace VthlLibrary.Vcon.VconEventArgs
 {
     public class DirectResponseEventArgs : EventArgs
     {
-        public VconDirectResponse DirectResponse { get; private set; }
+        public ObjectResponse DirectResponse { get; private set; }
 
-        public DirectResponseEventArgs(VconDirectResponse directResponse)
+        public DirectResponseEventArgs(ObjectResponse directResponse)
         {
             DirectResponse = directResponse;
         }

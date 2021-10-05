@@ -2,9 +2,9 @@
 using System;
 using System.Text.Json.Serialization;
 
-namespace VthlLibrary.Vcon.Messages
+namespace VthlLibrary.Vcon.Messages.Nested
 {
-    public class VconObjDirFrame
+    public class ObjectAccess
     {
         [Required]
         public byte AccessCode { get; set; }
@@ -17,7 +17,7 @@ namespace VthlLibrary.Vcon.Messages
 
 
         [JsonConstructor]
-        public VconObjDirFrame(byte accessCode, ushort address, byte index, uint data)
+        public ObjectAccess(byte accessCode, ushort address, byte index, uint data)
         {
             AccessCode = accessCode;
             Address = address;

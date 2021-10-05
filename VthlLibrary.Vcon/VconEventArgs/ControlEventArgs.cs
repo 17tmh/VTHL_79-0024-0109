@@ -5,9 +5,9 @@ namespace VthlLibrary.Vcon.VconEventArgs
 {
     public class ControlEventArgs : EventArgs
     {
-        public VconControl Control { get; private set; }
+        public ControlAndStatusRequest Control { get; private set; }
 
-        public ControlEventArgs(VconControl control)
+        public ControlEventArgs(ControlAndStatusRequest control)
         {
             Control = control;
         }

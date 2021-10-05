@@ -103,7 +103,7 @@ namespace VconClient.Providers
                 // JsonHandler.ParsingResult TryParseJson<T>(string json, out T output);
                 if (ea.RoutingKey == $"vcon.event.{SessionId}.status")
                 {
-                    if (_jsonHandler.TryParseJson(json, out VconStatus status) == ParsingResult.ValidVconMessage)
+                    if (_jsonHandler.TryParseJson(json, out ControlAndStatusResponse status) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedStatus?.Invoke(model, new StatusEventArgs(status));
                     }
@@ -114,28 +114,28 @@ namespace VconClient.Providers
                 }
                 else if (ea.RoutingKey == $"vcon.event.{SessionId}.direct-response")
                 {
-                    if (_jsonHandler.TryParseJson(json, out VconDirectResponse directResponse) == ParsingResult.ValidVconMessage)
+                    if (_jsonHandler.TryParseJson(json, out ObjectResponse directResponse) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedDirectResponse?.Invoke(model, new DirectResponseEventArgs(directResponse));
                     }
                 }
                 else if (ea.RoutingKey == $"vcon.event.{SessionId}.subscribe-response")
                 {
-                    if (_jsonHandler.TryParseJson(json, out VconSubscribeResponse subscribeResponse) == ParsingResult.ValidVconMessage)
+                    if (_jsonHandler.TryParseJson(json, out SubscribeResponse subscribeResponse) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedSubscribeResponse?.Invoke(model, new SubscribeResponseEventArgs(subscribeResponse));
                     }
                 }
                 else if (ea.RoutingKey == $"vcon.event.{SessionId}.periodic-data")
                 {
-                    if (_jsonHandler.TryParseJson(json, out VconPeriodicData periodicData) == ParsingResult.ValidVconMessage)
+                    if (_jsonHandler.TryParseJson(json, out SubscriptionDataAsync periodicData) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedPeriodicData?.Invoke(model, new PeriodicDataEventArgs(periodicData));
                     }
                 }
                 else if (ea.RoutingKey == $"vcon.event.{SessionId}.unsubscribe-response")
                 {
-                    if (_jsonHandler.TryParseJson(json, out VconUnsubscribeResponse unsubscribeResponse) == ParsingResult.ValidVconMessage)
+                    if (_jsonHandler.TryParseJson(json, out UnsubscribeResponse unsubscribeResponse) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedUnsubscribeResponse?.Invoke(model, new UnsubscribeResponseEventArgs(unsubscribeResponse));
                     }
@@ -198,31 +198,31 @@ namespace VconClient.Providers
                     //string jsonstring = JsonConvert.SerializeObject(vconMessage, Formatting.None);
                     string jsonstring = vconMessage.SerializeToJson();
                     var body = Encoding.UTF8.GetBytes(jsonstring);
-                    
 
+                    string rk = default;
 
-
-                    if(vconMessage is VconControl)
+                    switch (vconMessage)
                     {
-                        _channel.BasicPublish(exchange: ExchangeName, routingKey: VconControlRoutingKey, basicProperties: null, body: body, mandatory: true);
-                        SentMessage?.Invoke(this, new MessageSentEventArgs("RMQ: Control sent.", vconMessage.GetType()));
-                    }
-                    else if(vconMessage is VconDirectRequest)
-                    {
-                        _channel.BasicPublish(exchange: ExchangeName, routingKey: VconDirectRequestRoutingKey, basicProperties: null, body: body, mandatory: true);
-                        SentMessage?.Invoke(this, new MessageSentEventArgs("RMQ: DirectRequest sent.", vconMessage.GetType()));
-                    }
-                    else if (vconMessage is VconSubscribeRequest)
-                    {
-                        _channel.BasicPublish(exchange: ExchangeName, routingKey: VconSubscribeRequestRoutingKey, basicProperties: null, body: body, mandatory: true);
-                        SentMessage?.Invoke(this, new MessageSentEventArgs("RMQ: SubscribeRequest sent.", vconMessage.GetType()));
-                    }
-                    else if (vconMessage is VconUnsubscribeRequest)
-                    {
-                        _channel.BasicPublish(exchange: ExchangeName, routingKey: VconUnsubscribeRequestRoutingKey, basicProperties: null, body: body, mandatory: true);
-                        SentMessage?.Invoke(this, new MessageSentEventArgs("RMQ: UnsubscribeRequest sent.", vconMessage.GetType()));
+                        case ControlAndStatusRequest:
+                            rk = VconControlRoutingKey;
+                            //rk = $"{VconBase.CommandRoutingKeyPrefix}.{vconMessage.GetType().Name}";
+                            break;
+                        case ObjectRequest:
+                            rk = VconDirectRequestRoutingKey;
+                            //rk = $"{VconBase.CommandRoutingKeyPrefix}.{vconMessage.GetType().Name}";
+                            break;
+                        case ObjectSubscribeRequest:
+                                rk = VconSubscribeRequestRoutingKey;
+                                break;
+                        case UnsubscribeRequest:
+                                rk = VconUnsubscribeRequestRoutingKey;
+                                break;
+                        default:
+                                break;
                     }
 
+                    _channel.BasicPublish(exchange: ExchangeName, routingKey: rk, basicProperties: null, body: body, mandatory: true);
+                    SentMessage?.Invoke(this, new MessageSentEventArgs($"RMQ: {vconMessage.GetType().Name} sent.", vconMessage.GetType()));
 
                     break;
                 case ParsingResult.JsonSyntaxError:

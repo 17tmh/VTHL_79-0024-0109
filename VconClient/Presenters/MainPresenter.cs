@@ -82,14 +82,14 @@ namespace VconClient.Presenters
 
             _mainView.LoadControlButtonClicked += (_, _) =>
             {
-                VconControl control = new VconControl();
+                ControlAndStatusRequest control = new ControlAndStatusRequest();
                 //_mainView.SendBoxSetText(JsonConvert.SerializeObject(control, Formatting.Indented));
                 _mainView.SendBoxSetText(control.SerializeToJson(true));
             };
 
             _mainView.LoadUnsubscribeButtonClicked += (_, _) =>
             {
-                VconUnsubscribeRequest control = new VconUnsubscribeRequest();
+                UnsubscribeRequest control = new UnsubscribeRequest();
                 //_mainView.SendBoxSetText(JsonConvert.SerializeObject(control, Formatting.Indented));
                 _mainView.SendBoxSetText(control.SerializeToJson(true));
             };
@@ -104,7 +104,7 @@ namespace VconClient.Presenters
                 }
                 else
                 {
-                    VconSubscribeRequest control = new VconSubscribeRequest((byte)request.RequestResponseCode, request.Address, request.Index, request.Data, 500);
+                    ObjectSubscribeRequest control = new ObjectSubscribeRequest((byte)request.RequestResponseCode, request.Address, request.Index, request.Data, 500);
                     //_mainView.SendBoxSetText(JsonConvert.SerializeObject(control, Formatting.Indented));
                     _mainView.SendBoxSetText(control.SerializeToJson(true));
                 }
@@ -120,7 +120,7 @@ namespace VconClient.Presenters
                 }
                 else
                 {
-                    VconDirectRequest control = new VconDirectRequest((byte)request.RequestResponseCode, request.Address, request.Index, request.Data);
+                    ObjectRequest control = new ObjectRequest((byte)request.RequestResponseCode, request.Address, request.Index, request.Data);
                     //_mainView.SendBoxSetText(JsonConvert.SerializeObject(control, Formatting.Indented));
                     _mainView.SendBoxSetText(control.SerializeToJson(true));
                 }
@@ -129,11 +129,11 @@ namespace VconClient.Presenters
             // RmqConnectionProvider
             _rmqConnectionProvider.SentMessage += (sender, ea) =>
             {
-                if (ea.MyType == typeof(VconControl) || ea.MyType == typeof(VconSubscribeRequest) || ea.MyType == typeof(VconUnsubscribeRequest))
+                if (ea.MyType == typeof(ControlAndStatusRequest) || ea.MyType == typeof(ObjectSubscribeRequest) || ea.MyType == typeof(UnsubscribeRequest))
                 {
                     _mainView.ReceiveBoxAppendLine(ea.MyString);
                 }
-                else if (ea.MyType == typeof(VconDirectRequest))
+                else if (ea.MyType == typeof(ObjectRequest))
                 {
                     _mainView.ReceiveDataBoxAppendLine(ea.MyString);
                 }

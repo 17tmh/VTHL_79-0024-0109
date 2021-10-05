@@ -5,9 +5,9 @@ namespace VthlLibrary.Vcon.VconEventArgs
 {
     public class DirectRequestEventArgs : EventArgs
     {
-        public VconDirectRequest DirectRequest { get; private set; }
+        public ObjectRequest DirectRequest { get; private set; }
 
-        public DirectRequestEventArgs(VconDirectRequest directRequest)
+        public DirectRequestEventArgs(ObjectRequest directRequest)
         {
             DirectRequest = directRequest;
         }

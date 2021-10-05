@@ -19,13 +19,13 @@ namespace VthlLibrary.Vcon.NUnitTests
         {
             Console.WriteLine("=== Setup ===");
 
-            _assemblyUnderTest = typeof(VconStatus).Assembly;
+            _assemblyUnderTest = typeof(ControlAndStatusResponse).Assembly;
         }
 
         [Test]
         public void VersionTest()
         {
-            Assembly _assemblyUnderTest = typeof(VconStatus).Assembly;
+            Assembly _assemblyUnderTest = typeof(ControlAndStatusResponse).Assembly;
 
             var targetFramework = _assemblyUnderTest.GetCustomAttributes(typeof(TargetFrameworkAttribute), false).SingleOrDefault();
             string assemblyInformationalVersion = _assemblyUnderTest.GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
