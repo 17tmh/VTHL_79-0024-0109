@@ -10,7 +10,9 @@ using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
 using VthlLibrary.Hs4;
 using VthlLibrary.Vcon;
-using VthlLibrary.Vcon.Messages;
+using VthlLibrary.Vcon.Messages.Request;
+using VthlLibrary.Vcon.Messages.Response;
+using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.Messages.Nested;
 using VthlLibrary.Vcon.VconEventArgs;
 using Vcon.Udp;
@@ -278,12 +280,12 @@ namespace Vcon
 
             lock (_lockingObject)
             {
-                List<VconFrameAndTimeAndId> data = new List<VconFrameAndTimeAndId>();
+                List<ObjectDataPlusSubscriptionId> data = new List<ObjectDataPlusSubscriptionId>();
 
                 foreach (var item in _periodicDataList[_sessionId])
                 {
                     //ObjectAccess vconObjDirFrame = new ObjectAccess(item.ObjdirResponse.RequestResponseCode, item.ObjdirResponse.Address, item.ObjdirResponse.Index, item.ObjdirResponse.Data);
-                    data.Add(new VconFrameAndTimeAndId(item.ObjdirResponse.ToObjectAccess(), item.Timestamp, item.Subscription.Id));
+                    data.Add(new ObjectDataPlusSubscriptionId(item.ObjdirResponse.ToObjectAccess(), item.Timestamp, item.Subscription.Id));
                 }
 
                 _periodicDataList[_sessionId].Clear();

@@ -5,7 +5,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
-using VthlLibrary.Vcon.Messages;
+using VthlLibrary.Vcon.Messages.Request;
+using VthlLibrary.Vcon.Messages.Response;
+using VthlLibrary.Vcon.Messages.Async;
+using System.Text.RegularExpressions;
 
 namespace VthlLibrary.Vcon
 {
@@ -22,6 +25,10 @@ namespace VthlLibrary.Vcon
         Dictionary<Type, JsonSchema> _vconMessageSchemas = new Dictionary<Type, JsonSchema>();
 
         MethodInfo _deserialize;
+
+        string _requestPattern = @"\w*Request";
+        string _responsePattern = @"\w*Response";
+        string _asyncPattern = @"\w*Async";
 
         public JsonHandler()
         {
@@ -44,17 +51,9 @@ namespace VthlLibrary.Vcon
             _vconMessageSchemas.Add(typeof(ObjectResponse), ObjectResponse.MessageSchema);
             _vconMessageSchemas.Add(typeof(ObjectSubscribeRequest), ObjectSubscribeRequest.MessageSchema);
             _vconMessageSchemas.Add(typeof(SubscribeResponse), SubscribeResponse.MessageSchema);
-            _vconMessageSchemas.Add(typeof(SubscriptionDataAsync), new JsonSchemaBuilder().FromType(typeof(SubscriptionDataAsync)).AdditionalProperties(false));
+            _vconMessageSchemas.Add(typeof(SubscriptionDataAsync), SubscriptionDataAsync.MessageSchema);
             _vconMessageSchemas.Add(typeof(UnsubscribeRequest), UnsubscribeRequest.MessageSchema);
             _vconMessageSchemas.Add(typeof(UnsubscribeResponse), UnsubscribeResponse.MessageSchema);
-
-
-            //foreach (var type in _vconMessageTypesList)
-            //{
-            //    // Add AdditionalProperties = false !!!
-            //    JsonSchema schema = new JsonSchemaBuilder().FromType(type).AdditionalProperties(false);
-            //    _vconMessageSchemas.Add(type, schema);
-            //}
 
             _deserialize = typeof(JsonSerializer).GetMethod("Deserialize", 1, new Type[] { typeof(string), typeof(JsonSerializerOptions) });
         }
@@ -100,7 +99,20 @@ namespace VthlLibrary.Vcon
                     {
                         if (headerProperty.TryGetProperty("Type", out JsonElement typeProperty))
                         {
-                            string typeAsString = $"{ typeof(ControlAndStatusRequest).Namespace}.{typeProperty.GetString()}";
+                            string typeAsString = typeProperty.GetString();
+                            if (Regex.IsMatch(typeAsString, _requestPattern))
+                            {
+                                typeAsString = $"{ typeof(ControlAndStatusRequest).Namespace}.{typeAsString}";
+                            }
+                            else if (Regex.IsMatch(typeAsString, _responsePattern))
+                            {
+                                typeAsString = $"{ typeof(ControlAndStatusResponse).Namespace}.{typeAsString}";
+                            }
+                            else if (Regex.IsMatch(typeAsString, _asyncPattern))
+                            {
+                                typeAsString = $"{ typeof(SubscriptionDataAsync).Namespace}.{typeAsString}";
+                            }
+
                             Type typeAsType = typeof(ControlAndStatusRequest).Assembly.GetType(typeAsString, true);
 
                             if (_vconMessageSchemas[typeAsType].Validate(jsonDocument.RootElement).IsValid)

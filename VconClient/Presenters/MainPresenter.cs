@@ -7,6 +7,9 @@ using System.Reflection;
 using VthlLibrary.Hs4;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages;
+using VthlLibrary.Vcon.Messages.Request;
+using VthlLibrary.Vcon.Messages.Response;
+using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.VconEventArgs;
 using System.Threading;
 using RabbitMQ.Client.Exceptions;
@@ -199,7 +202,7 @@ namespace VconClient.Presenters
 
                 foreach (var item in e.PeriodicData.Data)
                 {
-                    sb.AppendLine($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {item.ObjDirFrame.Data}");
+                    sb.AppendLine($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {item.ObjectAccess.Data}");
                 }
                 sb.AppendLine("=======================");
 

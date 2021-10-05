@@ -13,4 +13,9 @@
     <ProjectReference Include="..\VthlLibrary.Hs4\VthlLibrary.Hs4.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Messages\Async\" />
+    <Folder Include="Messages\Request\" />
+  </ItemGroup>
+
 </Project>

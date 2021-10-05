@@ -6,7 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Versioning;
-using VthlLibrary.Vcon.Messages;
+using VthlLibrary.Vcon.Messages.Response;
 
 namespace VthlLibrary.Vcon.NUnitTests
 {

@@ -1,5 +1,5 @@
 ﻿using System;
-using VthlLibrary.Vcon.Messages;
+using VthlLibrary.Vcon.Messages.Async;
 
 namespace VthlLibrary.Vcon.VconEventArgs
 {

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using VthlLibrary.Vcon.Messages.Nested;
 
-namespace VthlLibrary.Vcon.Messages
+namespace VthlLibrary.Vcon.Messages.Response
 
 {
     public class ControlAndStatusResponse : IVconMessage
@@ -13,16 +13,6 @@ namespace VthlLibrary.Vcon.Messages
         public static readonly string MessageName;
         public static readonly string MessageDirection;
         public static readonly JsonSchema MessageSchema;
-
-        //// Common header
-        //[Required]
-        //public Header Header { get; set; }
-
-        //// Message-specific data
-        //[Required]
-        //public string VconVersion { get; set; }
-        //[Required]
-        //public List<UInt32> SubscriptionIdList { get; set; }
 
         public Header Header { get; private set; }
         public string Version { get; private set; }
@@ -57,20 +47,5 @@ namespace VthlLibrary.Vcon.Messages
 
         public ControlAndStatusResponse(string version, List<uint> subscriptionList)
             : this(new Header(MessageName, MessageDirection), version, subscriptionList) { }
-
-        //[JsonConstructor]
-        //public ControlAndStatusResponse(Header header, string vconVersion, List<uint> subscriptionIdList)
-        //{
-        //    Header = header;
-        //    VconVersion = vconVersion;
-        //    SubscriptionIdList = subscriptionIdList;
-        //}
-
-        //public ControlAndStatusResponse(string sessionId, string vconVersion, List<UInt32> subscriptionIdList)
-        //{
-        //    Header = new Header(GetType().Name, VconBase.VconToClient, sessionId);
-        //    VconVersion = vconVersion;
-        //    SubscriptionIdList = subscriptionIdList;
-        //}
     }
 }

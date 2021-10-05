@@ -3,19 +3,13 @@ using Json.Schema.Generation;
 using System.Text.Json.Serialization;
 using VthlLibrary.Vcon.Messages.Nested;
 
-namespace VthlLibrary.Vcon.Messages
+namespace VthlLibrary.Vcon.Messages.Request
 {
     public class ControlAndStatusRequest : IVconMessage
     {
         public static readonly string MessageName;
         public static readonly string MessageDirection;
         public static readonly JsonSchema MessageSchema;
-
-        //[Required]
-        //public Header Header { get; set; }
-
-        //[Required]
-        //public bool RequestStatus { get; set; }
 
         public Header Header { get; private set; }
         public bool ReturnVersion { get; private set; }
@@ -39,19 +33,6 @@ namespace VthlLibrary.Vcon.Messages
                 .AdditionalProperties(false);
         }
 
-        //[JsonConstructor]
-        //public ControlAndStatusRequest(Header header, bool requestStatus)
-        //{
-        //    Header = header;
-        //    RequestStatus = requestStatus;
-        //}
-
-        //public ControlAndStatusRequest()
-        //{
-        //    Header = new Header(GetType().Name, VconBase.ClientToVcon, VconBase.SessionIdForConstructor);
-        //    RequestStatus = true;
-        //}
-
         [JsonConstructor]
         public ControlAndStatusRequest(Header header, bool returnVersion, bool returnSubscriptionList, int subscriptionDataAsyncPeriode)
         {
@@ -66,6 +47,5 @@ namespace VthlLibrary.Vcon.Messages
 
         public ControlAndStatusRequest(bool returnVersion, bool returnSubscriptionList, int subscriptionDataAsyncPeriode)
             : this(new Header(MessageName, MessageDirection), returnVersion, returnSubscriptionList, subscriptionDataAsyncPeriode) { }
-
     }
 }

@@ -4,39 +4,10 @@ using System;
 using System.Text.Json.Serialization;
 using VthlLibrary.Vcon.Messages.Nested;
 
-namespace VthlLibrary.Vcon.Messages
+namespace VthlLibrary.Vcon.Messages.Response
 {
     public class SubscribeResponse : IVconMessage
     {
-        //// Common header
-        //[Required]
-        //public Header Header { get; set; }
-
-        //// Message-specific data
-        //[Required]
-        //public bool Successful { get; set; }
-        //[Required]
-        //public string ErrorMessage { get; set; }
-        //[Required]
-        //public UInt32 NewSubscriptionId { get; set; }
-
-        //[JsonConstructor]
-        //public SubscribeResponse(Header header, bool successful, string errorMessage, uint newSubscriptionId)
-        //{
-        //    Header = header;
-        //    Successful = successful;
-        //    ErrorMessage = errorMessage;
-        //    NewSubscriptionId = newSubscriptionId;
-        //}
-
-        //public SubscribeResponse(string sessionId, bool successful, string errorMessage, uint newSubscriptionId)
-        //{
-        //    Header = new Header(GetType().Name, VconBase.VconToClient, sessionId);
-        //    Successful = successful;
-        //    ErrorMessage = errorMessage;
-        //    NewSubscriptionId = newSubscriptionId;
-        //}
-
         public static readonly string MessageName;
         public static readonly string MessageDirection;
         public static readonly JsonSchema MessageSchema;
@@ -44,7 +15,7 @@ namespace VthlLibrary.Vcon.Messages
         public Header Header { get; private set; }
         public bool Successful { get; private set; }
         public string ErrorMessage { get; private set; }
-        public UInt32 NewSubscriptionId { get; private set; }
+        public UInt32 NewSubscriptionId { get; private set; } //work with string here!
 
         static SubscribeResponse()
         {

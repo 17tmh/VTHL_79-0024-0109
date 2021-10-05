@@ -6,7 +6,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Versioning;
-using VthlLibrary.Vcon.Messages;
+using VthlLibrary.Vcon.Messages.Request;
+using VthlLibrary.Vcon.Messages.Response;
+using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.NUnitTests
@@ -43,7 +45,13 @@ namespace VthlLibrary.Vcon.NUnitTests
             _vconDirectResponse = new ObjectResponse(sesssionId, new ObjectAccess(ObjectAccess.IdentifierSuccessReadWord, 6, 7, 8), 1234567890);
             _vconSubscribeRequest = new ObjectSubscribeRequest(new ObjectAccess(ObjectAccess.IdentifierRead, 0x2000, 0, 0), 100);
             _vconSubscribeResponse = new SubscribeResponse(sesssionId, true, "none", 1);
-            _vconPeriodicData = new SubscriptionDataAsync(sesssionId, new List<VconFrameAndTimeAndId>());
+
+            var list = new List<ObjectDataPlusSubscriptionId>();
+            list.Add(new ObjectDataPlusSubscriptionId(new ObjectAccess(ObjectAccess.IdentifierSuccessReadByte, 1, 2, 3), DateTime.Now.ToFileTime(), 123));
+            list.Add(new ObjectDataPlusSubscriptionId(new ObjectAccess(ObjectAccess.IdentifierSuccessWrite, 1, 2, 3), DateTime.Now.ToFileTime(), 123));
+            list.Add(new ObjectDataPlusSubscriptionId(new ObjectAccess(ObjectAccess.IdentifierSuccessReadByte, 1, 2, 3), DateTime.Now.ToFileTime(), 123));
+
+            _vconPeriodicData = new SubscriptionDataAsync(sesssionId, list);
             _vconUnsubscribeRequest = new UnsubscribeRequest(1);
             _vconUnsubscribeResponse = new UnsubscribeResponse(sesssionId, true, "none", 1);
 
