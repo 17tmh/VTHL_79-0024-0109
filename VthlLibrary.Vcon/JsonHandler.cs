@@ -40,9 +40,9 @@ namespace VthlLibrary.Vcon
 
             _vconMessageSchemas.Add(typeof(ControlAndStatusRequest), ControlAndStatusRequest.MessageSchema);
             _vconMessageSchemas.Add(typeof(ControlAndStatusResponse), ControlAndStatusResponse.MessageSchema);
-            _vconMessageSchemas.Add(typeof(ObjectRequest), new JsonSchemaBuilder().FromType(typeof(ObjectRequest)).AdditionalProperties(false));
-            _vconMessageSchemas.Add(typeof(ObjectResponse), new JsonSchemaBuilder().FromType(typeof(ObjectResponse)).AdditionalProperties(false));
-            _vconMessageSchemas.Add(typeof(ObjectSubscribeRequest), new JsonSchemaBuilder().FromType(typeof(ObjectSubscribeRequest)).AdditionalProperties(false));
+            _vconMessageSchemas.Add(typeof(ObjectRequest), ObjectRequest.MessageSchema);
+            _vconMessageSchemas.Add(typeof(ObjectResponse), ObjectResponse.MessageSchema);
+            _vconMessageSchemas.Add(typeof(ObjectSubscribeRequest), ObjectSubscribeRequest.MessageSchema);
             _vconMessageSchemas.Add(typeof(SubscribeResponse), new JsonSchemaBuilder().FromType(typeof(SubscribeResponse)).AdditionalProperties(false));
             _vconMessageSchemas.Add(typeof(SubscriptionDataAsync), new JsonSchemaBuilder().FromType(typeof(SubscriptionDataAsync)).AdditionalProperties(false));
             _vconMessageSchemas.Add(typeof(UnsubscribeRequest), new JsonSchemaBuilder().FromType(typeof(UnsubscribeRequest)).AdditionalProperties(false));

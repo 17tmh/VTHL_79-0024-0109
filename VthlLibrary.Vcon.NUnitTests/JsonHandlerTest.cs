@@ -38,10 +38,10 @@ namespace VthlLibrary.Vcon.NUnitTests
             string version = "TestVersion";
 
             _vconControl = new ControlAndStatusRequest(true, true, 100);
-            _vconStatus = new ControlAndStatusResponse(version, new List<Int32>());
-            _vconDirectRequest = new ObjectRequest(1, 2, 3, 4);
-            _vconDirectResponse = new ObjectResponse(sesssionId, new ObjectAccess(5, 6, 7, 8), 1234567890);
-            _vconSubscribeRequest = new ObjectSubscribeRequest(1, 2, 3, 4, 100);
+            _vconStatus = new ControlAndStatusResponse(version, new List<UInt32>());
+            _vconDirectRequest = new ObjectRequest(new ObjectAccess(ObjectAccess.IdentifierRead, 0x2000, 0, 0));
+            _vconDirectResponse = new ObjectResponse(sesssionId, new ObjectAccess(ObjectAccess.IdentifierSuccessReadWord, 6, 7, 8), 1234567890);
+            _vconSubscribeRequest = new ObjectSubscribeRequest(new ObjectAccess(ObjectAccess.IdentifierRead, 0x2000, 0, 0), 100);
             _vconSubscribeResponse = new SubscribeResponse(sesssionId, true, "none", 1);
             _vconPeriodicData = new SubscriptionDataAsync(sesssionId, new List<VconFrameAndTimeAndId>());
             _vconUnsubscribeRequest = new UnsubscribeRequest();

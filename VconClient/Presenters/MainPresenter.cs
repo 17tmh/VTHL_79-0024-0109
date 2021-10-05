@@ -102,7 +102,7 @@ namespace VconClient.Presenters
                 }
                 else
                 {
-                    ObjectSubscribeRequest control = new ObjectSubscribeRequest((byte)request.RequestResponseCode, request.Address, request.Index, request.Data, 500);
+                    ObjectSubscribeRequest control = new ObjectSubscribeRequest(request.ToObjectAccess(), 500);
                     //_mainView.SendBoxSetText(JsonConvert.SerializeObject(control, Formatting.Indented));
                     _mainView.SendBoxSetText(control.SerializeToJson(true));
                 }
@@ -118,7 +118,7 @@ namespace VconClient.Presenters
                 }
                 else
                 {
-                    ObjectRequest control = new ObjectRequest((byte)request.RequestResponseCode, request.Address, request.Index, request.Data);
+                    ObjectRequest control = new ObjectRequest(request.ToObjectAccess());
                     //_mainView.SendBoxSetText(JsonConvert.SerializeObject(control, Formatting.Indented));
                     _mainView.SendBoxSetText(control.SerializeToJson(true));
                 }
@@ -181,7 +181,7 @@ namespace VconClient.Presenters
                 sb.AppendLine(e.DirectResponse.SerializeToJson(true));
                 sb.AppendLine("====== Timing ======");
 
-                sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(e.DirectResponse.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {e.DirectResponse.ObjDirFrame.Data}");
+                sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(e.DirectResponse.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {e.DirectResponse.ObjectAccess.Data}");
 
                 sb.AppendLine("=======================");
 

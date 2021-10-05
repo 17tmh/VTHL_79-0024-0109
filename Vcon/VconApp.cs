@@ -92,7 +92,7 @@ namespace Vcon
                 {
                     lock (_lockingObject)
                     {
-                        _udpTransferList.Add(DateTime.Now.ToFileTime(), new Subscription(directRequest.ObjDirFrame, 0, directRequest.Header.SessionId));
+                        _udpTransferList.Add(DateTime.Now.ToFileTime(), new Subscription(directRequest.ObjectAccess, 0, directRequest.Header.SessionId));
                     }
                 }
             };
@@ -104,7 +104,7 @@ namespace Vcon
 
                 if (_jsonHandler.TryParseJson<ObjectSubscribeRequest>(jsonMessage, out ObjectSubscribeRequest subscribeRequest) == ParsingResult.ValidVconMessage)
                 {
-                    Subscription subscription = new Subscription(subscribeRequest.ObjDirFrame, subscribeRequest.Period, subscribeRequest.Header.SessionId);
+                    Subscription subscription = new Subscription(subscribeRequest.ObjectAccess, subscribeRequest.Period, subscribeRequest.Header.SessionId);
                     bool result;
 
                     lock (_lockingObject)
@@ -212,8 +212,8 @@ namespace Vcon
                             if(subscription.Removed == false)
                             {
                                 Int64 timestampBefore = DateTime.Now.ToFileTime();
-                                ObjDirRequest request = new ObjDirRequest((ObjDirRequest.RequestCode)subscription.DataAccess.AccessCode, subscription.DataAccess.Address, subscription.DataAccess.Index, subscription.DataAccess.Data);
-                                ObjDirResponse response = _udpTransferHandler.SendAndReceive(request);
+                                //ObjDirRequest request = new ObjDirRequest((ObjDirRequest.RequestCode)subscription.DataAccess.AccessCode, subscription.DataAccess.Address, subscription.DataAccess.Index, subscription.DataAccess.Data);
+                                ObjDirResponse response = _udpTransferHandler.SendAndReceive((ObjDirRequest)subscription.DataAccess.ToObjDirFrame());
                                 Int64 timestampAfter = DateTime.Now.ToFileTime();
 
                                 if (response is not null)
@@ -263,8 +263,8 @@ namespace Vcon
             {
                 if (_cq.TryDequeue(out ObjdirResponseAndSubscription objdirResponseAndSubscription))
                 {
-                    ObjectAccess vconObjDirFrame = new ObjectAccess(objdirResponseAndSubscription.ObjdirResponse.RequestResponseCode, objdirResponseAndSubscription.ObjdirResponse.Address, objdirResponseAndSubscription.ObjdirResponse.Index, objdirResponseAndSubscription.ObjdirResponse.Data);
-                    ObjectResponse directResponse = new ObjectResponse(objdirResponseAndSubscription.Subscription.SessionId, vconObjDirFrame, objdirResponseAndSubscription.Timestamp);
+                    //ObjectAccess vconObjDirFrame = new ObjectAccess(objdirResponseAndSubscription.ObjdirResponse.RequestResponseCode, objdirResponseAndSubscription.ObjdirResponse.Address, objdirResponseAndSubscription.ObjdirResponse.Index, objdirResponseAndSubscription.ObjdirResponse.Data);
+                    ObjectResponse directResponse = new ObjectResponse(objdirResponseAndSubscription.Subscription.SessionId, objdirResponseAndSubscription.ObjdirResponse.ToObjectAccess(), objdirResponseAndSubscription.Timestamp);
                     _rmqConnectionProvider.Send(directResponse);
                 }
             }
@@ -282,8 +282,8 @@ namespace Vcon
 
                 foreach (var item in _periodicDataList[_sessionId])
                 {
-                    ObjectAccess vconObjDirFrame = new ObjectAccess(item.ObjdirResponse.RequestResponseCode, item.ObjdirResponse.Address, item.ObjdirResponse.Index, item.ObjdirResponse.Data);
-                    data.Add(new VconFrameAndTimeAndId(vconObjDirFrame, item.Timestamp, item.Subscription.Id));
+                    //ObjectAccess vconObjDirFrame = new ObjectAccess(item.ObjdirResponse.RequestResponseCode, item.ObjdirResponse.Address, item.ObjdirResponse.Index, item.ObjdirResponse.Data);
+                    data.Add(new VconFrameAndTimeAndId(item.ObjdirResponse.ToObjectAccess(), item.Timestamp, item.Subscription.Id));
                 }
 
                 _periodicDataList[_sessionId].Clear();

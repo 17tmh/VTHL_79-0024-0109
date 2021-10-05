@@ -21,7 +21,7 @@ namespace VthlLibrary.Hs4
         public const string SuccessReadFloat = "srf";
         public const string Error = "err";
 
-        private ObjDirResponse(ResponseCode responseCode, UInt16 address, byte index, UInt32 responseData)
+        public ObjDirResponse(ResponseCode responseCode, UInt16 address, byte index, UInt32 responseData)
         {
             RequestResponseCode = (byte)responseCode;
             Address = address;
