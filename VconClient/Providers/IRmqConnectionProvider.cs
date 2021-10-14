@@ -20,10 +20,10 @@ namespace VconClient.Providers
         string UserName { get; }
         string Vhost { get; }
 
-        event EventHandler<StatusEventArgs> ReceivedStatus;
-        event EventHandler<DirectResponseEventArgs> ReceivedDirectResponse;
+        event EventHandler<ControlAndStatusResponseEventArgs> ReceivedControlAndStatusResponse;
+        event EventHandler<ObjectResponseEventArgs> ReceivedObjectResponse;
         event EventHandler<SubscribeResponseEventArgs> ReceivedSubscribeResponse;
-        event EventHandler<PeriodicDataEventArgs> ReceivedPeriodicData;
+        event EventHandler<SubscriptionDataAsyncEventArgs> ReceivedSubscriptionDataAsync;
         event EventHandler<UnsubscribeResponseEventArgs> ReceivedUnsubscribeResponse;
 
         event EventHandler<MessageSentEventArgs> SentMessage;

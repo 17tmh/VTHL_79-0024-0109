@@ -32,10 +32,10 @@ namespace VconClient.Providers
 
         JsonHandler _jsonHandler;
 
-        public event EventHandler<StatusEventArgs> ReceivedStatus;
-        public event EventHandler<DirectResponseEventArgs> ReceivedDirectResponse;
+        public event EventHandler<ControlAndStatusResponseEventArgs> ReceivedControlAndStatusResponse;
+        public event EventHandler<ObjectResponseEventArgs> ReceivedObjectResponse;
         public event EventHandler<SubscribeResponseEventArgs> ReceivedSubscribeResponse;
-        public event EventHandler<PeriodicDataEventArgs> ReceivedPeriodicData;
+        public event EventHandler<SubscriptionDataAsyncEventArgs> ReceivedSubscriptionDataAsync;
         public event EventHandler<UnsubscribeResponseEventArgs> ReceivedUnsubscribeResponse;
 
         public event EventHandler<MessageSentEventArgs> SentMessage;
@@ -107,7 +107,7 @@ namespace VconClient.Providers
                 {
                     if (_jsonHandler.TryParseJson(json, out ControlAndStatusResponse status) == ParsingResult.ValidVconMessage)
                     {
-                        ReceivedStatus?.Invoke(model, new StatusEventArgs(status));
+                        ReceivedControlAndStatusResponse?.Invoke(model, new ControlAndStatusResponseEventArgs(status));
                     }
                     else
                     {
@@ -118,7 +118,7 @@ namespace VconClient.Providers
                 {
                     if (_jsonHandler.TryParseJson(json, out ObjectResponse directResponse) == ParsingResult.ValidVconMessage)
                     {
-                        ReceivedDirectResponse?.Invoke(model, new DirectResponseEventArgs(directResponse));
+                        ReceivedObjectResponse?.Invoke(model, new ObjectResponseEventArgs(directResponse));
                     }
                 }
                 else if (ea.RoutingKey == $"vcon.event.{SessionId}.subscribe-response")
@@ -132,7 +132,7 @@ namespace VconClient.Providers
                 {
                     if (_jsonHandler.TryParseJson(json, out SubscriptionDataAsync periodicData) == ParsingResult.ValidVconMessage)
                     {
-                        ReceivedPeriodicData?.Invoke(model, new PeriodicDataEventArgs(periodicData));
+                        ReceivedSubscriptionDataAsync?.Invoke(model, new SubscriptionDataAsyncEventArgs(periodicData));
                     }
                 }
                 else if (ea.RoutingKey == $"vcon.event.{SessionId}.unsubscribe-response")
@@ -183,11 +183,6 @@ namespace VconClient.Providers
 
         public void Send(string input)
         {
-            // MesseageType unknown at this point! --> Cannot use
-            // JsonHandler.ParsingResult TryParseJson<T>(string json, out T output);
-            // but must use
-            // JsonHandler.ParsingResult TryParseJson(string json, out IVconMessage output);
-
             ParsingResult result = _jsonHandler.TryParseJson(input, out IVconMessage vconMessage);
 
             switch (result)

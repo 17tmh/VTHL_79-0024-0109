@@ -280,6 +280,7 @@ namespace VconClient.Views
             this.Name = "MainView";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "VCON Test Client";
+            this.Load += new System.EventHandler(this.MainView_Load);
             this.Shown += new System.EventHandler(this.MainView_Shown);
             this.ResumeLayout(false);
             this.PerformLayout();

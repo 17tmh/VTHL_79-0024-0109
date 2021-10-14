@@ -13,6 +13,7 @@ using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.VconEventArgs;
 using System.Threading;
 using RabbitMQ.Client.Exceptions;
+using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VconClient.Presenters
 {
@@ -85,14 +86,14 @@ namespace VconClient.Presenters
 
             _mainView.LoadControlButtonClicked += (_, _) =>
             {
-                ControlAndStatusRequest control = new ControlAndStatusRequest(true, true, 1234);
-                _mainView.SendBoxSetText(control.SerializeToJson(true));
+                ControlAndStatusRequest controlAndStatusRequest = new ControlAndStatusRequest(true, true, 1234);
+                _mainView.SendBoxSetText(controlAndStatusRequest.SerializeToJson(true));
             };
 
             _mainView.LoadUnsubscribeButtonClicked += (_, _) =>
             {
-                UnsubscribeRequest control = new UnsubscribeRequest(1);
-                _mainView.SendBoxSetText(control.SerializeToJson(true));
+                UnsubscribeRequest unsubscribeRequest = new UnsubscribeRequest(1);
+                _mainView.SendBoxSetText(unsubscribeRequest.SerializeToJson(true));
             };
 
             _mainView.LoadSubscribeButtonClicked += (_, ea) =>
@@ -105,9 +106,10 @@ namespace VconClient.Presenters
                 }
                 else
                 {
-                    ObjectSubscribeRequest control = new ObjectSubscribeRequest(request.ToObjectAccess(), 500);
-                    //_mainView.SendBoxSetText(JsonConvert.SerializeObject(control, Formatting.Indented));
-                    _mainView.SendBoxSetText(control.SerializeToJson(true));
+                    ObjectSubcribeAccess objectSubcribeAccess = new ObjectSubcribeAccess(request.ToObjectAccess(), 500);
+                    ObjectSubscribeRequest objectSubscribeRequest = new ObjectSubscribeRequest(objectSubcribeAccess);
+                 
+                    _mainView.SendBoxSetText(objectSubscribeRequest.SerializeToJson(true));
                 }
             };
 
@@ -121,9 +123,8 @@ namespace VconClient.Presenters
                 }
                 else
                 {
-                    ObjectRequest control = new ObjectRequest(request.ToObjectAccess());
-                    //_mainView.SendBoxSetText(JsonConvert.SerializeObject(control, Formatting.Indented));
-                    _mainView.SendBoxSetText(control.SerializeToJson(true));
+                    ObjectRequest objectRequest = new ObjectRequest(request.ToObjectAccess());
+                    _mainView.SendBoxSetText(objectRequest.SerializeToJson(true));
                 }
             };
 
@@ -163,44 +164,44 @@ namespace VconClient.Presenters
                 }
             };
 
-            _rmqConnectionProvider.ReceivedStatus += (sender, e) => 
+            _rmqConnectionProvider.ReceivedControlAndStatusResponse += (sender, e) => 
             {
                 StringBuilder sb = new StringBuilder();
 
                 sb.AppendLine("RMQ: Status received");
                 sb.AppendLine("=======================");
-                sb.AppendLine(e.Status.SerializeToJson(true));
+                sb.AppendLine(e.ControlAndStatusResponse.SerializeToJson(true));
                 sb.AppendLine("=======================");
 
                 _mainView.ReceiveBoxAppendLine(sb.ToString());
             };
 
-            _rmqConnectionProvider.ReceivedDirectResponse += (sender, e) =>
+            _rmqConnectionProvider.ReceivedObjectResponse += (sender, e) =>
             {
                 StringBuilder sb = new StringBuilder();
 
                 sb.AppendLine("RMQ: DirectResponse received");
                 sb.AppendLine("=======================");
-                sb.AppendLine(e.DirectResponse.SerializeToJson(true));
+                sb.AppendLine(e.ObjectResponse.SerializeToJson(true));
                 sb.AppendLine("====== Timing ======");
 
-                sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(e.DirectResponse.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {e.DirectResponse.ObjectAccess.Data}");
+                sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(e.ObjectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {e.ObjectResponse.ObjectData.ObjectAccess.Data}");
 
                 sb.AppendLine("=======================");
 
                 _mainView.ReceiveDataBoxAppendLine(sb.ToString());
             };
 
-            _rmqConnectionProvider.ReceivedPeriodicData += (sender, e) =>
+            _rmqConnectionProvider.ReceivedSubscriptionDataAsync += (sender, e) =>
             {
                 StringBuilder sb = new StringBuilder();
 
                 sb.AppendLine("RMQ: PeriodicData received");
                 sb.AppendLine("=======================");
-                sb.AppendLine(e.PeriodicData.SerializeToJson(true));
+                sb.AppendLine(e.SubscriptionDataAsync.SerializeToJson(true));
                 sb.AppendLine("====== Timing ======");     
 
-                foreach (var item in e.PeriodicData.ObjectDataPlusSubscriptionIdList)
+                foreach (var item in e.SubscriptionDataAsync.ObjectDataPlusSubscriptionIdList)
                 {
                     sb.AppendLine($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {item.ObjectAccess.Data}");
                 }
