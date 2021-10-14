@@ -48,7 +48,7 @@ namespace VthlLibrary.Vcon.Messages.Nested
             if (direction == Header.DirectionFromClientToVcon)
             {
                 ErrorMessageSchema = new JsonSchemaBuilder().Type(SchemaValueType.String).Const(String.Empty);
-                ReadSchema = new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer)).Minimum(MinBitNumber).Maximum(MaxBitNumber).UniqueItems(true);
+                ReadSchema = new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(MinBitNumber).Maximum(MaxBitNumber)).UniqueItems(true);
             }
             else if (direction == Header.DirectionFromVconToClient || direction == Header.DirectionFromVconToListener)
             {
@@ -66,9 +66,9 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 ("ErrorMessage", ErrorMessageSchema),
                 ("Address", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt16.MinValue).Maximum(UInt16.MaxValue)),
                 ("Index", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(Byte.MinValue).Maximum(Byte.MaxValue)),
-                ("Toggle", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer)).Minimum(MinBitNumber).Maximum(MaxBitNumber).UniqueItems(true)),
-                ("Clear", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer)).Minimum(MinBitNumber).Maximum(MaxBitNumber).UniqueItems(true)),
-                ("Set", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer)).Minimum(MinBitNumber).Maximum(MaxBitNumber).UniqueItems(true)),
+                ("Toggle", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(MinBitNumber).Maximum(MaxBitNumber)).UniqueItems(true)),
+                ("Clear", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(MinBitNumber).Maximum(MaxBitNumber)).UniqueItems(true)),
+                ("Set", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(MinBitNumber).Maximum(MaxBitNumber)).UniqueItems(true)),
                 ("Read", ReadSchema)
                 )
                 .Required("ErrorMessage", "Address", "Index", "Toggle", "Clear", "Set", "Read")

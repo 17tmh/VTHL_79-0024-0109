@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace VthlLibrary.Vcon.Messages.Request
 {
-    public class MeasurementRequest
+    public class MeasurementRequest : IVconMessage
     {
         public static readonly string MessageName;
         public static readonly string MessageDirection;

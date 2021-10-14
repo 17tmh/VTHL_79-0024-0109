@@ -28,7 +28,7 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 ("BitAccess", BitAccess.GetParameterizedSchema(direction)),
                 ("Timestamp", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(Int64.MinValue).Maximum(Int64.MaxValue))
                 )
-                .Required("ObjectAccess", "Timestamp")
+                .Required("BitAccess", "Timestamp")
                 .AdditionalProperties(false);
         }
     }

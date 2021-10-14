@@ -3,12 +3,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages.Response
 {
-    public class MeasurementResponse
+    public class MeasurementResponse :IVconMessage
     {
         public static readonly string MessageName;
         public static readonly string MessageDirection;
@@ -17,5 +18,35 @@ namespace VthlLibrary.Vcon.Messages.Response
         public Header Header { get; private set; }
         public bool Successful { get; private set; }
         public string ErrorMessage { get; private set; }
+
+        static MeasurementResponse()
+        {
+            MessageName = typeof(MeasurementResponse).Name;
+            MessageDirection = Header.DirectionFromVconToClient;
+            MessageSchema = new JsonSchemaBuilder()
+                .Title($"{MessageName}.Schema")
+                .Type(SchemaValueType.Object)
+                .Properties(
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
+                ("Successful", new JsonSchemaBuilder().Type(SchemaValueType.Boolean)),
+                ("ErrorMessage", new JsonSchemaBuilder().Type(SchemaValueType.String))
+                )
+                .Required("Header", "Successful", "ErrorMessage")
+                .AdditionalProperties(false);
+        }
+
+        [JsonConstructor]
+        public MeasurementResponse(Header header, bool successful, string errorMessage)
+        {
+            Header = header;
+            Successful = successful;
+            ErrorMessage = errorMessage;
+        }
+
+        public MeasurementResponse(string sessionId, bool successful, string errorMessage)
+            : this(new Header(MessageName, MessageDirection, sessionId), successful, errorMessage) { }
+
+        public MeasurementResponse(bool successful, string errorMessage)
+            : this(new Header(MessageName, MessageDirection), successful, errorMessage) { }
     }
 }

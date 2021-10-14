@@ -5,7 +5,7 @@ using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages.Request
 {
-    public class BitSubscribeRequest
+    public class BitSubscribeRequest : IVconMessage
     {
         public static readonly string MessageName;
         public static readonly string MessageDirection;

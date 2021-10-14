@@ -9,7 +9,7 @@ using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages.Async
 {
-    public class MeasurementDataAsync
+    public class MeasurementDataAsync : IVconMessage
     {
         public static readonly string MessageName;
         public static readonly JsonSchema MessageSchema;
@@ -44,7 +44,7 @@ namespace VthlLibrary.Vcon.Messages.Async
                 ("Header", Header.GetParameterizedSchema(MessageName, Header.DirectionFromVconToClient, Header.DirectionFromVconToListener)),
                 ("MeasurementName", new JsonSchemaBuilder().Type(SchemaValueType.String)),
                 ("ObjectDataList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(ObjectData.GetParameterizedSchema(Header.DirectionFromVconToClient))),       // same result with: Header.DirectionFromVconToListener
-                ("BitDataList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(BitMeasurementAccess.GetParameterizedSchema(Header.DirectionFromVconToClient))) // same result with: Header.DirectionFromVconToListener
+                ("BitDataList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(BitData.GetParameterizedSchema(Header.DirectionFromVconToClient))) // same result with: Header.DirectionFromVconToListener
                 )
                 .Required("Header", "MeasurementName", "ObjectDataList", "BitDataList")
                 .AdditionalProperties(false);

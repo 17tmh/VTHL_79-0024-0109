@@ -4,29 +4,29 @@
 
 ### Access
 Access: Zugriffsdaten (symmetrisch für *Request* und *Response* sowohl für *Object* als auch für *Bit*)
-- ObjectAccess (1) **DONE**
-- BitAccess (2)    **DONE**
+- ObjectAccess (1) **DONE** **Tested**
+- BitAccess (2)    **DONE** **Tested**
 
 Verwendet in:
-- ObjectRequest **DONE**
-- BitRequest    **DONE**
+- ObjectRequest **DONE** **Tested**
+- BitRequest    **DONE** **Tested**
 
 ### SubscribeAccess
 SubscribeAccess = Access + Period = Zugriffsdaten + Zugriffsperiode
-- ObjectSubcribeAccess (3) **DONE**
-- BitSubscribeAccess (4)   **DONE**
+- ObjectSubcribeAccess (3) **DONE** **Tested**
+- BitSubscribeAccess (4)   **DONE** **Tested**
 
 Verwendet in:
-- ObjectSubscribeRequest **DONE**
-- BitSubscribeRequest    **DONE**
+- ObjectSubscribeRequest **DONE** **Tested**
+- BitSubscribeRequest    **DONE** **Tested**
 
 ### MeasurementAccess
 MeasurementAccess = Access + Start + Duration + Period = Zugriffsdaten + Zugriffszeitoffset + Zugriffsdauer + Zugriffsperiode
-- ObjectMeasurementAccess (5) **DONE**
-- BitMeasurementAccess (6)    **DONE**
+- ObjectMeasurementAccess (5) **DONE** **Tested**
+- BitMeasurementAccess (6)    **DONE** **Tested**
 	
 **Beide** verwendet in:
-- MeasurementRequest **DONE**
+- MeasurementRequest **DONE** **Tested**
 
 ## Direction From Vcon To Client
 
@@ -36,17 +36,17 @@ Data: Access + Timestamp = Zugriffsdaten + Zeitstempel
 - BitData (8)    **DONE**
 	
 Verwendet in:
-- ObjectResponse       **DONE**
-- BitResponse          **DONE**
-- MeasurementDataAsync **DONE**
+- ObjectResponse       **DONE** **Tested**
+- BitResponse          **DONE** **Tested**
+- MeasurementDataAsync **DONE** **Tested**
 
 ### DataPlusSubscriptionID
 DataPlusSubscriptionID = Data + SubscriptionId = Access + Timestamp + SubscriptionId
-- ObjectDataPlusSubscriptionID (9) **DONE**
-- BitDataPlusSubscriptionID (10)   **DONE**
+- ObjectDataPlusSubscriptionID (9) **DONE** **Tested**
+- BitDataPlusSubscriptionID (10)   **DONE** **Tested**
 
 Verwendet in:
-- SubscriptionDataAsync **DONE**
+- SubscriptionDataAsync **DONE** **Tested**
 
 # BitAccess
 
