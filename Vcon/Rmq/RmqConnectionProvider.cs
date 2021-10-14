@@ -74,6 +74,8 @@ namespace Vcon.Rmq
                 _connection = _connectionFactory.CreateConnection();
                 _channel = _connection.CreateModel();
 
+                _channel.ExchangeDeclare(ExchangeName, "direct", false, true, null);
+
                 _channel.QueueDeclare(queue: QueueName, durable: false, exclusive: true, autoDelete: true, arguments: null);
                 Log.Information($"RMQ: Declared queue \"{QueueName}\"");
 

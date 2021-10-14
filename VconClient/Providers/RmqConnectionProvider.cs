@@ -73,6 +73,7 @@ namespace VconClient.Providers
             UserName = username;
             Password = password;
             Vhost = vhost;
+
             ExchangeName = exchange;
             SessionId = sessionid;
         }
@@ -85,6 +86,9 @@ namespace VconClient.Providers
             // Create connection and model
             _connection = _connectionFactory.CreateConnection();
             _channel = _connection.CreateModel();
+
+            // Declare exchange
+            _channel.ExchangeDeclare(ExchangeName, "direct", false, true, null);
 
             // Declare queue
             _channel.QueueDeclare(queue: SessionId, durable: false, exclusive: true, autoDelete: true, arguments: null);
@@ -101,17 +105,11 @@ namespace VconClient.Providers
             {
                 string json = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                // MesseageType should be well known at this point! --> Use
-                // JsonHandler.ParsingResult TryParseJson<T>(string json, out T output);
                 if (ea.RoutingKey == $"vcon.event.{SessionId}.status")
                 {
                     if (_jsonHandler.TryParseJson(json, out ControlAndStatusResponse status) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedControlAndStatusResponse?.Invoke(model, new ControlAndStatusResponseEventArgs(status));
-                    }
-                    else
-                    {
-                        // Error handling: Do nothing!
                     }
                 }
                 else if (ea.RoutingKey == $"vcon.event.{SessionId}.direct-response")
