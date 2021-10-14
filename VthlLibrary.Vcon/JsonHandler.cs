@@ -26,73 +26,39 @@ namespace VthlLibrary.Vcon
 
         MethodInfo _deserialize;
 
-        string _requestPattern = @"\w*Request";
-        string _responsePattern = @"\w*Response";
-        string _asyncPattern = @"\w*Async";
+        const string _requestPattern = @"\w*Request";
+        const string _responsePattern = @"\w*Response";
+        const string _asyncPattern = @"\w*Async";
 
         public JsonHandler()
         {
             // Fill the list with types
             _vconMessageTypesList.Add(typeof(ControlAndStatusRequest));
             _vconMessageTypesList.Add(typeof(ControlAndStatusResponse));
-
             _vconMessageTypesList.Add(typeof(ObjectRequest));
             _vconMessageTypesList.Add(typeof(ObjectResponse));
-
             _vconMessageTypesList.Add(typeof(BitRequest));
             _vconMessageTypesList.Add(typeof(BitResponse));
-
             _vconMessageTypesList.Add(typeof(ObjectSubscribeRequest));
             _vconMessageTypesList.Add(typeof(BitSubscribeRequest));
-
             _vconMessageTypesList.Add(typeof(SubscribeResponse));
-
             _vconMessageTypesList.Add(typeof(MeasurementRequest));
-
             _vconMessageTypesList.Add(typeof(MeasurementResponse));
-
             _vconMessageTypesList.Add(typeof(MeasurementDataAsync));
-
             _vconMessageTypesList.Add(typeof(SubscriptionDataAsync));
-
             _vconMessageTypesList.Add(typeof(UnsubscribeRequest));
             _vconMessageTypesList.Add(typeof(UnsubscribeResponse));
 
-
-            // Fill the dictionary using the types
-
-            // Later: Use refelction to get MessageSchema
-            //foreach(var type in _vconMessageTypesList)
-            //{
-
-            //}
-            _vconMessageSchemas.Add(typeof(ControlAndStatusRequest), ControlAndStatusRequest.MessageSchema);
-            _vconMessageSchemas.Add(typeof(ControlAndStatusResponse), ControlAndStatusResponse.MessageSchema);
-
-            _vconMessageSchemas.Add(typeof(ObjectRequest), ObjectRequest.MessageSchema);
-            _vconMessageSchemas.Add(typeof(ObjectResponse), ObjectResponse.MessageSchema);
-
-            _vconMessageSchemas.Add(typeof(BitRequest), BitRequest.MessageSchema);
-            _vconMessageSchemas.Add(typeof(BitResponse), BitResponse.MessageSchema);
-
-            _vconMessageSchemas.Add(typeof(ObjectSubscribeRequest), ObjectSubscribeRequest.MessageSchema);
-            _vconMessageSchemas.Add(typeof(BitSubscribeRequest), BitSubscribeRequest.MessageSchema);
-
-            _vconMessageSchemas.Add(typeof(SubscribeResponse), SubscribeResponse.MessageSchema);
-
-            _vconMessageSchemas.Add(typeof(MeasurementRequest), MeasurementRequest.MessageSchema);
-
-            _vconMessageSchemas.Add(typeof(MeasurementResponse), MeasurementResponse.MessageSchema);
-
-            _vconMessageSchemas.Add(typeof(MeasurementDataAsync), MeasurementDataAsync.MessageSchema);
-
-            _vconMessageSchemas.Add(typeof(SubscriptionDataAsync), SubscriptionDataAsync.MessageSchema);
-
-            _vconMessageSchemas.Add(typeof(UnsubscribeRequest), UnsubscribeRequest.MessageSchema);
-            _vconMessageSchemas.Add(typeof(UnsubscribeResponse), UnsubscribeResponse.MessageSchema);
+            // Fill the dictionary using the types and refelection
+            foreach (var type in _vconMessageTypesList)
+            {
+                JsonSchema schema = (JsonSchema)type.GetField("MessageSchema").GetValue(null);
+                _vconMessageSchemas.Add(type, schema);
+            }
 
             _deserialize = typeof(JsonSerializer).GetMethod("Deserialize", 1, new Type[] { typeof(string), typeof(JsonSerializerOptions) });
         }
+
 
         public ParsingResult TryParseJson<T>(string json, out T output) where T : IVconMessage
         {
@@ -173,14 +139,12 @@ namespace VthlLibrary.Vcon
         }
 
 
-
-
-public Type[] GetTypesArray()
+        public Type[] GetTypesArray()
         {
             return _vconMessageTypesList.ToArray();
         }
 
-        public string GetJsonSchema(Type type)
+        public string GetJsonSchemaByType(Type type)
         {
             if (_vconMessageSchemas.ContainsKey(type))
             {

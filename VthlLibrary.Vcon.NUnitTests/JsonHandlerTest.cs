@@ -3,57 +3,40 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Runtime.Versioning;
 using VthlLibrary.Vcon.Messages.Request;
 using VthlLibrary.Vcon.Messages.Response;
 using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.Messages.Nested;
-using System.Text.Json;
-using Json.Schema;
 
 namespace VthlLibrary.Vcon.NUnitTests
 {
     public class JsonHandlerTest
     {
         JsonHandler _jsonHandler;
-
-        List<IVconMessage> _exampleList = new List<IVconMessage>();
+        List<IVconMessage> _exampleList;
 
         // Start test messages //
         ControlAndStatusRequest controlAndStatusRequest;
         ControlAndStatusResponse controlAndStatusResponse;
-
         ObjectRequest objectRequest;
         ObjectResponse objectResponse;
-
         BitRequest bitRequest;
         BitResponse bitResponse;
-
         ObjectSubscribeRequest objectSubscribeRequest;
         BitSubscribeRequest bitSubscribeRequest;
-
         SubscribeResponse subscribeResponse;
-
         MeasurementRequest measurementRequest;
-
         MeasurementResponse measurementResponse;
-
         MeasurementDataAsync measurementDataAsync;
-
         SubscriptionDataAsync subscriptionDataAsync;
-
         UnsubscribeRequest unsubscribeRequest;
         UnsubscribeResponse unsubscribeResponse;
         // End test messages //
-
 
         [SetUp]
         public void Setup()
         {
             _jsonHandler = new JsonHandler();
-
             _exampleList = new List<IVconMessage>();
 
             string sessionId = "TestSession";
@@ -145,9 +128,6 @@ namespace VthlLibrary.Vcon.NUnitTests
             measurementRequest = new MeasurementRequest("adsf", "MyMeasurement", false,
                 new List<ObjectMeasurementAccess>() { objectMeasurementAccess1, objectMeasurementAccess2, objectMeasurementAccess3 },
                 new List<BitMeasurementAccess>() { bitMeasurementAccess1, bitMeasurementAccess2, bitMeasurementAccess3 });
-            // Test empty measurement
-            //new List<ObjectMeasurementAccess>() { },
-            //new List<BitMeasurementAccess>() { });
 
             _exampleList.Add(measurementRequest);
 
@@ -158,10 +138,6 @@ namespace VthlLibrary.Vcon.NUnitTests
             measurementDataAsync = new MeasurementDataAsync(Header.DirectionFromVconToListener, sessionId, "AnotherMeasurement",
              new List<ObjectData>() { objectData1, objectData2, objectData3 },
              new List<BitData>() { bitData1, bitData2, bitData3 });
-
-            // Test empty measurement
-            //new List<ObjectData>() { },
-            // new List<BitData>() { });
 
             _exampleList.Add(measurementDataAsync);
 
@@ -191,10 +167,9 @@ namespace VthlLibrary.Vcon.NUnitTests
         {
             foreach (var type in _jsonHandler.GetTypesArray())
             {
-                string jsonSchema = _jsonHandler.GetJsonSchema(type);
-                string fileName;
+                string jsonSchema = _jsonHandler.GetJsonSchemaByType(type);
                 Directory.CreateDirectory("GetSchemaFiles");
-                fileName = $"GetSchemaFiles/{type.Name}_schema.json";
+                string fileName = $"GetSchemaFiles/{type.Name}_schema.json";
                 File.WriteAllText(fileName, jsonSchema);
             }
         }
@@ -230,33 +205,32 @@ namespace VthlLibrary.Vcon.NUnitTests
                     sw.Stop();
                     Console.WriteLine($"{output.GetType().Name}: {sw.GetUs()} us");
 
-                    // Compare
+                    // Compare types
                     Assert.AreEqual(example.GetType(), output.GetType());
                 }
             }
         }
 
-        //[Test]
-        //public void MessageTypeWellknownTest()
-        //{
-        //    for (int i = 0; i < 100; i++)
-        //    {
-        //            // Serialize 
-        //            string json = _vconControl.SerializeToJson(true);
+        [Test]
+        public void MessageTypeWellknownTest()
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                // Serialize 
+                string json = controlAndStatusRequest.SerializeToJson(true);
 
-        //            Stopwatch sw = new Stopwatch();
-        //            sw.Start();
+                Stopwatch sw = new Stopwatch();
+                sw.Start();
 
-        //            // Deserialize
-        //            _jsonHandler.TryParseJson(json, out ControlAndStatusRequest output);
+                // Deserialize
+                _jsonHandler.TryParseJson(json, out ControlAndStatusRequest output);
 
-        //            sw.Stop();
-        //        Console.WriteLine($"{output.GetType().Name}: {sw.GetUs()} us");
+                sw.Stop();
+                Console.WriteLine($"{output.GetType().Name}: {sw.GetUs()} us");
 
-        //        // Compare
-        //        Assert.AreEqual(_vconControl.GetType(), output.GetType());
-        //    }
-
-        //}
+                // Compare
+                Assert.AreEqual(controlAndStatusRequest.GetType(), output.GetType());
+            }
+        }
     }
 }

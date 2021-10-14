@@ -2,9 +2,9 @@
 
   <PropertyGroup>
     <!--
-	  <TargetFramework>net5.0</TargetFramework>
+	<TargetFrameworks>netstandard2.0;net461;net5.0</TargetFrameworks>
 	  -->
-	  <TargetFrameworks>netstandard2.0;net461;net5.0</TargetFrameworks>
+	  <TargetFramework>net5.0</TargetFramework>
 	  <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 	  <Authors>VTHL Automation</Authors>
 	  <Company>J.M. Voith SE &amp; Co. KG | VTHL</Company>
