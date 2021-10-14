@@ -12,37 +12,34 @@ namespace VthlLibrary.Vcon.Messages.Response
         public static readonly JsonSchema MessageSchema;
 
         public Header Header { get; private set; }
-        public BitAccess BitAccess { get; private set; }
-        public Int64 Timestamp { get; set; }
+        public BitData BitData { get; private set; }
+
+        [JsonConstructor]
+        public BitResponse(Header header, BitData bitData)
+        {
+            Header = header;
+            BitData = bitData;
+        }
+
+        public BitResponse(string sessionId, BitData bitData)
+            : this(new Header(MessageName, MessageDirection, sessionId), bitData) { }
+
+        public BitResponse(BitData bitData)
+            : this(new Header(MessageName, MessageDirection), bitData) { }
 
         static BitResponse()
         {
             MessageName = typeof(BitResponse).Name;
             MessageDirection = Header.DirectionFromVconToClient;
             MessageSchema = new JsonSchemaBuilder()
-                .Title($"{typeof(BitResponse).Name}.Schema")
+                .Title($"{MessageName}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
-                ("BitAccess", BitAccess.GetAdaptedSchema(MessageDirection)),
-                ("Timestamp", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(0))
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
+                ("BitData", BitData.GetParameterizedSchema(MessageDirection))
                 )
-                .Required("Header", "BitAccess", "Timestamp")
+                .Required("Header", "BitData")
                 .AdditionalProperties(false);
         }
-
-        [JsonConstructor]
-        public BitResponse(Header header, BitAccess bitAccess, Int64 timestamp)
-        {
-            Header = header;
-            BitAccess = bitAccess;
-            Timestamp = timestamp;
-        }
-
-        public BitResponse(string sessionId, BitAccess bitAccess, Int64 timestamp)
-            : this(new Header(MessageName, MessageDirection, sessionId), bitAccess, timestamp) { }
-
-        public BitResponse(BitAccess bitAccess, Int64 timestamp)
-            : this(new Header(MessageName, MessageDirection), bitAccess, timestamp) { }
     }
 }

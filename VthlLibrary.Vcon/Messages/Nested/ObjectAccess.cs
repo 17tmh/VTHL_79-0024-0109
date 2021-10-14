@@ -7,11 +7,13 @@ namespace VthlLibrary.Vcon.Messages.Nested
 {
     public class ObjectAccess
     {
+        // For   DirectionFromClientToVcon
         public const string IdentifierRead = "Read";
         public const string IdentifierWriteByte = "WriteByte";
         public const string IdentifierWriteWord = "WriteWord";
         public const string IdentifierWriteDoubleWord = "WriteDoubleWord";
 
+        // For   DirectionFromVconToClient   OR   DirectionFromVconToListener
         public const string IdentifierSuccessWrite = "SuccessWrite";
         public const string IdentifierSuccessReadByte = "SuccessReadByte";
         public const string IdentifierSuccessReadWord = "SuccessReadWord";
@@ -32,7 +34,7 @@ namespace VthlLibrary.Vcon.Messages.Nested
             Data = data;
         }
 
-        public static JsonSchema GetAdaptedSchema(string direction)
+        public static JsonSchema GetParameterizedSchema(string direction)
         {
             JsonSchema IdentifierStringSchema;
 

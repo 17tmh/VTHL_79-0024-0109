@@ -8,22 +8,28 @@ namespace VthlLibrary.Vcon.Messages.Nested
     public class BitAccess
     {
         public const string ErrorBitNumberTooBig = "ErrorBitNumberTooBig";
-        public const string ErrorHs4Communication = "ErrorFromHs4";
+        public const string ErrorHs4Communication = "ErrorHs4Communication";
 
-        public const int MinBitNumber = 0;
-        public const int MaxBitNumber = 31;
+        public const Byte MinBitNumber = 0;
+        public const Byte MaxBitNumber = 31;
+        public const Byte BitCleared = 0;
+        public const Byte BitSet = 1;
 
         public string ErrorMessage { get; private set; }  // Must be an empty string in request.
                                                           // No error occured if it's an emtpy string in response.
         public UInt16 Address { get; private set; }
         public Byte Index { get; private set; }
-        public List<UInt32> Toggle { get; private set; }  // Will be applied first.
-        public List<UInt32> Clear { get; private set; }   // Will be applied second.
-        public List<UInt32> Set { get; private set; }     // Will be applied third.
-        public List<UInt32> Read { get; private set; }    // Represents bit state after possible manipulation.
+
+        public List<Byte> Toggle { get; private set; }  // Will be applied first.
+        public List<Byte> Clear { get; private set; }   // Will be applied second.
+        public List<Byte> Set { get; private set; }     // Will be applied third.
+        public List<Byte> Read { get; private set; }    // Represents bit state after possible manipulation.
+                                                        // The sequence remains the same! Example:
+                                                        // Read = [0, 10, 5] --> Read = [1, 0, 0]
+                                                        // means Bit 0 = 1, Bit 10 = 0, Bit 5 = 0
 
         [JsonConstructor]
-        public BitAccess(string errorMessage, UInt16 address, Byte index, List<UInt32> toggle, List<UInt32> clear, List<UInt32> set, List<UInt32> read)
+        public BitAccess(string errorMessage, UInt16 address, Byte index, List<Byte> toggle, List<Byte> clear, List<Byte> set, List<Byte> read)
         {
             ErrorMessage = errorMessage;
             Address = address;
@@ -34,7 +40,7 @@ namespace VthlLibrary.Vcon.Messages.Nested
             Read = read;
         }
 
-        public static JsonSchema GetAdaptedSchema(string direction)
+        public static JsonSchema GetParameterizedSchema(string direction)
         {
             JsonSchema ErrorMessageSchema;
             JsonSchema ReadSchema;
@@ -44,10 +50,10 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 ErrorMessageSchema = new JsonSchemaBuilder().Type(SchemaValueType.String).Const(String.Empty);
                 ReadSchema = new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer)).Minimum(MinBitNumber).Maximum(MaxBitNumber).UniqueItems(true);
             }
-            else if (direction == Header.DirectionFromVconToClient)
+            else if (direction == Header.DirectionFromVconToClient || direction == Header.DirectionFromVconToListener)
             {
                 ErrorMessageSchema = new JsonSchemaBuilder().Type(SchemaValueType.String).Enum(String.Empty, ErrorBitNumberTooBig, ErrorHs4Communication);
-                ReadSchema = new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(0).Maximum(1));
+                ReadSchema = new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(BitCleared).Maximum(BitSet));
             }
             else
             {

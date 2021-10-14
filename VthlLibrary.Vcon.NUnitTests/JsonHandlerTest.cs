@@ -19,15 +19,15 @@ namespace VthlLibrary.Vcon.NUnitTests
 
         List<IVconMessage> _exampleList = new List<IVconMessage>();
 
-        ControlAndStatusRequest _vconControl;
-        ControlAndStatusResponse _vconStatus;
-        ObjectRequest _vconDirectRequest;
-        ObjectResponse _vconDirectResponse;
-        ObjectSubscribeRequest _vconSubscribeRequest;
-        SubscribeResponse _vconSubscribeResponse;
-        SubscriptionDataAsync _vconPeriodicData;
-        UnsubscribeRequest _vconUnsubscribeRequest;
-        UnsubscribeResponse _vconUnsubscribeResponse;
+        ControlAndStatusRequest controlAndStatusRequest;
+        ControlAndStatusResponse controlAndStatusResponse;
+        ObjectRequest objectRequest;
+        ObjectResponse objectResponse;
+        ObjectSubscribeRequest objectSubscribeRequest;
+        SubscribeResponse subscribeResponse;
+        SubscriptionDataAsync subscriptionDataAsync;
+        UnsubscribeRequest unsubscribeRequest;
+        UnsubscribeResponse unsubscribeResponse;
 
         [SetUp]
         public void Setup()
@@ -36,34 +36,20 @@ namespace VthlLibrary.Vcon.NUnitTests
 
             _exampleList = new List<IVconMessage>();
 
-            string sesssionId = "TestSession";
+            string sessionId = "TestSession";
             string version = "TestVersion";
 
-            _vconControl = new ControlAndStatusRequest(true, true, 100);
-            _vconStatus = new ControlAndStatusResponse(version, new List<UInt32>());
-            _vconDirectRequest = new ObjectRequest(new ObjectAccess(ObjectAccess.IdentifierRead, 0x2000, 0, 0));
-            _vconDirectResponse = new ObjectResponse(sesssionId, new ObjectAccess(ObjectAccess.IdentifierSuccessReadWord, 6, 7, 8), 1234567890);
-            _vconSubscribeRequest = new ObjectSubscribeRequest(new ObjectAccess(ObjectAccess.IdentifierRead, 0x2000, 0, 0), 100);
-            _vconSubscribeResponse = new SubscribeResponse(sesssionId, true, "none", 1);
+            ObjectAccess readObjectAccess = new ObjectAccess(ObjectAccess.IdentifierRead, 0x2000, 0, 0);
+            ObjectAccess successReadWordObjectAccess = new ObjectAccess(ObjectAccess.IdentifierSuccessReadWord, 0x2000, 0, 0x1234);
 
-            var list = new List<ObjectDataPlusSubscriptionId>();
-            list.Add(new ObjectDataPlusSubscriptionId(new ObjectAccess(ObjectAccess.IdentifierSuccessReadByte, 1, 2, 3), DateTime.Now.ToFileTime(), 123));
-            list.Add(new ObjectDataPlusSubscriptionId(new ObjectAccess(ObjectAccess.IdentifierSuccessWrite, 1, 2, 3), DateTime.Now.ToFileTime(), 123));
-            list.Add(new ObjectDataPlusSubscriptionId(new ObjectAccess(ObjectAccess.IdentifierSuccessReadByte, 1, 2, 3), DateTime.Now.ToFileTime(), 123));
+            ObjectData objectData = new ObjectData(successReadWordObjectAccess, DateTime.Now.ToFileTime());
 
-            _vconPeriodicData = new SubscriptionDataAsync(sesssionId, list);
-            _vconUnsubscribeRequest = new UnsubscribeRequest(1);
-            _vconUnsubscribeResponse = new UnsubscribeResponse(sesssionId, true, "none", 1);
+            objectRequest = new ObjectRequest(sessionId, readObjectAccess);
+            objectResponse = new ObjectResponse(sessionId, objectData);
 
-            _exampleList.Add(_vconControl);
-            _exampleList.Add(_vconStatus);
-            _exampleList.Add(_vconDirectRequest);
-            _exampleList.Add(_vconDirectResponse);
-            _exampleList.Add(_vconSubscribeRequest);
-            _exampleList.Add(_vconSubscribeResponse);
-            _exampleList.Add(_vconPeriodicData);
-            _exampleList.Add(_vconUnsubscribeRequest);
-            _exampleList.Add(_vconUnsubscribeResponse);
+            _exampleList.Add(objectRequest);
+            _exampleList.Add(objectResponse);
+
         }
 
         [Test]
@@ -73,7 +59,8 @@ namespace VthlLibrary.Vcon.NUnitTests
             {
                 string jsonSchema = _jsonHandler.GetJsonSchema(type);
                 string fileName;
-                fileName = $"{type.Name}_schema.json";
+                Directory.CreateDirectory("GetSchemaFiles");
+                fileName = $"GetSchemaFiles/{type.Name}_schema.json";
                 File.WriteAllText(fileName, jsonSchema);
             }
         }
@@ -84,7 +71,8 @@ namespace VthlLibrary.Vcon.NUnitTests
             foreach (var example in _exampleList)
             {
                 string json = example.SerializeToJson(true);
-                string fileName = $"{example.GetType().Name}_example.json";
+                Directory.CreateDirectory("GetExampleFiles");
+                string fileName = $"GetExampleFiles/{example.GetType().Name}_example.json";
                 File.WriteAllText(fileName, json);
             }
         }
@@ -97,7 +85,7 @@ namespace VthlLibrary.Vcon.NUnitTests
                 foreach (var example in _exampleList)
                 {
                     // Serialize 
-                    string json = example.SerializeToJson(true);
+                    string json = example.SerializeToJson();
 
                     Stopwatch sw = new Stopwatch();
                     sw.Start();
@@ -114,27 +102,27 @@ namespace VthlLibrary.Vcon.NUnitTests
             }
         }
 
-        [Test]
-        public void MessageTypeWellknownTest()
-        {
-            for (int i = 0; i < 100; i++)
-            {
-                    // Serialize 
-                    string json = _vconControl.SerializeToJson(true);
+        //[Test]
+        //public void MessageTypeWellknownTest()
+        //{
+        //    for (int i = 0; i < 100; i++)
+        //    {
+        //            // Serialize 
+        //            string json = _vconControl.SerializeToJson(true);
 
-                    Stopwatch sw = new Stopwatch();
-                    sw.Start();
+        //            Stopwatch sw = new Stopwatch();
+        //            sw.Start();
 
-                    // Deserialize
-                    _jsonHandler.TryParseJson(json, out ControlAndStatusRequest output);
+        //            // Deserialize
+        //            _jsonHandler.TryParseJson(json, out ControlAndStatusRequest output);
 
-                    sw.Stop();
-                Console.WriteLine($"{output.GetType().Name}: {sw.GetUs()} us");
+        //            sw.Stop();
+        //        Console.WriteLine($"{output.GetType().Name}: {sw.GetUs()} us");
 
-                // Compare
-                Assert.AreEqual(_vconControl.GetType(), output.GetType());
-            }
+        //        // Compare
+        //        Assert.AreEqual(_vconControl.GetType(), output.GetType());
+        //    }
 
-        }
+        //}
     }
 }

@@ -24,7 +24,7 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .Title($"{MessageName}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
                 ("ReturnVersion", new JsonSchemaBuilder().Type(SchemaValueType.Boolean)),
                 ("ReturnSubscriptionList", new JsonSchemaBuilder().Type(SchemaValueType.Boolean)),
                 ("SubscriptionDataAsyncPeriode", new JsonSchemaBuilder().Type(SchemaValueType.Integer))

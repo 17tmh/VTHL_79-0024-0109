@@ -15,19 +15,19 @@ namespace VthlLibrary.Vcon.Messages.Nested
         public UInt32 SubscriptionId { get; set; }
 
         [JsonConstructor]
-        public ObjectDataPlusSubscriptionId(ObjectAccess objectAccess, long timestamp, uint subscriptionId)
+        public ObjectDataPlusSubscriptionId(ObjectAccess objectAccess, Int64 timestamp, UInt32 subscriptionId)
         {
             ObjectAccess = objectAccess;
             Timestamp = timestamp;
             SubscriptionId = subscriptionId;
         }
 
-        public static JsonSchema GetAdaptedSchema(string direction)
+        public static JsonSchema GetParameterizedSchema(string direction)
         {
             return new JsonSchemaBuilder()
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("ObjectAccess", ObjectAccess.GetAdaptedSchema(Header.DirectionFromVconToClient)),
+                ("ObjectAccess", ObjectAccess.GetParameterizedSchema(direction)),
                 ("Timestamp", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(Int64.MinValue).Maximum(Int64.MaxValue)),
                 ("SubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
                 )

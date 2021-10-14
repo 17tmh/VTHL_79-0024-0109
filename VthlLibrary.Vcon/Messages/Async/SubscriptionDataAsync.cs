@@ -13,7 +13,22 @@ namespace VthlLibrary.Vcon.Messages.Async
         public static readonly JsonSchema MessageSchema;
 
         public Header Header { get; private set; }
-        public List<ObjectDataPlusSubscriptionId> Data { get; private set; }
+        public List<ObjectDataPlusSubscriptionId> ObjectDataPlusSubscriptionIdList { get; private set; }
+        public List<BitDataPlusSubscriptionId> BitDataPlusSubscriptionIdList { get; private set; }
+
+        [JsonConstructor]
+        public SubscriptionDataAsync(Header header, List<ObjectDataPlusSubscriptionId> objectDataPlusSubscriptionIdList, List<BitDataPlusSubscriptionId> bitDataPlusSubscriptionIdList)
+        {
+            Header = header;
+            ObjectDataPlusSubscriptionIdList = objectDataPlusSubscriptionIdList;
+            BitDataPlusSubscriptionIdList = bitDataPlusSubscriptionIdList;
+        }
+
+        public SubscriptionDataAsync(string sessionId, List<ObjectDataPlusSubscriptionId> objectDataPlusSubscriptionIdList, List<BitDataPlusSubscriptionId> bitDataPlusSubscriptionIdList)
+            : this(new Header(MessageName, MessageDirection, sessionId), objectDataPlusSubscriptionIdList, bitDataPlusSubscriptionIdList) { }
+
+        public SubscriptionDataAsync(List<ObjectDataPlusSubscriptionId> objectDataPlusSubscriptionIdList, List<BitDataPlusSubscriptionId> bitDataPlusSubscriptionIdList)
+            : this(new Header(MessageName, MessageDirection), objectDataPlusSubscriptionIdList, bitDataPlusSubscriptionIdList) { }
 
         static SubscriptionDataAsync()
         {
@@ -23,25 +38,13 @@ namespace VthlLibrary.Vcon.Messages.Async
                 .Title($"{MessageName}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
-                ("Data", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(ObjectDataPlusSubscriptionId.GetAdaptedSchema(MessageDirection)))
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
+                ("ObjectDataPlusSubscriptionIdList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(ObjectDataPlusSubscriptionId.GetParameterizedSchema(MessageDirection))),
+                ("BitDataPlusSubscriptionIdList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(BitDataPlusSubscriptionId.GetParameterizedSchema(MessageDirection)))
                 )
-                .Required("Header", "Data")
+                .Required("Header", "ObjectDataPlusSubscriptionIdList", "BitDataPlusSubscriptionIdList")
                 .AdditionalProperties(false);
         }
-
-        [JsonConstructor]
-        public SubscriptionDataAsync(Header header, List<ObjectDataPlusSubscriptionId> data)
-        {
-            Header = header;
-            Data = data;
-        }
-
-        public SubscriptionDataAsync(string sessionId, List<ObjectDataPlusSubscriptionId> data)
-            : this(new Header(MessageName, MessageDirection, sessionId), data) { }
-
-        public SubscriptionDataAsync(List<ObjectDataPlusSubscriptionId> data)
-            : this(new Header(MessageName, MessageDirection), data) { }
 
     }
 }

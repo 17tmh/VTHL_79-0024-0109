@@ -25,7 +25,7 @@ namespace VthlLibrary.Vcon.Messages.Response
                 .Title($"{MessageName}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
                 ("Successful", new JsonSchemaBuilder().Type(SchemaValueType.Boolean)),
                 ("ErrorMessage", new JsonSchemaBuilder().Type(SchemaValueType.String)),
                 ("OldSubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))

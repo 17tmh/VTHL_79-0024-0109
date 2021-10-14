@@ -23,7 +23,7 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .Title($"{MessageName}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
                 ("SubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
                 )
                 .Required("Header", "SubscriptionId")

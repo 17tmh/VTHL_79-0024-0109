@@ -26,7 +26,7 @@ namespace VthlLibrary.Vcon.Messages.Response
                 .Title($"{typeof(ControlAndStatusResponse).Name}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
                 ("Version", new JsonSchemaBuilder().Type(SchemaValueType.String)),
                 ("SubscriptionList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer)).UniqueItems(true))
                 )

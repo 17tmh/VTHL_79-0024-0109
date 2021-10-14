@@ -5,34 +5,34 @@ using System.Text.Json.Serialization;
 
 namespace VthlLibrary.Vcon.Messages.Nested
 {
-    public class BitAccessMeasurement
+    public class ObjectMeasurementAccess
     {
-        public BitAccess BitAccess { get; private set; }
+        public ObjectAccess ObjectAccess { get; private set; }
         public UInt32 Start { get; private set; }
         public UInt32 Duration { get; private set; }
         public UInt32 Period { get; private set; }
 
-        public static JsonSchema GetAdaptedSchema(string direction)
+        [JsonConstructor]
+        public ObjectMeasurementAccess(ObjectAccess objectAccess, UInt32 start, UInt32 duration, UInt32 period)
+        {
+            ObjectAccess = objectAccess;
+            Start = start;
+            Duration = duration;
+            Period = period;
+        }
+
+        public static JsonSchema GetParameterizedSchema(string direction)
         {
             return new JsonSchemaBuilder()
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("BitAccess", BitAccess.GetAdaptedSchema(direction)),
+                ("ObjectAccess", ObjectAccess.GetParameterizedSchema(direction)),
                 ("Start", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue)),
                 ("Duration", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue)),
                 ("Period", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
                 )
-                .Required("BitAccess", "Start", "Duration", "Period")
+                .Required("ObjectAccess", "Start", "Duration", "Period")
                 .AdditionalProperties(false);
-        }
-
-        [JsonConstructor]
-        public BitAccessMeasurement(BitAccess bitAccess, UInt32 start, UInt32 duration, UInt32 period)
-        {
-            BitAccess = bitAccess;
-            Start = start;
-            Duration = duration;
-            Period = period;
         }
     }
 }

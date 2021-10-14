@@ -13,8 +13,20 @@ namespace VthlLibrary.Vcon.Messages.Response
         public static readonly JsonSchema MessageSchema;
 
         public Header Header { get; private set; }
-        public ObjectAccess ObjectAccess { get; private set; }
-        public Int64 Timestamp { get; set; }
+        public ObjectData ObjectData { get; private set; }
+
+        [JsonConstructor]
+        public ObjectResponse(Header header, ObjectData objectData)
+        {
+            Header = header;
+            ObjectData = objectData;
+        }
+
+        public ObjectResponse(string sessionId, ObjectData objectData)
+            : this(new Header(MessageName, MessageDirection, sessionId), objectData) { }
+
+        public ObjectResponse(ObjectData objectData)
+            : this(new Header(MessageName, MessageDirection), objectData) { }
 
         static ObjectResponse()
         {
@@ -24,26 +36,11 @@ namespace VthlLibrary.Vcon.Messages.Response
                 .Title($"{MessageName}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
-                ("ObjectAccess", ObjectAccess.GetAdaptedSchema(MessageDirection)),
-                ("Timestamp", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(0))
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
+                ("ObjectData", ObjectData.GetParameterizedSchema(MessageDirection))
                 )
-                .Required("Header", "ObjectAccess", "Timestamp")
+                .Required("Header", "ObjectData")
                 .AdditionalProperties(false);
         }
-
-        [JsonConstructor]
-        public ObjectResponse(Header header, ObjectAccess objectAccess, Int64 timestamp)
-        {
-            Header = header;
-            ObjectAccess = objectAccess;
-            Timestamp = timestamp;
-        }
-
-        public ObjectResponse(string sessionId, ObjectAccess objectAccess, Int64 timestamp)
-            : this(new Header(MessageName, MessageDirection, sessionId), objectAccess, timestamp) { }
-
-        public ObjectResponse(ObjectAccess objectAccess, Int64 timestamp)
-            : this(new Header(MessageName, MessageDirection), objectAccess, timestamp) { }
     }
 }

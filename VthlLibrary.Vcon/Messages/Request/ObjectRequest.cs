@@ -23,8 +23,8 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .Title($"{MessageName}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
-                ("ObjectAccess", ObjectAccess.GetAdaptedSchema(MessageDirection))
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
+                ("ObjectAccess", ObjectAccess.GetParameterizedSchema(MessageDirection))
                 )
                 .Required("Header", "ObjectAccess")
                 .AdditionalProperties(false);

@@ -15,8 +15,25 @@ namespace VthlLibrary.Vcon.Messages.Request
         public Header Header { get; private set; }
         public string MeasurementName { get; private set; }
         public bool PublicResponse { get; private set; }
-        public List<ObjectAccessMeasurement> ObjectList { get; private set; }
-        public List<BitAccessMeasurement> BitList { get; private set; }
+        public List<ObjectMeasurementAccess> ObjectMeasurementAccessList { get; private set; }
+        public List<BitMeasurementAccess> BitMeasurementAccessList { get; private set; }
+
+        [JsonConstructor]
+        public MeasurementRequest(Header header, string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
+        {
+            Header = header;
+            MeasurementName = measurementName;
+            PublicResponse = publicResponse;
+            ObjectMeasurementAccessList = objectMeasurementAccessList;
+            BitMeasurementAccessList = bitMeasurementAccessList;
+        }
+
+        public MeasurementRequest(string sessionId, string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
+            : this(new Header(MessageName, MessageDirection, sessionId), measurementName, publicResponse, objectMeasurementAccessList, bitMeasurementAccessList) { }
+
+
+        public MeasurementRequest(string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
+            : this(new Header(MessageName, MessageDirection), measurementName, publicResponse, objectMeasurementAccessList, bitMeasurementAccessList) { }
 
         static MeasurementRequest()
         {
@@ -26,30 +43,16 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .Title($"{MessageName}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
                 ("MeasurementName", new JsonSchemaBuilder().Type(SchemaValueType.String)),
                 ("PublicResponse", new JsonSchemaBuilder().Type(SchemaValueType.Boolean)),
-                ("ObjectList", new JsonSchemaBuilder().Type(SchemaValueType.Array)),
-                ("BitList", new JsonSchemaBuilder().Type(SchemaValueType.Array))
+                ("ObjectMeasurementAccessList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(ObjectMeasurementAccess.GetParameterizedSchema(MessageDirection))),
+                ("BitMeasurementAccessList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(BitMeasurementAccess.GetParameterizedSchema(MessageDirection)))
                 )
-                .Required("Header", "MeasurementName", "PublicResponse", "ObjectList", "BitList")
+                .Required("Header", "MeasurementName", "PublicResponse", "ObjectMeasurementAccessList", "BitMeasurementAccessList")
                 .AdditionalProperties(false);
         }
 
-        [JsonConstructor]
-        public MeasurementRequest(Header header, string measurementName, bool publicResponse, List<ObjectAccessMeasurement> objectList, List<BitAccessMeasurement> bitList)
-        {
-            Header = header;
-            MeasurementName = measurementName;
-            PublicResponse = publicResponse;
-            ObjectList = objectList;
-            BitList = bitList;
-        }
 
-        public MeasurementRequest(string sessionId, string measurementName, bool publicResponse, List<ObjectAccessMeasurement> objectList, List<BitAccessMeasurement> bitList)
-            : this(new Header(MessageName, MessageDirection, sessionId), measurementName, publicResponse, objectList, bitList) { }
-
-        public MeasurementRequest(string measurementName, bool publicResponse, List<ObjectAccessMeasurement> objectList, List<BitAccessMeasurement> bitList)
-            : this(new Header(MessageName, MessageDirection), measurementName, publicResponse, objectList, bitList) { }
     }
 }

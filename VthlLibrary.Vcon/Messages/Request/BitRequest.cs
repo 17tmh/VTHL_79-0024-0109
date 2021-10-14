@@ -22,8 +22,8 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .Title($"{MessageName}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
-                ("BitAccess", BitAccess.GetAdaptedSchema(MessageDirection))
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
+                ("BitAccess", BitAccess.GetParameterizedSchema(MessageDirection))
                 )
                 .Required("Header", "BitAccess")
                 .AdditionalProperties(false);

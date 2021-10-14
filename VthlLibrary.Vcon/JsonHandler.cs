@@ -33,27 +33,34 @@ namespace VthlLibrary.Vcon
         public JsonHandler()
         {
             // Fill the list with types
-            _vconMessageTypesList.Add(typeof(ControlAndStatusRequest));
-            _vconMessageTypesList.Add(typeof(ControlAndStatusResponse));
+            //_vconMessageTypesList.Add(typeof(ControlAndStatusRequest));
+            //_vconMessageTypesList.Add(typeof(ControlAndStatusResponse));
             _vconMessageTypesList.Add(typeof(ObjectRequest));
             _vconMessageTypesList.Add(typeof(ObjectResponse));
-            _vconMessageTypesList.Add(typeof(ObjectSubscribeRequest));
-            _vconMessageTypesList.Add(typeof(SubscribeResponse));
-            _vconMessageTypesList.Add(typeof(SubscriptionDataAsync));
-            _vconMessageTypesList.Add(typeof(UnsubscribeRequest));
-            _vconMessageTypesList.Add(typeof(UnsubscribeResponse));
+            //_vconMessageTypesList.Add(typeof(ObjectSubscribeRequest));
+            //_vconMessageTypesList.Add(typeof(SubscribeResponse));
+            //_vconMessageTypesList.Add(typeof(SubscriptionDataAsync));
+            //_vconMessageTypesList.Add(typeof(UnsubscribeRequest));
+            //_vconMessageTypesList.Add(typeof(UnsubscribeResponse));
 
             // Fill the dictionary using the types
 
-            _vconMessageSchemas.Add(typeof(ControlAndStatusRequest), ControlAndStatusRequest.MessageSchema);
-            _vconMessageSchemas.Add(typeof(ControlAndStatusResponse), ControlAndStatusResponse.MessageSchema);
+            // Later: Use refelction to get MessageSchema
+            //foreach(var type in _vconMessageTypesList)
+            //{
+
+            //}
+
+
+            //_vconMessageSchemas.Add(typeof(ControlAndStatusRequest), ControlAndStatusRequest.MessageSchema);
+            //_vconMessageSchemas.Add(typeof(ControlAndStatusResponse), ControlAndStatusResponse.MessageSchema);
             _vconMessageSchemas.Add(typeof(ObjectRequest), ObjectRequest.MessageSchema);
             _vconMessageSchemas.Add(typeof(ObjectResponse), ObjectResponse.MessageSchema);
-            _vconMessageSchemas.Add(typeof(ObjectSubscribeRequest), ObjectSubscribeRequest.MessageSchema);
-            _vconMessageSchemas.Add(typeof(SubscribeResponse), SubscribeResponse.MessageSchema);
-            _vconMessageSchemas.Add(typeof(SubscriptionDataAsync), SubscriptionDataAsync.MessageSchema);
-            _vconMessageSchemas.Add(typeof(UnsubscribeRequest), UnsubscribeRequest.MessageSchema);
-            _vconMessageSchemas.Add(typeof(UnsubscribeResponse), UnsubscribeResponse.MessageSchema);
+            //_vconMessageSchemas.Add(typeof(ObjectSubscribeRequest), ObjectSubscribeRequest.MessageSchema);
+            //_vconMessageSchemas.Add(typeof(SubscribeResponse), SubscribeResponse.MessageSchema);
+            //_vconMessageSchemas.Add(typeof(SubscriptionDataAsync), SubscriptionDataAsync.MessageSchema);
+            //_vconMessageSchemas.Add(typeof(UnsubscribeRequest), UnsubscribeRequest.MessageSchema);
+            //_vconMessageSchemas.Add(typeof(UnsubscribeResponse), UnsubscribeResponse.MessageSchema);
 
             _deserialize = typeof(JsonSerializer).GetMethod("Deserialize", 1, new Type[] { typeof(string), typeof(JsonSerializerOptions) });
         }

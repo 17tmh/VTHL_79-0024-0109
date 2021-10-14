@@ -12,8 +12,20 @@ namespace VthlLibrary.Vcon.Messages.Request
         public static readonly JsonSchema MessageSchema;
 
         public Header Header { get; private set; }
-        public BitAccess BitAccess { get; private set; }
-        public UInt32 Period { get; private set; }
+        public BitSubscribeAccess BitSubscribeAccess { get; private set; }
+
+        [JsonConstructor]
+        public BitSubscribeRequest(Header header, BitSubscribeAccess bitSubscribeAccess)
+        {
+            Header = header;
+            BitSubscribeAccess = bitSubscribeAccess;
+        }
+
+        public BitSubscribeRequest(string sessionId, BitSubscribeAccess bitSubscribeAccess)
+            : this(new Header(MessageName, MessageDirection, sessionId), bitSubscribeAccess) { }
+
+        public BitSubscribeRequest(BitSubscribeAccess bitSubscribeAccess)
+            : this(new Header(MessageName, MessageDirection), bitSubscribeAccess) { }
 
         static BitSubscribeRequest()
         {
@@ -23,26 +35,11 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .Title($"{MessageName}.Schema")
                 .Type(SchemaValueType.Object)
                 .Properties(
-                ("Header", Header.GetAdaptedSchema(MessageName, MessageDirection)),
-                ("BitAccess", BitAccess.GetAdaptedSchema(MessageDirection)),
-                ("Period", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
+                ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
+                ("BitSubscribeAccess", BitSubscribeAccess.GetParameterizedSchema(MessageDirection))
                 )
-                .Required("Header", "BitAccess", "Period")
+                .Required("Header", "BitSubscribeAccess")
                 .AdditionalProperties(false);
         }
-
-        [JsonConstructor]
-        public BitSubscribeRequest(Header header, BitAccess bitAccess, UInt32 period)
-        {
-            Header = header;
-            BitAccess = bitAccess;
-            Period = period;
-        }
-
-        public BitSubscribeRequest(string sessionId, BitAccess bitAccess, UInt32 period)
-            : this(new Header(MessageName, MessageDirection, sessionId), bitAccess, period) { }
-
-        public BitSubscribeRequest(BitAccess bitAccess, UInt32 period)
-            : this(new Header(MessageName, MessageDirection), bitAccess, period) { }
     }
 }

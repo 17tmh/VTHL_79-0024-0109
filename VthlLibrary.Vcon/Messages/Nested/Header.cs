@@ -10,25 +10,37 @@ namespace VthlLibrary.Vcon.Messages.Nested
         public const string DirectionFromVconToClient = "FromVconToClient";
         public const string DirectionFromClientToVcon = "FromClientToVcon";
         public const string DirectionFromVconToListener = "FromVconToListener";
-        public const string SessionIdDefault = "SessionIdDefault";
+        public const string DefaultSessionId = "DefaultSessionId";
 
         public string Provider { get; private set; }
         public string Type { get; private set; }
         public string Direction { get; private set; }
         public string SessionId { get; private set; }
 
-        public static JsonSchema GetAdaptedSchema(string type, string direction)
+        public static JsonSchema GetParameterizedSchema(string type, string direction)
+        {
+            JsonSchema directionSchema = new JsonSchemaBuilder().Type(SchemaValueType.String).Const(direction);
+            return GetSchemaByDirectionSchema(type, directionSchema);
+        }
+
+        public static JsonSchema GetParameterizedSchema(string type, string direction1, string direction2)
+        {
+            JsonSchema directionSchema = new JsonSchemaBuilder().Type(SchemaValueType.String).Enum(direction1, direction2);
+            return GetSchemaByDirectionSchema(type, directionSchema);
+        }
+
+        private static JsonSchema GetSchemaByDirectionSchema(string type, JsonSchema directionSchema)
         {
             return new JsonSchemaBuilder()
-                .Type(SchemaValueType.Object)
-                .Properties(
-                ("Provider", new JsonSchemaBuilder().Type(SchemaValueType.String).Const(ProviderVthl)),
-                ("Type", new JsonSchemaBuilder().Type(SchemaValueType.String).Const(type)),
-                ("Direction", new JsonSchemaBuilder().Type(SchemaValueType.String).Const(direction)),
-                ("SessionId", new JsonSchemaBuilder().Type(SchemaValueType.String))
-                )
-                .Required("Provider", "Type", "Direction", "SessionId")
-                .AdditionalProperties(false);
+                 .Type(SchemaValueType.Object)
+                 .Properties(
+                 ("Provider", new JsonSchemaBuilder().Type(SchemaValueType.String).Const(ProviderVthl)),
+                 ("Type", new JsonSchemaBuilder().Type(SchemaValueType.String).Const(type)),
+                 ("Direction", directionSchema),
+                 ("SessionId", new JsonSchemaBuilder().Type(SchemaValueType.String))
+                 )
+                 .Required("Provider", "Type", "Direction", "SessionId")
+                 .AdditionalProperties(false);
         }
 
         [JsonConstructor]
@@ -44,7 +56,7 @@ namespace VthlLibrary.Vcon.Messages.Nested
             : this(ProviderVthl, type, direction, sessionId) { }
 
         public Header(string type, string direction)
-            : this(ProviderVthl, type, direction, SessionIdDefault) { }
+            : this(ProviderVthl, type, direction, DefaultSessionId) { }
 
         public void SetSessionId(string sessionId)
         {

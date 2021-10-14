@@ -200,7 +200,7 @@ namespace VconClient.Presenters
                 sb.AppendLine(e.PeriodicData.SerializeToJson(true));
                 sb.AppendLine("====== Timing ======");     
 
-                foreach (var item in e.PeriodicData.Data)
+                foreach (var item in e.PeriodicData.ObjectDataPlusSubscriptionIdList)
                 {
                     sb.AppendLine($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {item.ObjectAccess.Data}");
                 }
