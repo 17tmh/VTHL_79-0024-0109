@@ -19,7 +19,7 @@ namespace VconClient
             // Models
             // Empty. Probably models should not be part of dependency injection
             // Providers
-            builder.RegisterType<RmqConnectionProvider>().As<IRmqConnectionProvider>();
+            builder.RegisterType<VconClientRmqProvider>().As<IVconClientRmqProvider>();
             // Presenters
             builder.RegisterType<RmqCredentialsPresenter>().As<IRmqCredentialsPresenter>();
             builder.RegisterType<MainPresenter>().As<IMainPresenter>();

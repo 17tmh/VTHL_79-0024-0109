@@ -20,14 +20,14 @@ namespace VconClient.Presenters
         IMainView _mainView;
         IInfoPresenter _infoPresenter;
         IRmqCredentialsPresenter _rmqCredentialsPresenter;
-        IRmqConnectionProvider _rmqConnectionProvider;
+        IVconClientRmqProvider _rmqConnectionProvider;
 
         public IMainView GetMainView()
         {
             return _mainView;
         }
 
-        public MainPresenter(IMainView mainView, IInfoPresenter infoPresenter, IRmqCredentialsPresenter rmqCredentialsPresenter, IRmqConnectionProvider rmqConnectionProvider)
+        public MainPresenter(IMainView mainView, IInfoPresenter infoPresenter, IRmqCredentialsPresenter rmqCredentialsPresenter, IVconClientRmqProvider rmqConnectionProvider)
         {
             _mainView = mainView;
             _infoPresenter = infoPresenter;

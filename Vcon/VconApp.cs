@@ -25,7 +25,7 @@ namespace Vcon
     public class VconApp : IVconApp
     {
         IUdpTransferHandler _udpTransferHandler;       // IDisposable 
-        IRmqConnectionProvider _rmqConnectionProvider; // IDisposable 
+        IVconRmqProvider _rmqConnectionProvider; // IDisposable 
         IJsonHandler _jsonHandler;
 
         ISubscriptionsList _subscriptionsList;
@@ -38,7 +38,7 @@ namespace Vcon
         Dictionary<string, List<ObjdirResponseAndSubscription>> _periodicDataList;
         Dictionary<string, Timer> _timers;
 
-        public VconApp(IJsonHandler jsonHandler, IRmqConnectionProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler, ISubscriptionsList subscriptionsList)
+        public VconApp(IJsonHandler jsonHandler, IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler, ISubscriptionsList subscriptionsList)
         {
             _jsonHandler = jsonHandler;
             _rmqConnectionProvider = rmqConnectionProvider;

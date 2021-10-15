@@ -7,7 +7,7 @@ using VthlLibrary.Vcon.VconEventArgs;
 
 namespace Vcon.Rmq
 {
-    public interface IRmqConnectionProvider: IDisposable
+    public interface IVconRmqProvider: IDisposable
     {
         string HostName { get; }
         string Password { get; }

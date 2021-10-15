@@ -11,7 +11,7 @@ using VthlLibrary.Vcon.VconEventArgs;
 
 namespace VconClient.Providers
 {
-    public interface IRmqConnectionProvider
+    public interface IVconClientRmqProvider
     {
         string HostName { get; }
         string UserName { get; }

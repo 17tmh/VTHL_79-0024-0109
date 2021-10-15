@@ -12,7 +12,7 @@ using VthlLibrary.Vcon.VconEventArgs;
 
 namespace Vcon.Rmq
 {
-    public class RmqConnectionProvider : IRmqConnectionProvider
+    public class VconRmqProvider : IVconRmqProvider
     {
         public string HostName { get; private set; }
         public string UserName { get; private set; }
@@ -30,7 +30,7 @@ namespace Vcon.Rmq
 
         public event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
 
-        public RmqConnectionProvider()
+        public VconRmqProvider()
         {
             _connectionFactory = new ConnectionFactory();
             _connection = null;

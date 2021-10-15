@@ -20,7 +20,7 @@ namespace Vcon
 
             builder.RegisterType<VconApp>().As<IVconApp>();
             builder.RegisterType<JsonHandler>().As<IJsonHandler>();
-            builder.RegisterType<RmqConnectionProvider>().As<IRmqConnectionProvider>();
+            builder.RegisterType<VconRmqProvider>().As<IVconRmqProvider>();
             builder.RegisterType<SubscriptionsList>().As<ISubscriptionsList>();
             builder.RegisterType<UdpTransferHandler>().As<IUdpTransferHandler>();
 

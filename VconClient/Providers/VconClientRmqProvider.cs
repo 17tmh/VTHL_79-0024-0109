@@ -11,7 +11,7 @@ using System.Diagnostics;
 
 namespace VconClient.Providers
 {
-    public class RmqConnectionProvider : IRmqConnectionProvider, IDisposable
+    public class VconClientRmqProvider : IVconClientRmqProvider, IDisposable
     {
         public string HostName { get; private set; }
         public string UserName { get; private set; }
@@ -32,7 +32,7 @@ namespace VconClient.Providers
         private IModel _channel;
         private EventingBasicConsumer _consumer;
 
-        public RmqConnectionProvider()
+        public VconClientRmqProvider()
         {
             // Provide default values for development.
             HostName = "localhost";
