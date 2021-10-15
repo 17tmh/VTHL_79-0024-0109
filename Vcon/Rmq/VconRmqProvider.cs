@@ -20,15 +20,8 @@ namespace Vcon.Rmq
 
         public event EventHandler<VconMessageEventArgs> VconMessageReceived;
         public event EventHandler<VconMessageEventArgs> VconMessageSent;
-
-        public event EventHandler<BasicDeliverEventArgs> ReceivedControl;
-        public event EventHandler<BasicDeliverEventArgs> ReceivedDirectRequest;
-        public event EventHandler<BasicDeliverEventArgs> ReceivedSubscribeRequest;
-        public event EventHandler<BasicDeliverEventArgs> ReceivedUnsubscribeRequest;
-
         public event EventHandler<VconMessageEventArgs> NoRouteErrorEvent;
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
-        
 
         private IJsonToObjectConverter _jsonToObjectConverter;
 
@@ -65,12 +58,12 @@ namespace Vcon.Rmq
 
             VconBase.DeclareExchange(_channel);
             VconBase.DeclareQueue(_channel, VconBase.VconQueueName);
-          
+
             _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ControlAndStatusRequest.GetRountingKeyForQueueBindingByVcon(), null);
             _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectRequest.GetRountingKeyForQueueBindingByVcon(), null);
             _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectSubscribeRequest.GetRountingKeyForQueueBindingByVcon(), null);
             _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, UnsubscribeRequest.GetRountingKeyForQueueBindingByVcon(), null);
-            
+
             _consumer = new EventingBasicConsumer(_channel);
             _consumer.Received += (model, ea) =>
             {
@@ -85,52 +78,26 @@ namespace Vcon.Rmq
                 {
                     // Ignore
                 }
+            };
 
+            _channel.BasicConsume(queue: VconBase.VconQueueName, autoAck: true, consumer: _consumer);
 
-                if (ea.RoutingKey == ControlAndStatusRequest.GetRountingKeyForQueueBindingByVcon())
-                    {
-                        Log.Information("RMQ: ControlAndStatusRequest received.");
-                        ReceivedControl?.Invoke(model, ea);
-                    }
-                    else if (ea.RoutingKey == ObjectRequest.GetRountingKeyForQueueBindingByVcon())
-                    {
-                        Log.Information("RMQ: ObjectRequest received.");
-                        ReceivedDirectRequest?.Invoke(model, ea);
-                    }
-                    else if (ea.RoutingKey == ObjectSubscribeRequest.GetRountingKeyForQueueBindingByVcon())
-                    {
-                        Log.Information("RMQ: ObjectSubscribeRequest received.");
-                        ReceivedSubscribeRequest?.Invoke(model, ea);
-                    }
-                    else if (ea.RoutingKey == UnsubscribeRequest.GetRountingKeyForQueueBindingByVcon())
-                    {
-                        Log.Information("RMQ: UnsubscribeRequest received.");
-                        ReceivedUnsubscribeRequest?.Invoke(model, ea);
-                    }
-                    else
-                    {
-                        throw new Exception();
-                    }
-                };
+            _channel.ConfirmSelect();
+            _channel.BasicReturn += (sender, ea) =>
+            {
+                string json = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                _channel.BasicConsume(queue: VconBase.VconQueueName, autoAck: true, consumer: _consumer);
-
-                _channel.ConfirmSelect();
-                _channel.BasicReturn += (sender, ea) =>
+                if (ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
                 {
-                    string json = Encoding.UTF8.GetString(ea.Body.ToArray());
-
-                    if (ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
+                    Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
+                    if (ea.ReplyText == "NO_ROUTE")
                     {
-                        Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
-                        if (ea.ReplyText == "NO_ROUTE")
-                        {
-                            NoRouteErrorEvent?.Invoke(sender, new VconMessageEventArgs(vconMessage));
-                            return;
-                        }
+                        NoRouteErrorEvent?.Invoke(sender, new VconMessageEventArgs(vconMessage));
+                        return;
                     }
-                    throw new Exception();
-                };
+                }
+                throw new Exception();
+            };
 
             _connection.ConnectionShutdown += (sender, ea) =>
             {

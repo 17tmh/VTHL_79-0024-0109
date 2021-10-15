@@ -30,7 +30,7 @@ namespace Vcon
         ISubscriptionsList _subscriptionsList;
         SortedList<Int64, Subscription> _udpTransferList;
 
-        Object _lockingObject = new Object();
+        object _lockingObject = new object();
 
         ConcurrentQueue<ObjdirResponseAndSubscription> _cq;
 
@@ -85,8 +85,6 @@ namespace Vcon
 
             _rmqConnectionProvider.VconMessageReceived += (_, ea) =>
             {
-                //Type messageType = ea.VconMessage.GetType();
-
                 if (ea.VconMessage is ControlAndStatusRequest controlAndStatusRequest)
                 {
                     string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
@@ -154,106 +152,13 @@ namespace Vcon
                 }
             };
 
-
-            //_rmqConnectionProvider.ReceivedControl += (sender, ea) =>
-            //{
-            //    string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
-
-            //    if (_jsonHandler.TryParseJson<ControlAndStatusRequest>(jsonMessage, out ControlAndStatusRequest control) == ParsingResult.ValidVconMessage)
-            //    {
-            //        ControlAndStatusResponse status = new ControlAndStatusResponse(control.Header.SessionId, Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion, _subscriptionsList.GetSubscriptionIds());
-
-            //        //VconStatus status = new VconStatus(control.Header.SessionId, $"{Resources.MajorVersion}.{Resources.MinorVersion}", _sessionHandler.GetSubscriptionIds());
-
-            //        _rmqConnectionProvider.Send(status);
-            //    }
-            //};
-
-            //_rmqConnectionProvider.ReceivedDirectRequest += (sender, ea) =>
-            //{
-            //    string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
-
-            //    if (_jsonHandler.TryParseJson<ObjectRequest>(jsonMessage, out ObjectRequest directRequest) == ParsingResult.ValidVconMessage)
-            //    {
-            //        lock (_lockingObject)
-            //        {
-            //            _udpTransferList.Add(DateTime.Now.ToFileTime(), new Subscription(directRequest.ObjectAccess, 0, directRequest.Header.SessionId));
-            //        }
-            //    }
-            //};
-
-
-            //_rmqConnectionProvider.ReceivedSubscribeRequest += (sender, ea) =>
-            //{
-            //    string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
-
-            //    if (_jsonHandler.TryParseJson<ObjectSubscribeRequest>(jsonMessage, out ObjectSubscribeRequest objectSubscribeRequest) == ParsingResult.ValidVconMessage)
-            //    {
-            //        Subscription subscription = new Subscription(objectSubscribeRequest.ObjectSubcribeAccess.ObjectAccess, objectSubscribeRequest.ObjectSubcribeAccess.Period, objectSubscribeRequest.Header.SessionId);
-            //        bool result;
-
-            //        lock (_lockingObject)
-            //        {
-            //            if (_periodicDataList.ContainsKey(subscription.SessionId) == false)
-            //            {
-            //                _periodicDataList.Add(subscription.SessionId, new List<ObjdirResponseAndSubscription>());
-            //                _timers.Add(subscription.SessionId, new Timer(callback: new TimerCallback(SendPeriodicData), subscription.SessionId, 1000, 1000));
-            //            }
-
-            //            result = _subscriptionsList.TryAddSubscription(subscription);
-
-            //            if (result)
-            //            {
-            //                _udpTransferList.Add(DateTime.Now.AddMilliseconds(subscription.Period).ToFileTime(), subscription);
-            //            }
-            //        }
-
-            //        SubscribeResponse status = new SubscribeResponse(objectSubscribeRequest.Header.SessionId, result, "", subscription.Id);
-            //        _rmqConnectionProvider.Send(status);
-            //    }
-            //};
-
-            //_rmqConnectionProvider.ReceivedUnsubscribeRequest += (sender, ea) =>
-            //{
-            //    string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
-
-            //    if (_jsonHandler.TryParseJson<UnsubscribeRequest>(jsonMessage, out UnsubscribeRequest unsubscribeRequest) == ParsingResult.ValidVconMessage)
-            //    {
-            //        UnsubscribeResponse unsubscribeResponse;
-
-            //        lock (_lockingObject)
-            //        {
-            //            if (_subscriptionsList.IsValidPair(unsubscribeRequest.Header.SessionId, unsubscribeRequest.SubscriptionId))
-            //            {
-            //                _subscriptionsList.TryRemoveSubscriptionById(unsubscribeRequest.SubscriptionId);
-            //                unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, true, "", unsubscribeRequest.SubscriptionId);
-
-            //                if (_subscriptionsList.SessionIdUsed(unsubscribeRequest.Header.SessionId) == false)
-            //                {
-            //                    _timers[unsubscribeRequest.Header.SessionId].Dispose();
-            //                    _timers.Remove(unsubscribeRequest.Header.SessionId);
-            //                    _periodicDataList.Remove(unsubscribeRequest.Header.SessionId);
-            //                }
-
-            //            }
-            //            else
-            //            {
-            //                unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, false, "Error", unsubscribeRequest.SubscriptionId);
-            //            }
-
-            //        }
-
-            //        _rmqConnectionProvider.Send(unsubscribeResponse);
-            //    }
-            //};
-
             _rmqConnectionProvider.NoRouteErrorEvent += (sender, ea) =>
             {
                 lock (_lockingObject)
                 {
                     if (_subscriptionsList.SessionIdUsed(ea.VconMessage.Header.SessionId) == true)
                     {
-                        Log.Warning($"Session \"{ea.VconMessage.Header.SessionId}\" ended with existing subscriptions. Removing subscriptions.");
+                        Log.Warning($"RMQ: Session \"{ea.VconMessage.Header.SessionId}\" ended with existing subscriptions. Removing subscriptions.");
                         _subscriptionsList.RemoveSubscriptionsBySessionId(ea.VconMessage.Header.SessionId);
 
                         if (_subscriptionsList.SessionIdUsed(ea.VconMessage.Header.SessionId) == false)
@@ -267,37 +172,23 @@ namespace Vcon
                 }
             };
 
-            //_rmqConnectionProvider.BasicReturnEvent += (_, ea) =>
-            //{
-            //    string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
-            //    if (_jsonHandler.TryParseJson(jsonMessage, out IVconMessage output) == ParsingResult.ValidVconMessage)
-            //    {
-            //        lock (_lockingObject)
-            //        {
-            //            if (_subscriptionsList.SessionIdUsed(output.Header.SessionId) == true)
-            //            {
-            //                Log.Warning($"Session {output.Header.SessionId} ended with existing subscriptions. Removing subscriptions.");
-            //                _subscriptionsList.RemoveSubscriptionsBySessionId(output.Header.SessionId);
-
-            //                if (_subscriptionsList.SessionIdUsed(output.Header.SessionId) == false)
-            //                {
-            //                    _timers[output.Header.SessionId].Dispose();
-            //                    _timers.Remove(output.Header.SessionId);
-            //                    _periodicDataList.Remove(output.Header.SessionId);
-            //                }
-
-            //            }
-            //            else
-            //            {
-            //                Log.Warning($"No route!");
-            //            }
-            //        }
-            //    }
-            //    else
-            //    {
-            //        throw new Exception("NO ROUTE but was no VconMessage!");
-            //    }
-            //};
+            _rmqConnectionProvider.ShutdownEvent += (_, ea) =>
+            {
+                if (ea.Initiator == RabbitMQ.Client.ShutdownInitiator.Peer)
+                {
+                    Log.Error($"RMQ: Remote peer terminated connection!");
+                    _rmqConnectionProvider.Disconnect();
+                    //try
+                    //{
+                        throw new VconException("Error!");   // Different thread!!!
+                    //}
+                    //catch (Exception ex)
+                    //{
+                    //    Log.Error(ex.Message);
+                    //}
+                    Log.Error($"bujaka");
+                }
+            };
         }
 
         public void Run()
