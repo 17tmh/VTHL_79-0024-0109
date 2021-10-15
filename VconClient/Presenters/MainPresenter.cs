@@ -245,12 +245,7 @@ namespace VconClient.Presenters
                 try
                 {
                     _mainView.SetConnectDisconnectButtonsEnable(false, false);
-                    _rmqConnectionProvider.SetParameters(ea.HostName,
-                                                         ea.UserName,
-                                                         ea.Password,
-                                                         ea.SessionId);
-
-                    _rmqConnectionProvider.Connect();
+                    _rmqConnectionProvider.Connect(ea.HostName, ea.UserName, ea.Password, ea.SessionId);
                     _mainView.ReceiveBoxAppendLine($"RMQ: Connection established. Declared queue \"{_rmqConnectionProvider.QueueName}\" with bindings.");
                     _mainView.SetConnectDisconnectButtonsEnable(false, true);
                 }

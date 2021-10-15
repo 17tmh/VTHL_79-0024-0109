@@ -8,6 +8,10 @@ namespace VthlLibrary.Vcon
         public const string VconVirtualHost = "Voith.VHost";
         public const string VconExchange = "Vcon.Direct";
 
+        public const string VconQueueName = "VconQueue";
+        public const string VconClientsQueueNamePrefix = "VconClientQueue";
+        public const string VconListenerQueueNamePrefix = "VconListenerQueue";
+
         public const string RoutingKeyPrefixFromVcon = "Vcon.Event";
         public const string RoutingKeyPrefixToVcon = "Vcon.Command";
         public const string RoutingKeyToListener = "Public";

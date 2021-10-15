@@ -31,9 +31,7 @@ namespace VconClient.Providers
 
         event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
-        void SetParameters(string hostname, string username, string password, string sessionid);
-
-        void Connect();
+        void Connect(string hostname, string username, string password, string sessionid);
         void Disconnect();
         void Send(string message);
     }

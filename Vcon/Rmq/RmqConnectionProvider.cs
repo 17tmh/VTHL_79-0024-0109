@@ -18,8 +18,6 @@ namespace Vcon.Rmq
         public string UserName { get; private set; }
         public string Password { get; private set; }
 
-        public string QueueName { get; private set; }
-
         ConnectionFactory _connectionFactory;
         IConnection _connection; // IDisposable
         IModel _channel;         //IDisposable
@@ -34,30 +32,20 @@ namespace Vcon.Rmq
 
         public RmqConnectionProvider()
         {
-            // Default values
-            HostName = "host.docker.internal"; // for Docker AND for Windows (Docker Desktop provides entries to Windows hosts file)
-            UserName = "vconclient_user";
-            Password = "vconclient_pw";
-            //Vhost = "voith.vhost";
-            //ExchangeName = "vcon.exchange";
-
             _connectionFactory = new ConnectionFactory();
             _connection = null;
             _channel = null;
             _consumer = null;
         }
 
-        public void SetParameters(string hostname, string username, string password, string vhost, string exchange, string sessionid)
-        {
-            HostName = hostname;
-            UserName = username;
-            Password = password;
-            //Vhost = vhost;
-            //ExchangeName = exchange;
-        }
-
         public void Connect()
         {
+            // TODO: For now use these hard coded credential. They must be configurable in production version!
+            HostName = "host.docker.internal"; // For Docker _and_ for Windows
+                                               // Works on Windows because Docker Desktop makes entries to Windows hosts file.
+            UserName = "vconclient_user";
+            Password = "vconclient_pw";
+
             try
             {
                 Log.Information("RMQ: Connecting to RabbitQM / MessageBus.");
@@ -70,16 +58,15 @@ namespace Vcon.Rmq
                 //_channel.ExchangeDeclare(VconBase.VconExchange, "direct", false, true, null);
                 VconBase.DeclareExchange(_channel);
 
-                QueueName = "VconQueue";   
                 //_channel.QueueDeclare(queue: "", durable: false, exclusive: true, autoDelete: true, arguments: null);
-                VconBase.DeclareQueue(_channel, QueueName);
+                VconBase.DeclareQueue(_channel, VconBase.VconQueueName);
           
-                Log.Information($"RMQ: Declared queue \"{QueueName}\"");
+                Log.Information($"RMQ: Declared queue \"{VconBase.VconQueueName}\"");
 
-                _channel.QueueBind(QueueName, VconBase.VconExchange, ControlAndStatusRequest.GetRountingKeyForReceivingByVcon(), null);
-                _channel.QueueBind(QueueName, VconBase.VconExchange, ObjectRequest.GetRountingKeyForReceivingByVcon(), null);
-                _channel.QueueBind(QueueName, VconBase.VconExchange, ObjectSubscribeRequest.GetRountingKeyForReceivingByVcon(), null);
-                _channel.QueueBind(QueueName, VconBase.VconExchange, UnsubscribeRequest.GetRountingKeyForReceivingByVcon(), null);
+                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ControlAndStatusRequest.GetRountingKeyForReceivingByVcon(), null);
+                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectRequest.GetRountingKeyForReceivingByVcon(), null);
+                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectSubscribeRequest.GetRountingKeyForReceivingByVcon(), null);
+                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, UnsubscribeRequest.GetRountingKeyForReceivingByVcon(), null);
 
                 Log.Information($"RMQ: Queue bindings set up.");
 
@@ -113,7 +100,7 @@ namespace Vcon.Rmq
                     }
                 };
 
-                string consumerTag = _channel.BasicConsume(queue: QueueName, autoAck: true, consumer: _consumer);
+                string consumerTag = _channel.BasicConsume(queue: VconBase.VconQueueName, autoAck: true, consumer: _consumer);
 
                 _channel.ConfirmSelect();
                 _channel.BasicReturn += (model, ea) =>

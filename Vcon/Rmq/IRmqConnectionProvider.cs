@@ -12,7 +12,6 @@ namespace Vcon.Rmq
         string HostName { get; }
         string Password { get; }
         string UserName { get; }
-        string QueueName { get; }
 
         event EventHandler<BasicDeliverEventArgs> ReceivedControl;
         event EventHandler<BasicDeliverEventArgs> ReceivedDirectRequest;
@@ -24,6 +23,5 @@ namespace Vcon.Rmq
         void Connect();
         void Disconnect();
         void Send(IVconMessage vconMessage);
-        void SetParameters(string hostname, string username, string password, string vhost, string exchange, string sessionid);
     }
 }

@@ -41,7 +41,7 @@ namespace VconClient.Providers
 
         public RmqConnectionProvider()
         {
-            // Default values
+            // Provide default values for development.
             HostName = "localhost";
             UserName = "vconclient_user";
             Password = "vconclient_pw";
@@ -55,16 +55,13 @@ namespace VconClient.Providers
             _jsonHandler = new JsonHandler();
         }
 
-        public void SetParameters(string hostname, string username, string password, string sessionid)
+        public void Connect(string hostname, string username, string password, string sessionid)
         {
             HostName = hostname;
             UserName = username;
             Password = password;
             SessionId = sessionid;
-        }
 
-        public void Connect()
-        {
             // Compose connection string
             _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{VconBase.VconVirtualHost}");
 
@@ -73,7 +70,7 @@ namespace VconClient.Providers
             _channel = _connection.CreateModel();
 
             VconBase.DeclareExchange(_channel);
-            QueueName = $"VconClientQueue.{SessionId}";
+            QueueName = $"{VconBase.VconClientsQueueNamePrefix}.{SessionId}";
             VconBase.DeclareQueue(_channel, QueueName);
 
             // Bind to queue with routing keys
