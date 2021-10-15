@@ -18,12 +18,12 @@ namespace VconClient.Views
         public event EventHandler ClearSendBoxButtonClicked;
         public event EventHandler ConnectButtonClicked;
         public event EventHandler DisonnectButtonClicked;
-        public event EventHandler<StringEventArgs> SendButtonClicked;
+        public event EventHandler<StringInputEventArgs> SendButtonClicked;
 
         public event EventHandler LoadControlButtonClicked;
         public event EventHandler LoadUnsubscribeButtonClicked;
-        public event EventHandler<StringEventArgs> LoadSubscribeButtonClicked;
-        public event EventHandler<StringEventArgs> LoadDirectRequestButtonClicked;
+        public event EventHandler<StringInputEventArgs> LoadSubscribeButtonClicked;
+        public event EventHandler<StringInputEventArgs> LoadDirectRequestButtonClicked;
 
         public MainView()
         {
@@ -163,7 +163,7 @@ namespace VconClient.Views
 
         private void sendButton_Click(object sender, EventArgs e)
         {
-            SendButtonClicked?.Invoke(this, new StringEventArgs(sendBox.Text));
+            SendButtonClicked?.Invoke(this, new StringInputEventArgs(sendBox.Text));
         }
 
         private void clearSendBoxButton_Click(object sender, EventArgs e)
@@ -188,12 +188,12 @@ namespace VconClient.Views
 
         private void loadSubscribeButton_Click(object sender, EventArgs e)
         {
-            LoadSubscribeButtonClicked?.Invoke(this, new StringEventArgs(subscribeInputTextBox.Text));
+            LoadSubscribeButtonClicked?.Invoke(this, new StringInputEventArgs(subscribeInputTextBox.Text));
         }
 
         private void loadDirectRequestButton_Click(object sender, EventArgs e)
         {
-            LoadDirectRequestButtonClicked?.Invoke(this, new StringEventArgs(directRequestInputTextBox.Text));
+            LoadDirectRequestButtonClicked?.Invoke(this, new StringInputEventArgs(directRequestInputTextBox.Text));
         }
 
         private void MainView_Load(object sender, EventArgs e)

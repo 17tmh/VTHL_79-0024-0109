@@ -8,7 +8,7 @@ namespace VconClient.Views
 {
     public interface IRmqCredentialsView
     {
-        event EventHandler<ConnectEventArgs> ConnectButtonClicked;
+        event EventHandler<ConParamsAvailableEventArgs> ConnectButtonClicked;
         void ShowUp(string hostname, string username, string password, string sessionid);
     }
 }

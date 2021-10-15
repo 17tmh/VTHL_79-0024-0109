@@ -13,7 +13,7 @@ namespace VconClient.Views
 {
     public partial class RmqCredentialsView : Form, IRmqCredentialsView
     {
-        public event EventHandler<ConnectEventArgs> ConnectButtonClicked;
+        public event EventHandler<ConParamsAvailableEventArgs> ConnectButtonClicked;
 
         public RmqCredentialsView()
         {
@@ -34,7 +34,7 @@ namespace VconClient.Views
 
         private void connectButton_Click(object sender, EventArgs e)
         {
-            ConnectButtonClicked?.Invoke(this, new ConnectEventArgs(hostNameTextBox.Text,
+            ConnectButtonClicked?.Invoke(this, new ConParamsAvailableEventArgs(hostNameTextBox.Text,
                                                                     userNameTextBox.Text,
                                                                     passwordTextBox.Text,
                                                                     sessionIdTextBox.Text

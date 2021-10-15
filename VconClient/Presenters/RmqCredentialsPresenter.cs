@@ -8,7 +8,7 @@ namespace VconClient.Presenters
 
         IRmqCredentialsView _rmqCredentialsView;
 
-        public event EventHandler<ConnectEventArgs> RmqConnectionParametersAvailable;
+        public event EventHandler<ConParamsAvailableEventArgs> RmqConnectionParametersAvailable;
 
         public RmqCredentialsPresenter(IRmqCredentialsView rmqCredentialsView)
         {

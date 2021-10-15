@@ -6,11 +6,9 @@ using VconClient.Providers;
 using System.Reflection;
 using VthlLibrary.Hs4;
 using VthlLibrary.Vcon;
-using VthlLibrary.Vcon.Messages;
 using VthlLibrary.Vcon.Messages.Request;
 using VthlLibrary.Vcon.Messages.Response;
 using VthlLibrary.Vcon.Messages.Async;
-using VthlLibrary.Vcon.VconEventArgs;
 using System.Threading;
 using RabbitMQ.Client.Exceptions;
 using VthlLibrary.Vcon.Messages.Nested;
@@ -57,30 +55,29 @@ namespace VconClient.Presenters
         private void SubscribeToEvents()
         {
             // Main View
-            _mainView.InfoButtonClicked += (sender, ea) => _infoPresenter.ShowView();
-            _mainView.ClearReceiveBoxButtonClicked += (sender, ea) =>
+            _mainView.InfoButtonClicked += (_, _) => _infoPresenter.ShowView();
+
+            _mainView.ClearReceiveBoxButtonClicked += (_, _) =>
             {
                 _mainView.ReceiveBoxClear();
                 _mainView.ReceiveDataBoxClear();
             };
 
             _mainView.ClearSendBoxButtonClicked += (_, _) => _mainView.SendBoxClear();
-            _mainView.ConnectButtonClicked += (sender, ea) =>
-            {
-                _rmqCredentialsPresenter.ShowView(_rmqConnectionProvider.HostName,
-                                                  _rmqConnectionProvider.UserName,
-                                                  _rmqConnectionProvider.Password,
-                                                  _rmqConnectionProvider.SessionId);
-            };
 
-            _mainView.DisonnectButtonClicked += (sender, ea) =>
+            _mainView.ConnectButtonClicked += (_, _) => _rmqCredentialsPresenter.ShowView(_rmqConnectionProvider.HostName,
+                                                                                                _rmqConnectionProvider.UserName,
+                                                                                                _rmqConnectionProvider.Password,
+                                                                                                _rmqConnectionProvider.SessionId);
+
+            _mainView.DisonnectButtonClicked += (_, _) =>
             {
                 _rmqConnectionProvider.Disconnect();
                 _mainView.SetConnectDisconnectButtonsEnable(true, false);
                 _mainView.ReceiveBoxAppendLine("RMQ: Disconnected.");
             };
 
-            _mainView.SendButtonClicked += (sender, ea) => _rmqConnectionProvider.Send(ea.MyString);
+            _mainView.SendButtonClicked += (_, ea) => _rmqConnectionProvider.Send(ea.StringInput);
 
             _mainView.LoadControlButtonClicked += (_, _) =>
             {
@@ -96,8 +93,7 @@ namespace VconClient.Presenters
 
             _mainView.LoadSubscribeButtonClicked += (_, ea) =>
             {
-                ObjDirRequest request = ObjDirRequest.TryBuildFromString(ea.MyString);
-
+                ObjDirRequest request = ObjDirRequest.TryBuildFromString(ea.StringInput);
                 if(request is null)
                 {
                     _mainView.SendBoxSetText("Invalid input, try again.");
@@ -113,7 +109,7 @@ namespace VconClient.Presenters
 
             _mainView.LoadDirectRequestButtonClicked += (_, ea) =>
             {
-                ObjDirRequest request = ObjDirRequest.TryBuildFromString(ea.MyString);
+                ObjDirRequest request = ObjDirRequest.TryBuildFromString(ea.StringInput);
 
                 if (request is null)
                 {
@@ -127,7 +123,7 @@ namespace VconClient.Presenters
             };
 
             // RmqConnectionProvider
-            _rmqConnectionProvider.VconMessageSent += (sender, ea) =>
+            _rmqConnectionProvider.VconMessageSent += (_, ea) =>
             {
                 switch (ea.ParsingResult)
                 {
@@ -145,12 +141,12 @@ namespace VconClient.Presenters
                 }
             };
 
-            _rmqConnectionProvider.BasicReturnEvent += (sender, ea) =>
+            _rmqConnectionProvider.BasicReturnEvent += (_, ea) =>
             {
                 _mainView.ReceiveBoxAppendLine($"RMQ: VCON unreachable! Error {ea.ReplyText} for routing key {ea.RoutingKey}.");
             };
 
-            _rmqConnectionProvider.ShutdownEvent += (sender, ea) =>
+            _rmqConnectionProvider.ShutdownEvent += (_, ea) =>
             {
                 if (ea.Initiator == RabbitMQ.Client.ShutdownInitiator.Peer)
                 {
@@ -160,7 +156,7 @@ namespace VconClient.Presenters
                 }
             };
 
-            _rmqConnectionProvider.VconMessageReceived += (sender, ea) =>
+            _rmqConnectionProvider.VconMessageReceived += (_, ea) =>
             {
                 StringBuilder sb = new StringBuilder();
 
@@ -200,81 +196,11 @@ namespace VconClient.Presenters
                 }
             };
 
-            //_rmqConnectionProvider.ReceivedControlAndStatusResponse += (sender, e) => 
-            //{
-            //    StringBuilder sb = new StringBuilder();
-
-            //    sb.AppendLine("RMQ: Status received");
-            //    sb.AppendLine("=======================");
-            //    sb.AppendLine(e.ControlAndStatusResponse.SerializeToJson(true));
-            //    sb.AppendLine("=======================");
-
-            //    _mainView.ReceiveBoxAppendLine(sb.ToString());
-            //};
-
-            //_rmqConnectionProvider.ReceivedObjectResponse += (sender, e) =>
-            //{
-            //    StringBuilder sb = new StringBuilder();
-
-            //    sb.AppendLine("RMQ: DirectResponse received");
-            //    sb.AppendLine("=======================");
-            //    sb.AppendLine(e.ObjectResponse.SerializeToJson(true));
-            //    sb.AppendLine("====== Timing ======");
-
-            //    sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(e.ObjectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {e.ObjectResponse.ObjectData.ObjectAccess.Data}");
-
-            //    sb.AppendLine("=======================");
-
-            //    _mainView.ReceiveDataBoxAppendLine(sb.ToString());
-            //};
-
-            //_rmqConnectionProvider.ReceivedSubscriptionDataAsync += (sender, e) =>
-            //{
-            //    StringBuilder sb = new StringBuilder();
-
-            //    sb.AppendLine("RMQ: PeriodicData received");
-            //    sb.AppendLine("=======================");
-            //    sb.AppendLine(e.SubscriptionDataAsync.SerializeToJson(true));
-            //    sb.AppendLine("====== Timing ======");     
-
-            //    foreach (var item in e.SubscriptionDataAsync.ObjectDataPlusSubscriptionIdList)
-            //    {
-            //        sb.AppendLine($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {item.ObjectAccess.Data}");
-            //    }
-            //    sb.AppendLine("=======================");
-
-            //    _mainView.ReceiveDataBoxAppendLine(sb.ToString());
-            //};
-
-            //_rmqConnectionProvider.ReceivedSubscribeResponse += (sender, e) =>
-            //{
-            //    StringBuilder sb = new StringBuilder();
-
-            //    sb.AppendLine("RMQ: SubscribeResponse received");
-            //    sb.AppendLine("=======================");
-            //    sb.AppendLine(e.SubscribeResponse.SerializeToJson(true));
-            //    sb.AppendLine("=======================");
-
-            //    _mainView.ReceiveBoxAppendLine(sb.ToString());
-            //};
-
-            //_rmqConnectionProvider.ReceivedUnsubscribeResponse += (sender, e) =>
-            //{
-            //    StringBuilder sb = new StringBuilder();
-
-            //    sb.AppendLine("RMQ: UnsubscribeResponse received");
-            //    sb.AppendLine("=======================");
-            //    sb.AppendLine(e.UnsubscribeResponse.SerializeToJson(true));
-            //    sb.AppendLine("=======================");
-
-            //    _mainView.ReceiveBoxAppendLine(sb.ToString());
-            //};
-
             // RmqCredentialsPresenter
-            _rmqCredentialsPresenter.RmqConnectionParametersAvailable += async (sender, ea) => await EstablishConnectionAsync(sender, ea);
+            _rmqCredentialsPresenter.RmqConnectionParametersAvailable += async (_, ea) => await EstablishConnectionAsync(ea);
         }
 
-        private async Task EstablishConnectionAsync(object sender, ConnectEventArgs ea)
+        private async Task EstablishConnectionAsync(ConParamsAvailableEventArgs ea)
         {
             CancellationTokenSource cts = new CancellationTokenSource(); // CancellationTokenSource is thread-safe!
 
