@@ -13,12 +13,11 @@ namespace VconClient.Providers
 {
     public interface IRmqConnectionProvider
     {
-        string ExchangeName { get; }
         string HostName { get; }
         string Password { get; }
         string SessionId { get; }
         string UserName { get; }
-        string Vhost { get; }
+        string QueueName { get; }
 
         event EventHandler<ControlAndStatusResponseEventArgs> ReceivedControlAndStatusResponse;
         event EventHandler<ObjectResponseEventArgs> ReceivedObjectResponse;
@@ -32,7 +31,7 @@ namespace VconClient.Providers
 
         event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
-        void SetParameters(string hostname, string username, string password, string vhost, string exchange, string sessionid);
+        void SetParameters(string hostname, string username, string password, string sessionid);
 
         void Connect();
         void Disconnect();

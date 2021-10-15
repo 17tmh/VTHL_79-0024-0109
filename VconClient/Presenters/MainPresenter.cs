@@ -70,8 +70,6 @@ namespace VconClient.Presenters
                 _rmqCredentialsPresenter.ShowView(_rmqConnectionProvider.HostName,
                                                   _rmqConnectionProvider.UserName,
                                                   _rmqConnectionProvider.Password,
-                                                  _rmqConnectionProvider.Vhost,
-                                                  _rmqConnectionProvider.ExchangeName,
                                                   _rmqConnectionProvider.SessionId);
             };
 
@@ -250,12 +248,10 @@ namespace VconClient.Presenters
                     _rmqConnectionProvider.SetParameters(ea.HostName,
                                                          ea.UserName,
                                                          ea.Password,
-                                                         ea.VirtualHost,
-                                                         ea.ExchangeName,
                                                          ea.SessionId);
 
                     _rmqConnectionProvider.Connect();
-                    _mainView.ReceiveBoxAppendLine($"RMQ: Connection established. Declared queue \"{_rmqConnectionProvider.SessionId}\" with bindings.");
+                    _mainView.ReceiveBoxAppendLine($"RMQ: Connection established. Declared queue \"{_rmqConnectionProvider.QueueName}\" with bindings.");
                     _mainView.SetConnectDisconnectButtonsEnable(false, true);
                 }
                 catch (BrokerUnreachableException ex)

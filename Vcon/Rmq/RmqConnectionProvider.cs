@@ -17,10 +17,8 @@ namespace Vcon.Rmq
         public string HostName { get; private set; }
         public string UserName { get; private set; }
         public string Password { get; private set; }
-        public string Vhost { get; private set; }
-        public string ExchangeName { get; private set; }
 
-        private string _queueName;
+        public string QueueName { get; private set; }
 
         ConnectionFactory _connectionFactory;
         IConnection _connection; // IDisposable
@@ -37,12 +35,11 @@ namespace Vcon.Rmq
         public RmqConnectionProvider()
         {
             // Default values
-            HostName = "host.docker.internal"; // for Docker
-                                               // for Windowds: works because of entries to hosts file by Docker Desktop
+            HostName = "host.docker.internal"; // for Docker AND for Windows (Docker Desktop provides entries to Windows hosts file)
             UserName = "vconclient_user";
             Password = "vconclient_pw";
-            Vhost = "voith.vhost";
-            ExchangeName = "vcon.exchange";
+            //Vhost = "voith.vhost";
+            //ExchangeName = "vcon.exchange";
 
             _connectionFactory = new ConnectionFactory();
             _connection = null;
@@ -55,8 +52,8 @@ namespace Vcon.Rmq
             HostName = hostname;
             UserName = username;
             Password = password;
-            Vhost = vhost;
-            ExchangeName = exchange;
+            //Vhost = vhost;
+            //ExchangeName = exchange;
         }
 
         public void Connect()
@@ -65,20 +62,24 @@ namespace Vcon.Rmq
             {
                 Log.Information("RMQ: Connecting to RabbitQM / MessageBus.");
 
-                _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{Vhost}");
+                _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{VconBase.VconVirtualHost}");
 
                 _connection = _connectionFactory.CreateConnection();
                 _channel = _connection.CreateModel();
 
-                _channel.ExchangeDeclare(ExchangeName, "direct", false, true, null);
+                //_channel.ExchangeDeclare(VconBase.VconExchange, "direct", false, true, null);
+                VconBase.DeclareExchange(_channel);
 
-                _queueName = _channel.QueueDeclare(queue: "", durable: false, exclusive: true, autoDelete: true, arguments: null);
-                Log.Information($"RMQ: Declared queue \"{_queueName}\"");
+                QueueName = "VconQueue";   
+                //_channel.QueueDeclare(queue: "", durable: false, exclusive: true, autoDelete: true, arguments: null);
+                VconBase.DeclareQueue(_channel, QueueName);
+          
+                Log.Information($"RMQ: Declared queue \"{QueueName}\"");
 
-                _channel.QueueBind(_queueName, ExchangeName, ControlAndStatusRequest.GetRountingKeyForReceivingByVcon(), null);
-                _channel.QueueBind(_queueName, ExchangeName, ObjectRequest.GetRountingKeyForReceivingByVcon(), null);
-                _channel.QueueBind(_queueName, ExchangeName, ObjectSubscribeRequest.GetRountingKeyForReceivingByVcon(), null);
-                _channel.QueueBind(_queueName, ExchangeName, UnsubscribeRequest.GetRountingKeyForReceivingByVcon(), null);
+                _channel.QueueBind(QueueName, VconBase.VconExchange, ControlAndStatusRequest.GetRountingKeyForReceivingByVcon(), null);
+                _channel.QueueBind(QueueName, VconBase.VconExchange, ObjectRequest.GetRountingKeyForReceivingByVcon(), null);
+                _channel.QueueBind(QueueName, VconBase.VconExchange, ObjectSubscribeRequest.GetRountingKeyForReceivingByVcon(), null);
+                _channel.QueueBind(QueueName, VconBase.VconExchange, UnsubscribeRequest.GetRountingKeyForReceivingByVcon(), null);
 
                 Log.Information($"RMQ: Queue bindings set up.");
 
@@ -112,7 +113,7 @@ namespace Vcon.Rmq
                     }
                 };
 
-                string consumerTag = _channel.BasicConsume(queue: _queueName, autoAck: true, consumer: _consumer);
+                string consumerTag = _channel.BasicConsume(queue: QueueName, autoAck: true, consumer: _consumer);
 
                 _channel.ConfirmSelect();
                 _channel.BasicReturn += (model, ea) =>
@@ -133,7 +134,7 @@ namespace Vcon.Rmq
         {
             string message = vconMessage.SerializeToJson();
             var body = Encoding.UTF8.GetBytes(message);
-            _channel.BasicPublish(ExchangeName, vconMessage.GetRountingKeyForSending(), true, null, body);
+            _channel.BasicPublish(VconBase.VconExchange, vconMessage.GetRountingKeyForSending(), true, null, body);
 
             Log.Information($"RMQ: {vconMessage.Header.Type} sent.");
         }

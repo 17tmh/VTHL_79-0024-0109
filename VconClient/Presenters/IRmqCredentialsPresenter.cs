@@ -10,6 +10,6 @@ namespace VconClient.Presenters
     public interface IRmqCredentialsPresenter
     {
         event EventHandler<ConnectEventArgs> RmqConnectionParametersAvailable;
-        public void ShowView(string hostname, string username, string password, string virtualhost, string exchangename, string sessionid);
+        void ShowView(string hostname, string username, string password, string sessionid);
     }
 }

@@ -9,11 +9,10 @@ namespace Vcon.Rmq
 {
     public interface IRmqConnectionProvider: IDisposable
     {
-        string ExchangeName { get; }
         string HostName { get; }
         string Password { get; }
         string UserName { get; }
-        string Vhost { get; }
+        string QueueName { get; }
 
         event EventHandler<BasicDeliverEventArgs> ReceivedControl;
         event EventHandler<BasicDeliverEventArgs> ReceivedDirectRequest;

@@ -20,15 +20,13 @@ namespace VconClient.Views
             InitializeComponent();
         }
 
-        public void ShowUp(string hostname, string username, string password, string virtualhost, string exchangename, string sessionid)
+        public void ShowUp(string hostname, string username, string password, string sessionid)
         {
             Icon = Resources.voith_logo_icon;
 
             hostNameTextBox.Text = hostname;
             userNameTextBox.Text = username;
             passwordTextBox.Text = password;
-            virtualHostTextBox.Text = virtualhost;
-            exchangeNameTextBox.Text = exchangename;
             sessionIdTextBox.Text = sessionid;
 
             ShowDialog();
@@ -39,8 +37,6 @@ namespace VconClient.Views
             ConnectButtonClicked?.Invoke(this, new ConnectEventArgs(hostNameTextBox.Text,
                                                                     userNameTextBox.Text,
                                                                     passwordTextBox.Text,
-                                                                    virtualHostTextBox.Text,
-                                                                    exchangeNameTextBox.Text,
                                                                     sessionIdTextBox.Text
                                                                     ));
 

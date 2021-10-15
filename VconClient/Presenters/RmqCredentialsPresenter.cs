@@ -22,9 +22,9 @@ namespace VconClient.Presenters
             _rmqCredentialsView.ConnectButtonClicked += (sender, e) => RmqConnectionParametersAvailable?.Invoke(this, e);
         }
 
-        public void ShowView(string hostname, string username, string password, string virtualhost, string exchangename, string sessionid)
+        public void ShowView(string hostname, string username, string password, string sessionid)
         {
-            _rmqCredentialsView.ShowUp(hostname, username, password, virtualhost, exchangename, sessionid);
+            _rmqCredentialsView.ShowUp(hostname, username, password, sessionid);
         }
 
 

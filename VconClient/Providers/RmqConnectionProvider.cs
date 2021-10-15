@@ -13,19 +13,12 @@ namespace VconClient.Providers
 {
     public class RmqConnectionProvider : IRmqConnectionProvider, IDisposable
     {
-        //public readonly string VconControlRoutingKey;
-        //public readonly string VconDirectRequestRoutingKey;
-        //public readonly string VconSubscribeRequestRoutingKey;
-        //public readonly string VconUnsubscribeRequestRoutingKey;
-
         public string HostName { get; private set; }
         public string UserName { get; private set; }
         public string Password { get; private set; }
-        public string Vhost { get; private set; }
-        public string ExchangeName { get; private set; }
         public string SessionId { get; private set; }
 
-        private string _queueName;
+        public string QueueName { get; private set; }
 
         ConnectionFactory _connectionFactory;
         IConnection _connection;
@@ -48,17 +41,10 @@ namespace VconClient.Providers
 
         public RmqConnectionProvider()
         {
-            //VconControlRoutingKey = "vcon.command.control";
-            //VconDirectRequestRoutingKey = "vcon.command.direct-request";
-            //VconSubscribeRequestRoutingKey = "vcon.command.subscribe-request";
-            //VconUnsubscribeRequestRoutingKey = "vcon.command.unsubscribe-request";
-
             // Default values
             HostName = "localhost";
             UserName = "vconclient_user";
             Password = "vconclient_pw";
-            Vhost = "voith.vhost";
-            ExchangeName = "vcon.exchange";
             SessionId = "DefaultSessionId";
 
             _connectionFactory = new ConnectionFactory();
@@ -67,48 +53,35 @@ namespace VconClient.Providers
             _consumer = null;
 
             _jsonHandler = new JsonHandler();
-
-
         }
 
-        public void SetParameters(string hostname, string username, string password, string vhost, string exchange, string sessionid)
+        public void SetParameters(string hostname, string username, string password, string sessionid)
         {
             HostName = hostname;
             UserName = username;
             Password = password;
-            Vhost = vhost;
-
-            ExchangeName = exchange;
             SessionId = sessionid;
         }
 
         public void Connect()
         {
             // Compose connection string
-            _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{Vhost}");
-            //_connectionFactory.RequestedHeartbeat = TimeSpan.Zero;
+            _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{VconBase.VconVirtualHost}");
+
             // Create connection and model
             _connection = _connectionFactory.CreateConnection();
             _channel = _connection.CreateModel();
 
-            // Declare exchange
-            _channel.ExchangeDeclare(ExchangeName, "direct", false, true, null);
-
-            // Declare queue
-            _queueName = _channel.QueueDeclare("", durable: false, exclusive: true, autoDelete: true, arguments: null);
+            VconBase.DeclareExchange(_channel);
+            QueueName = $"VconClientQueue.{SessionId}";
+            VconBase.DeclareQueue(_channel, QueueName);
 
             // Bind to queue with routing keys
-            //_channel.QueueBind(_queueName, ExchangeName, $"vcon.event.{SessionId}.status", null);
-            //_channel.QueueBind(_queueName, ExchangeName, $"vcon.event.{SessionId}.direct-response", null);
-            //_channel.QueueBind(_queueName, ExchangeName, $"vcon.event.{SessionId}.subscribe-response", null);
-            //_channel.QueueBind(_queueName, ExchangeName, $"vcon.event.{SessionId}.periodic-data", null);
-            //_channel.QueueBind(_queueName, ExchangeName, $"vcon.event.{SessionId}.unsubscribe-response", null);
-
-            _channel.QueueBind(_queueName, ExchangeName, ControlAndStatusResponse.GetRountingKeyForReceivingByClient(SessionId), null);
-            _channel.QueueBind(_queueName, ExchangeName, ObjectResponse.GetRountingKeyForReceivingByClient(SessionId), null);
-            _channel.QueueBind(_queueName, ExchangeName, SubscribeResponse.GetRountingKeyForReceivingByClient(SessionId), null);
-            _channel.QueueBind(_queueName, ExchangeName, SubscriptionDataAsync.GetRountingKeyForReceivingByClient(SessionId), null);
-            _channel.QueueBind(_queueName, ExchangeName, UnsubscribeResponse.GetRountingKeyForReceivingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, ControlAndStatusResponse.GetRountingKeyForReceivingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, ObjectResponse.GetRountingKeyForReceivingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, SubscribeResponse.GetRountingKeyForReceivingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, SubscriptionDataAsync.GetRountingKeyForReceivingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, UnsubscribeResponse.GetRountingKeyForReceivingByClient(SessionId), null);
 
             _consumer = new EventingBasicConsumer(_channel);
             _consumer.Received += (model, ea) =>
@@ -157,7 +130,7 @@ namespace VconClient.Providers
             };
 
 
-            _channel.BasicConsume(_queueName, autoAck: true, consumer: _consumer);
+            _channel.BasicConsume(QueueName, autoAck: true, consumer: _consumer);
 
             _channel.ConfirmSelect();
             _channel.BasicReturn += (model, ea) =>
@@ -200,7 +173,7 @@ namespace VconClient.Providers
                     string jsonstring = vconMessage.SerializeToJson();
                     var body = Encoding.UTF8.GetBytes(jsonstring);
                     string routingKey = vconMessage.GetRountingKeyForSending();
-                    _channel.BasicPublish(exchange: ExchangeName, routingKey: routingKey, basicProperties: null, body: body, mandatory: true);
+                    _channel.BasicPublish(exchange: VconBase.VconExchange, routingKey: routingKey, basicProperties: null, body: body, mandatory: true);
                     SentMessage?.Invoke(this, new MessageSentEventArgs($"RMQ: {vconMessage.GetType().Name} sent.", vconMessage.GetType()));
                     break;
 

@@ -1,10 +1,29 @@
 ﻿
+using RabbitMQ.Client;
+
 namespace VthlLibrary.Vcon
 {
     public static class VconBase
     {
+        public const string VconVirtualHost = "Voith.VHost";
+        public const string VconExchange = "Vcon.Direct";
+
         public const string RoutingKeyPrefixFromVcon = "Vcon.Event";
         public const string RoutingKeyPrefixToVcon = "Vcon.Command";
         public const string RoutingKeyToListener = "Public";
+
+        // Provide this function to make sure that all components (server, client, listener) use correct parameters.
+        public static void DeclareExchange(IModel channel)
+        {
+            channel.ExchangeDeclare(exchange: VconExchange, type: "direct", durable: false, autoDelete: true, arguments: null);
+        }
+
+        // Provide this function to make sure that all components (server, client, listener) use correct parameters.
+        public static void DeclareQueue(IModel channel, string queueName)
+        {
+            channel.QueueDeclare(queue: queueName, durable: false, exclusive: true, autoDelete: true, arguments: null);
+        }
+
+
     }
 }
