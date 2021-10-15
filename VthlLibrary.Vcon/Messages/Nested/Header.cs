@@ -10,7 +10,7 @@ namespace VthlLibrary.Vcon.Messages.Nested
         public const string DirectionFromVconToClient = "FromVconToClient";
         public const string DirectionFromClientToVcon = "FromClientToVcon";
         public const string DirectionFromVconToListener = "FromVconToListener";
-        public const string DefaultSessionId = "DefaultSessionId";
+        public const string DefaultSessionId = "ReplaceMe";
 
         public string Provider { get; private set; }
         public string Type { get; private set; }

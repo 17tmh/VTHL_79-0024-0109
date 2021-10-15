@@ -125,7 +125,7 @@ namespace VthlLibrary.Vcon.NUnitTests
             BitMeasurementAccess bitMeasurementAccess2 = new BitMeasurementAccess(requestBitAccess2, 4, 5, 6);
             BitMeasurementAccess bitMeasurementAccess3 = new BitMeasurementAccess(requestBitAccess3, 7, 8, 9);
 
-            measurementRequest = new MeasurementRequest("adsf", "MyMeasurement", false,
+            measurementRequest = new MeasurementRequest(sessionId, "MyMeasurement", false,
                 new List<ObjectMeasurementAccess>() { objectMeasurementAccess1, objectMeasurementAccess2, objectMeasurementAccess3 },
                 new List<BitMeasurementAccess>() { bitMeasurementAccess1, bitMeasurementAccess2, bitMeasurementAccess3 });
 
