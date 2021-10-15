@@ -74,46 +74,46 @@ namespace VconClient.Providers
             VconBase.DeclareQueue(_channel, QueueName);
 
             // Bind to queue with routing keys
-            _channel.QueueBind(QueueName, VconBase.VconExchange, ControlAndStatusResponse.GetRountingKeyForReceivingByClient(SessionId), null);
-            _channel.QueueBind(QueueName, VconBase.VconExchange, ObjectResponse.GetRountingKeyForReceivingByClient(SessionId), null);
-            _channel.QueueBind(QueueName, VconBase.VconExchange, SubscribeResponse.GetRountingKeyForReceivingByClient(SessionId), null);
-            _channel.QueueBind(QueueName, VconBase.VconExchange, SubscriptionDataAsync.GetRountingKeyForReceivingByClient(SessionId), null);
-            _channel.QueueBind(QueueName, VconBase.VconExchange, UnsubscribeResponse.GetRountingKeyForReceivingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, ControlAndStatusResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, ObjectResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, SubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, SubscriptionDataAsync.GetRountingKeyForQueueBindingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, UnsubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
 
             _consumer = new EventingBasicConsumer(_channel);
             _consumer.Received += (model, ea) =>
             {
                 string json = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                if (ea.RoutingKey == ControlAndStatusResponse.GetRountingKeyForReceivingByClient(SessionId))
+                if (ea.RoutingKey == ControlAndStatusResponse.GetRountingKeyForQueueBindingByClient(SessionId))
                 {
                     if (_jsonHandler.TryParseJson(json, out ControlAndStatusResponse status) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedControlAndStatusResponse?.Invoke(model, new ControlAndStatusResponseEventArgs(status));
                     }
                 }
-                else if (ea.RoutingKey == ObjectResponse.GetRountingKeyForReceivingByClient(SessionId))
+                else if (ea.RoutingKey == ObjectResponse.GetRountingKeyForQueueBindingByClient(SessionId))
                 {
                     if (_jsonHandler.TryParseJson(json, out ObjectResponse directResponse) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedObjectResponse?.Invoke(model, new ObjectResponseEventArgs(directResponse));
                     }
                 }
-                else if (ea.RoutingKey == SubscribeResponse.GetRountingKeyForReceivingByClient(SessionId))
+                else if (ea.RoutingKey == SubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId))
                 {
                     if (_jsonHandler.TryParseJson(json, out SubscribeResponse subscribeResponse) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedSubscribeResponse?.Invoke(model, new SubscribeResponseEventArgs(subscribeResponse));
                     }
                 }
-                else if (ea.RoutingKey == SubscriptionDataAsync.GetRountingKeyForReceivingByClient(SessionId))
+                else if (ea.RoutingKey == SubscriptionDataAsync.GetRountingKeyForQueueBindingByClient(SessionId))
                 {
                     if (_jsonHandler.TryParseJson(json, out SubscriptionDataAsync periodicData) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedSubscriptionDataAsync?.Invoke(model, new SubscriptionDataAsyncEventArgs(periodicData));
                     }
                 }
-                else if (ea.RoutingKey == UnsubscribeResponse.GetRountingKeyForReceivingByClient(SessionId))
+                else if (ea.RoutingKey == UnsubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId))
                 {
                     if (_jsonHandler.TryParseJson(json, out UnsubscribeResponse unsubscribeResponse) == ParsingResult.ValidVconMessage)
                     {

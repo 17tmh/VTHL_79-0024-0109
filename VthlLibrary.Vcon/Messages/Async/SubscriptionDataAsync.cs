@@ -33,7 +33,7 @@ namespace VthlLibrary.Vcon.Messages.Async
                 .AdditionalProperties(false);
         }
 
-        public static string GetRountingKeyForReceivingByClient(string sessionId)
+        public static string GetRountingKeyForQueueBindingByClient(string sessionId)
         {
             return $"{VconBase.RoutingKeyPrefixFromVcon}.{sessionId}.{MessageName}";
         }

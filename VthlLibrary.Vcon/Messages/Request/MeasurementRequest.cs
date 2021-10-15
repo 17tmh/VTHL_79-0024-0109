@@ -36,7 +36,7 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .AdditionalProperties(false);
         }
 
-        public static string GetRountingKeyForReceivingByVcon()
+        public static string GetRountingKeyForQueueBindingByVcon()
         {
             return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
         }

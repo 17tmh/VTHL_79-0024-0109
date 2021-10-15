@@ -63,10 +63,10 @@ namespace Vcon.Rmq
           
                 Log.Information($"RMQ: Declared queue \"{VconBase.VconQueueName}\"");
 
-                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ControlAndStatusRequest.GetRountingKeyForReceivingByVcon(), null);
-                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectRequest.GetRountingKeyForReceivingByVcon(), null);
-                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectSubscribeRequest.GetRountingKeyForReceivingByVcon(), null);
-                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, UnsubscribeRequest.GetRountingKeyForReceivingByVcon(), null);
+                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ControlAndStatusRequest.GetRountingKeyForQueueBindingByVcon(), null);
+                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectRequest.GetRountingKeyForQueueBindingByVcon(), null);
+                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectSubscribeRequest.GetRountingKeyForQueueBindingByVcon(), null);
+                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, UnsubscribeRequest.GetRountingKeyForQueueBindingByVcon(), null);
 
                 Log.Information($"RMQ: Queue bindings set up.");
 
@@ -74,22 +74,22 @@ namespace Vcon.Rmq
 
                 _consumer.Received += (model, ea) =>
                 {
-                    if(ea.RoutingKey == ControlAndStatusRequest.GetRountingKeyForReceivingByVcon())
+                    if(ea.RoutingKey == ControlAndStatusRequest.GetRountingKeyForQueueBindingByVcon())
                     {
                         Log.Information("RMQ: ControlAndStatusRequest received.");
                         ReceivedControl?.Invoke(model, ea);
                     }
-                    else if (ea.RoutingKey == ObjectRequest.GetRountingKeyForReceivingByVcon())
+                    else if (ea.RoutingKey == ObjectRequest.GetRountingKeyForQueueBindingByVcon())
                     {
                         Log.Information("RMQ: ObjectRequest received.");
                         ReceivedDirectRequest?.Invoke(model, ea);
                     }
-                    else if (ea.RoutingKey == ObjectSubscribeRequest.GetRountingKeyForReceivingByVcon())
+                    else if (ea.RoutingKey == ObjectSubscribeRequest.GetRountingKeyForQueueBindingByVcon())
                     {
                         Log.Information("RMQ: ObjectSubscribeRequest received.");
                         ReceivedSubscribeRequest?.Invoke(model, ea);
                     }
-                    else if (ea.RoutingKey == UnsubscribeRequest.GetRountingKeyForReceivingByVcon())
+                    else if (ea.RoutingKey == UnsubscribeRequest.GetRountingKeyForQueueBindingByVcon())
                     {
                         Log.Information("RMQ: UnsubscribeRequest received.");
                         ReceivedUnsubscribeRequest?.Invoke(model, ea);
