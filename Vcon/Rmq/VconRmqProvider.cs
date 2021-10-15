@@ -29,6 +29,8 @@ namespace Vcon.Rmq
         public event EventHandler<BasicDeliverEventArgs> ReceivedUnsubscribeRequest;
 
         public event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
+        public event EventHandler<VconMessageEventArgs> VconMessageReceived;
+        public event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
         public VconRmqProvider()
         {
