@@ -63,7 +63,17 @@ namespace Vcon
             Log.Information("####################################");
 
             _udpTransferHandler.Init();
-            _rmqConnectionProvider.Connect();
+
+            try
+            {
+                Log.Information("RMQ: Connecting to RabbitQM / MessageBus.");
+                _rmqConnectionProvider.Connect();
+                Log.Information($"RMQ: Connection established. Declared queue \"{VconBase.VconQueueName}\" with bindings.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("RMQ: Connection failed.", ex);
+            }
 
             SubscribeToEvents();
 

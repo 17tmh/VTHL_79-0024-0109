@@ -60,14 +60,13 @@ namespace VconClient.Providers
             // Compose connection string
             _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{VconBase.VconVirtualHost}");
 
-            // Create connection and model
+            // Create connection and channel
             _connection = _connectionFactory.CreateConnection();
             _channel = _connection.CreateModel();
 
             VconBase.DeclareExchange(_channel);
             VconBase.DeclareQueue(_channel, QueueName);
 
-            // Bind to queue with routing keys
             _channel.QueueBind(QueueName, VconBase.VconExchange, ControlAndStatusResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
             _channel.QueueBind(QueueName, VconBase.VconExchange, ObjectResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
             _channel.QueueBind(QueueName, VconBase.VconExchange, SubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
@@ -93,33 +92,15 @@ namespace VconClient.Providers
             _channel.BasicConsume(QueueName, autoAck: true, consumer: _consumer);
 
             _channel.ConfirmSelect();
-            _channel.BasicReturn += (model, ea) =>
+            _channel.BasicReturn += (sender, ea) =>
             {
-                BasicReturnEvent?.Invoke(model, ea);
+                BasicReturnEvent?.Invoke(sender, ea);
             };
 
             _connection.ConnectionShutdown += (sender, ea) =>
              {
                  ShutdownEvent?.Invoke(sender, ea);
              };
-        }
-
-        public void Disconnect()
-        {
-            _channel?.Close();
-            _connection?.Close();
-            
-            _channel?.Dispose();
-            _connection?.Dispose();
-
-            _connection = null;
-            _channel = null;
-            _consumer = null;
-        }
-
-        public void Dispose()
-        {
-            Disconnect();
         }
 
         public void Send(string json)
@@ -135,6 +116,24 @@ namespace VconClient.Providers
             }
 
             VconMessageSent?.Invoke(this, new VconMessageSentEventArgs(parsingResult, vconMessage));
+        }
+
+        public void Disconnect()
+        {
+            _channel?.Close();
+            _connection?.Close();
+
+            _channel?.Dispose();
+            _connection?.Dispose();
+
+            _connection = null;
+            _channel = null;
+            _consumer = null;
+        }
+
+        public void Dispose()
+        {
+            Disconnect();
         }
     }
 }

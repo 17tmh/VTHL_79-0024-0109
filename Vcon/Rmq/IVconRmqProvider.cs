@@ -15,7 +15,7 @@ namespace Vcon.Rmq
         string UserName { get; }
 
         event EventHandler<VconMessageEventArgs> VconMessageReceived;
-        //event EventHandler<VconMessageSentEventArgs> VconMessageSent;
+        event EventHandler<VconMessageEventArgs> VconMessageSent;
 
         event EventHandler<BasicDeliverEventArgs> ReceivedControl;
         event EventHandler<BasicDeliverEventArgs> ReceivedDirectRequest;

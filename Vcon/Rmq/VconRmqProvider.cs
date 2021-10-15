@@ -18,10 +18,10 @@ namespace Vcon.Rmq
         public string UserName { get; private set; }
         public string Password { get; private set; }
 
-        ConnectionFactory _connectionFactory;
-        IConnection _connection; // IDisposable
-        IModel _channel;         //IDisposable
-        EventingBasicConsumer _consumer;
+
+
+        public event EventHandler<VconMessageEventArgs> VconMessageReceived;
+        public event EventHandler<VconMessageEventArgs> VconMessageSent;
 
         public event EventHandler<BasicDeliverEventArgs> ReceivedControl;
         public event EventHandler<BasicDeliverEventArgs> ReceivedDirectRequest;
@@ -29,8 +29,13 @@ namespace Vcon.Rmq
         public event EventHandler<BasicDeliverEventArgs> ReceivedUnsubscribeRequest;
 
         public event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
-        public event EventHandler<VconMessageEventArgs> VconMessageReceived;
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
+
+        private ConnectionFactory _connectionFactory;
+        private IConnection _connection;
+        private IModel _channel;
+        private EventingBasicConsumer _consumer;
+
 
         public VconRmqProvider()
         {
@@ -48,35 +53,30 @@ namespace Vcon.Rmq
             UserName = "vconclient_user";
             Password = "vconclient_pw";
 
-            try
-            {
-                Log.Information("RMQ: Connecting to RabbitQM / MessageBus.");
+            // Compose connection string
+            _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{VconBase.VconVirtualHost}");
 
-                _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{VconBase.VconVirtualHost}");
+            // Create connection and channel
+            _connection = _connectionFactory.CreateConnection();
+            _channel = _connection.CreateModel();
 
-                _connection = _connectionFactory.CreateConnection();
-                _channel = _connection.CreateModel();
-
-                //_channel.ExchangeDeclare(VconBase.VconExchange, "direct", false, true, null);
-                VconBase.DeclareExchange(_channel);
-
-                //_channel.QueueDeclare(queue: "", durable: false, exclusive: true, autoDelete: true, arguments: null);
-                VconBase.DeclareQueue(_channel, VconBase.VconQueueName);
+            VconBase.DeclareExchange(_channel);
+            VconBase.DeclareQueue(_channel, VconBase.VconQueueName);
           
-                Log.Information($"RMQ: Declared queue \"{VconBase.VconQueueName}\"");
+            _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ControlAndStatusRequest.GetRountingKeyForQueueBindingByVcon(), null);
+            _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectRequest.GetRountingKeyForQueueBindingByVcon(), null);
+            _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectSubscribeRequest.GetRountingKeyForQueueBindingByVcon(), null);
+            _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, UnsubscribeRequest.GetRountingKeyForQueueBindingByVcon(), null);
+            
+            _consumer = new EventingBasicConsumer(_channel);
+            _consumer.Received += (model, ea) =>
+            {
+                //ParsingResult parsingResult = _jsonHandler.TryParseJson(json, out IVconMessage vconMessage);
 
-                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ControlAndStatusRequest.GetRountingKeyForQueueBindingByVcon(), null);
-                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectRequest.GetRountingKeyForQueueBindingByVcon(), null);
-                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectSubscribeRequest.GetRountingKeyForQueueBindingByVcon(), null);
-                _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, UnsubscribeRequest.GetRountingKeyForQueueBindingByVcon(), null);
 
-                Log.Information($"RMQ: Queue bindings set up.");
 
-                _consumer = new EventingBasicConsumer(_channel);
 
-                _consumer.Received += (model, ea) =>
-                {
-                    if(ea.RoutingKey == ControlAndStatusRequest.GetRountingKeyForQueueBindingByVcon())
+                if (ea.RoutingKey == ControlAndStatusRequest.GetRountingKeyForQueueBindingByVcon())
                     {
                         Log.Information("RMQ: ControlAndStatusRequest received.");
                         ReceivedControl?.Invoke(model, ea);
@@ -102,30 +102,27 @@ namespace Vcon.Rmq
                     }
                 };
 
-                string consumerTag = _channel.BasicConsume(queue: VconBase.VconQueueName, autoAck: true, consumer: _consumer);
+                _channel.BasicConsume(queue: VconBase.VconQueueName, autoAck: true, consumer: _consumer);
 
                 _channel.ConfirmSelect();
-                _channel.BasicReturn += (model, ea) =>
+                _channel.BasicReturn += (sender, ea) =>
                 {
-                    BasicReturnEvent?.Invoke(model, ea);
+                    BasicReturnEvent?.Invoke(sender, ea);
                 };
 
-
-                Log.Information("RMQ: Connection established.");
-            }
-            catch (Exception ex)
+            _connection.ConnectionShutdown += (sender, ea) =>
             {
-                throw new Exception("RMQ: Connection failed.", ex);
-            }
+                ShutdownEvent?.Invoke(sender, ea);
+            };
         }
 
         public void Send(IVconMessage vconMessage)
         {
-            string message = vconMessage.SerializeToJson();
-            var body = Encoding.UTF8.GetBytes(message);
-            _channel.BasicPublish(VconBase.VconExchange, vconMessage.GetRountingKeyForSending(), true, null, body);
+            string compactJson = vconMessage.SerializeToJson();
+            _channel.BasicPublish(VconBase.VconExchange, vconMessage.GetRountingKeyForSending(), mandatory: true, basicProperties: null, Encoding.UTF8.GetBytes(compactJson));
+            VconMessageSent?.Invoke(this, new VconMessageEventArgs(vconMessage));
 
-            Log.Information($"RMQ: {vconMessage.Header.Type} sent.");
+            //Log.Information($"RMQ: {vconMessage.Header.Type} sent.");         okay, but does not belong here!
         }
 
         public void Disconnect()
