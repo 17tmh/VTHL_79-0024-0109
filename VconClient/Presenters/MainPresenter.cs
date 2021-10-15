@@ -20,22 +20,22 @@ namespace VconClient.Presenters
         IMainView _mainView;
         IInfoPresenter _infoPresenter;
         IRmqCredentialsPresenter _rmqCredentialsPresenter;
-        IVconClientRmqProvider _rmqConnectionProvider;
+        IVconClientRmqProvider _vconClientRmqProvider;
 
-        public IMainView GetMainView()
-        {
-            return _mainView;
-        }
-
-        public MainPresenter(IMainView mainView, IInfoPresenter infoPresenter, IRmqCredentialsPresenter rmqCredentialsPresenter, IVconClientRmqProvider rmqConnectionProvider)
+        public MainPresenter(IMainView mainView, IInfoPresenter infoPresenter, IRmqCredentialsPresenter rmqCredentialsPresenter, IVconClientRmqProvider vconClientRmqProvider)
         {
             _mainView = mainView;
             _infoPresenter = infoPresenter;
             _rmqCredentialsPresenter = rmqCredentialsPresenter;
-            _rmqConnectionProvider = rmqConnectionProvider;
+            _vconClientRmqProvider = vconClientRmqProvider;
 
             SubscribeToEvents();
             PrintWelcomeMessage();
+        }
+
+        public IMainView GetMainView()
+        {
+            return _mainView;
         }
 
         private void PrintWelcomeMessage()
@@ -65,19 +65,19 @@ namespace VconClient.Presenters
 
             _mainView.ClearSendBoxButtonClicked += (_, _) => _mainView.SendBoxClear();
 
-            _mainView.ConnectButtonClicked += (_, _) => _rmqCredentialsPresenter.ShowView(_rmqConnectionProvider.HostName,
-                                                                                                _rmqConnectionProvider.UserName,
-                                                                                                _rmqConnectionProvider.Password,
-                                                                                                _rmqConnectionProvider.SessionId);
+            _mainView.ConnectButtonClicked += (_, _) => _rmqCredentialsPresenter.ShowView(_vconClientRmqProvider.HostName,
+                                                                                                _vconClientRmqProvider.UserName,
+                                                                                                _vconClientRmqProvider.Password,
+                                                                                                _vconClientRmqProvider.SessionId);
 
             _mainView.DisonnectButtonClicked += (_, _) =>
             {
-                _rmqConnectionProvider.Disconnect();
+                _vconClientRmqProvider.Disconnect();
                 _mainView.SetConnectDisconnectButtonsEnable(true, false);
                 _mainView.ReceiveBoxAppendLine("RMQ: Disconnected.");
             };
 
-            _mainView.SendButtonClicked += (_, ea) => _rmqConnectionProvider.Send(ea.StringInput);
+            _mainView.SendButtonClicked += (_, ea) => _vconClientRmqProvider.Send(ea.StringInput);
 
             _mainView.LoadControlButtonClicked += (_, _) =>
             {
@@ -123,7 +123,7 @@ namespace VconClient.Presenters
             };
 
             // RmqConnectionProvider
-            _rmqConnectionProvider.VconMessageSent += (_, ea) =>
+            _vconClientRmqProvider.VconMessageSent += (_, ea) =>
             {
                 switch (ea.ParsingResult)
                 {
@@ -141,22 +141,22 @@ namespace VconClient.Presenters
                 }
             };
 
-            _rmqConnectionProvider.BasicReturnEvent += (_, ea) =>
+            _vconClientRmqProvider.NoRouteErrorEvent += (_, ea) =>
             {
-                _mainView.ReceiveBoxAppendLine($"RMQ: VCON unreachable! Error {ea.ReplyText} for routing key {ea.RoutingKey}.");
+                _mainView.ReceiveBoxAppendLine($"RMQ: VCON unreachable! Error \"NO_ROUTE\" for routing key {ea.VconMessage.GetRountingKeyForSending()}.");
             };
 
-            _rmqConnectionProvider.ShutdownEvent += (_, ea) =>
+            _vconClientRmqProvider.ShutdownEvent += (_, ea) =>
             {
                 if (ea.Initiator == RabbitMQ.Client.ShutdownInitiator.Peer)
                 {
                     _mainView.ReceiveBoxAppendLine($"RMQ: Remote peer terminated connection!");
-                    _rmqConnectionProvider.Disconnect();
+                    _vconClientRmqProvider.Disconnect();
                     _mainView.SetConnectDisconnectButtonsEnable(true, false);
                 }
             };
 
-            _rmqConnectionProvider.VconMessageReceived += (_, ea) =>
+            _vconClientRmqProvider.VconMessageReceived += (_, ea) =>
             {
                 StringBuilder sb = new StringBuilder();
 
@@ -209,8 +209,8 @@ namespace VconClient.Presenters
                 try
                 {
                     _mainView.SetConnectDisconnectButtonsEnable(false, false);
-                    _rmqConnectionProvider.Connect(ea.HostName, ea.UserName, ea.Password, ea.SessionId);
-                    _mainView.ReceiveBoxAppendLine($"RMQ: Connection established. Declared queue \"{_rmqConnectionProvider.QueueName}\" with bindings.");
+                    _vconClientRmqProvider.Connect(ea.HostName, ea.UserName, ea.Password, ea.SessionId);
+                    _mainView.ReceiveBoxAppendLine($"RMQ: Connection established. Declared queue \"{_vconClientRmqProvider.QueueName}\" with bindings.");
                     _mainView.SetConnectDisconnectButtonsEnable(false, true);
                 }
                 catch (BrokerUnreachableException ex)
@@ -218,7 +218,7 @@ namespace VconClient.Presenters
                     _mainView.ReceiveBoxAppendLine($"RMQ: Error occurred while connecting:");
                     _mainView.ReceiveBoxAppendLine(ex.Message);
                     _mainView.SetConnectDisconnectButtonsEnable(true, false);
-                    _rmqConnectionProvider.Disconnect();
+                    _vconClientRmqProvider.Disconnect();
                 }
                 catch (Exception ex)
                 {

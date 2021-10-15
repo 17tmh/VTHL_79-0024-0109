@@ -8,7 +8,7 @@ using VthlLibrary.Vcon.Messages.Request;
 using VthlLibrary.Vcon.Messages.Response;
 using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.VconEventArgs;
-
+using System.Diagnostics;
 
 namespace Vcon.Rmq
 {
@@ -18,8 +18,6 @@ namespace Vcon.Rmq
         public string UserName { get; private set; }
         public string Password { get; private set; }
 
-
-
         public event EventHandler<VconMessageEventArgs> VconMessageReceived;
         public event EventHandler<VconMessageEventArgs> VconMessageSent;
 
@@ -28,8 +26,11 @@ namespace Vcon.Rmq
         public event EventHandler<BasicDeliverEventArgs> ReceivedSubscribeRequest;
         public event EventHandler<BasicDeliverEventArgs> ReceivedUnsubscribeRequest;
 
-        public event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
+        public event EventHandler<VconMessageEventArgs> NoRouteErrorEvent;
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
+        
+
+        private IJsonToObjectConverter _jsonToObjectConverter;
 
         private ConnectionFactory _connectionFactory;
         private IConnection _connection;
@@ -39,6 +40,8 @@ namespace Vcon.Rmq
 
         public VconRmqProvider()
         {
+            _jsonToObjectConverter = new JsonToObjectConverter();
+
             _connectionFactory = new ConnectionFactory();
             _connection = null;
             _channel = null;
@@ -71,9 +74,17 @@ namespace Vcon.Rmq
             _consumer = new EventingBasicConsumer(_channel);
             _consumer.Received += (model, ea) =>
             {
-                //ParsingResult parsingResult = _jsonHandler.TryParseJson(json, out IVconMessage vconMessage);
+                string json = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-
+                if (ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
+                {
+                    Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
+                    VconMessageReceived?.Invoke(this, new VconMessageEventArgs(vconMessage));
+                }
+                else
+                {
+                    // Ignore
+                }
 
 
                 if (ea.RoutingKey == ControlAndStatusRequest.GetRountingKeyForQueueBindingByVcon())
@@ -107,7 +118,18 @@ namespace Vcon.Rmq
                 _channel.ConfirmSelect();
                 _channel.BasicReturn += (sender, ea) =>
                 {
-                    BasicReturnEvent?.Invoke(sender, ea);
+                    string json = Encoding.UTF8.GetString(ea.Body.ToArray());
+
+                    if (ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
+                    {
+                        Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
+                        if (ea.ReplyText == "NO_ROUTE")
+                        {
+                            NoRouteErrorEvent?.Invoke(sender, new VconMessageEventArgs(vconMessage));
+                            return;
+                        }
+                    }
+                    throw new Exception();
                 };
 
             _connection.ConnectionShutdown += (sender, ea) =>
@@ -121,8 +143,6 @@ namespace Vcon.Rmq
             string compactJson = vconMessage.SerializeToJson();
             _channel.BasicPublish(VconBase.VconExchange, vconMessage.GetRountingKeyForSending(), mandatory: true, basicProperties: null, Encoding.UTF8.GetBytes(compactJson));
             VconMessageSent?.Invoke(this, new VconMessageEventArgs(vconMessage));
-
-            //Log.Information($"RMQ: {vconMessage.Header.Type} sent.");         okay, but does not belong here!
         }
 
         public void Disconnect()

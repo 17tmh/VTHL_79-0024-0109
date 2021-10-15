@@ -22,7 +22,7 @@ namespace VconClient.Providers
 
         event EventHandler<VconMessageEventArgs> VconMessageReceived;
         event EventHandler<VconMessageSentEventArgs> VconMessageSent;
-        event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
+        event EventHandler<VconMessageEventArgs> NoRouteErrorEvent;
         event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
         void Connect(string hostname, string username, string password, string sessionid);

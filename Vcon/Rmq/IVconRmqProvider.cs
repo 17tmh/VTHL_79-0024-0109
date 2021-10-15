@@ -17,12 +17,12 @@ namespace Vcon.Rmq
         event EventHandler<VconMessageEventArgs> VconMessageReceived;
         event EventHandler<VconMessageEventArgs> VconMessageSent;
 
-        event EventHandler<BasicDeliverEventArgs> ReceivedControl;
-        event EventHandler<BasicDeliverEventArgs> ReceivedDirectRequest;
-        event EventHandler<BasicDeliverEventArgs> ReceivedSubscribeRequest;
-        event EventHandler<BasicDeliverEventArgs> ReceivedUnsubscribeRequest;
-        
-        event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
+        //event EventHandler<BasicDeliverEventArgs> ReceivedControl;
+        //event EventHandler<BasicDeliverEventArgs> ReceivedDirectRequest;
+        //event EventHandler<BasicDeliverEventArgs> ReceivedSubscribeRequest;
+        //event EventHandler<BasicDeliverEventArgs> ReceivedUnsubscribeRequest;
+
+        event EventHandler<VconMessageEventArgs> NoRouteErrorEvent;
         event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
         void Connect();

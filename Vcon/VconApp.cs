@@ -26,8 +26,7 @@ namespace Vcon
     {
         IUdpTransferHandler _udpTransferHandler;       // IDisposable 
         IVconRmqProvider _rmqConnectionProvider; // IDisposable 
-        IJsonToObjectConverter _jsonHandler;
-
+        
         ISubscriptionsList _subscriptionsList;
         SortedList<Int64, Subscription> _udpTransferList;
 
@@ -38,9 +37,9 @@ namespace Vcon
         Dictionary<string, List<ObjdirResponseAndSubscription>> _periodicDataList;
         Dictionary<string, Timer> _timers;
 
-        public VconApp(IJsonToObjectConverter jsonHandler, IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler, ISubscriptionsList subscriptionsList)
+        public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler, ISubscriptionsList subscriptionsList)
         {
-            _jsonHandler = jsonHandler;
+            //_jsonHandler = jsonHandler;
             _rmqConnectionProvider = rmqConnectionProvider;
             _udpTransferHandler = udpTransferHandler;
             _subscriptionsList = subscriptionsList;
@@ -82,39 +81,26 @@ namespace Vcon
 
         private void SubscribeToEvents()
         {
-            _rmqConnectionProvider.ReceivedControl += (sender, ea) =>
-            {
-                string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
+            _rmqConnectionProvider.VconMessageSent += (_, ea) => Log.Information($"RMQ: {ea.VconMessage.Header.Type} sent.");
 
-                if (_jsonHandler.TryParseJson<ControlAndStatusRequest>(jsonMessage, out ControlAndStatusRequest control) == ParsingResult.ValidVconMessage)
+            _rmqConnectionProvider.VconMessageReceived += (_, ea) =>
+            {
+                //Type messageType = ea.VconMessage.GetType();
+
+                if (ea.VconMessage is ControlAndStatusRequest controlAndStatusRequest)
                 {
-                    ControlAndStatusResponse status = new ControlAndStatusResponse(control.Header.SessionId, Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion, _subscriptionsList.GetSubscriptionIds());
-
-                    //VconStatus status = new VconStatus(control.Header.SessionId, $"{Resources.MajorVersion}.{Resources.MinorVersion}", _sessionHandler.GetSubscriptionIds());
-
-                    _rmqConnectionProvider.Send(status);
+                    string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
+                    ControlAndStatusResponse controlAndStatusResponse = new ControlAndStatusResponse(controlAndStatusRequest.Header.SessionId, version, _subscriptionsList.GetSubscriptionIds());
+                    _rmqConnectionProvider.Send(controlAndStatusResponse);
                 }
-            };
-
-            _rmqConnectionProvider.ReceivedDirectRequest += (sender, ea) =>
-            {
-                string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
-
-                if (_jsonHandler.TryParseJson<ObjectRequest>(jsonMessage, out ObjectRequest directRequest) == ParsingResult.ValidVconMessage)
+                else if (ea.VconMessage is ObjectRequest objectRequest)
                 {
                     lock (_lockingObject)
                     {
-                        _udpTransferList.Add(DateTime.Now.ToFileTime(), new Subscription(directRequest.ObjectAccess, 0, directRequest.Header.SessionId));
+                        _udpTransferList.Add(DateTime.Now.ToFileTime(), new Subscription(objectRequest.ObjectAccess, 0, objectRequest.Header.SessionId));
                     }
                 }
-            };
-
-
-            _rmqConnectionProvider.ReceivedSubscribeRequest += (sender, ea) =>
-            {
-                string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
-
-                if (_jsonHandler.TryParseJson<ObjectSubscribeRequest>(jsonMessage, out ObjectSubscribeRequest objectSubscribeRequest) == ParsingResult.ValidVconMessage)
+                else if (ea.VconMessage is ObjectSubscribeRequest objectSubscribeRequest)
                 {
                     Subscription subscription = new Subscription(objectSubscribeRequest.ObjectSubcribeAccess.ObjectAccess, objectSubscribeRequest.ObjectSubcribeAccess.Period, objectSubscribeRequest.Header.SessionId);
                     bool result;
@@ -135,16 +121,10 @@ namespace Vcon
                         }
                     }
 
-                    SubscribeResponse status = new SubscribeResponse(objectSubscribeRequest.Header.SessionId, result, "", subscription.Id);
-                    _rmqConnectionProvider.Send(status);
+                    SubscribeResponse subscribeResponse = new SubscribeResponse(objectSubscribeRequest.Header.SessionId, result, "", subscription.Id);
+                    _rmqConnectionProvider.Send(subscribeResponse);
                 }
-            };
-
-            _rmqConnectionProvider.ReceivedUnsubscribeRequest += (sender, ea) =>
-            {
-                string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
-
-                if (_jsonHandler.TryParseJson<UnsubscribeRequest>(jsonMessage, out UnsubscribeRequest unsubscribeRequest) == ParsingResult.ValidVconMessage)
+                else if (ea.VconMessage is UnsubscribeRequest unsubscribeRequest)
                 {
                     UnsubscribeResponse unsubscribeResponse;
 
@@ -174,37 +154,150 @@ namespace Vcon
                 }
             };
 
-            _rmqConnectionProvider.BasicReturnEvent += (_, ea) =>
+
+            //_rmqConnectionProvider.ReceivedControl += (sender, ea) =>
+            //{
+            //    string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
+
+            //    if (_jsonHandler.TryParseJson<ControlAndStatusRequest>(jsonMessage, out ControlAndStatusRequest control) == ParsingResult.ValidVconMessage)
+            //    {
+            //        ControlAndStatusResponse status = new ControlAndStatusResponse(control.Header.SessionId, Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion, _subscriptionsList.GetSubscriptionIds());
+
+            //        //VconStatus status = new VconStatus(control.Header.SessionId, $"{Resources.MajorVersion}.{Resources.MinorVersion}", _sessionHandler.GetSubscriptionIds());
+
+            //        _rmqConnectionProvider.Send(status);
+            //    }
+            //};
+
+            //_rmqConnectionProvider.ReceivedDirectRequest += (sender, ea) =>
+            //{
+            //    string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
+
+            //    if (_jsonHandler.TryParseJson<ObjectRequest>(jsonMessage, out ObjectRequest directRequest) == ParsingResult.ValidVconMessage)
+            //    {
+            //        lock (_lockingObject)
+            //        {
+            //            _udpTransferList.Add(DateTime.Now.ToFileTime(), new Subscription(directRequest.ObjectAccess, 0, directRequest.Header.SessionId));
+            //        }
+            //    }
+            //};
+
+
+            //_rmqConnectionProvider.ReceivedSubscribeRequest += (sender, ea) =>
+            //{
+            //    string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
+
+            //    if (_jsonHandler.TryParseJson<ObjectSubscribeRequest>(jsonMessage, out ObjectSubscribeRequest objectSubscribeRequest) == ParsingResult.ValidVconMessage)
+            //    {
+            //        Subscription subscription = new Subscription(objectSubscribeRequest.ObjectSubcribeAccess.ObjectAccess, objectSubscribeRequest.ObjectSubcribeAccess.Period, objectSubscribeRequest.Header.SessionId);
+            //        bool result;
+
+            //        lock (_lockingObject)
+            //        {
+            //            if (_periodicDataList.ContainsKey(subscription.SessionId) == false)
+            //            {
+            //                _periodicDataList.Add(subscription.SessionId, new List<ObjdirResponseAndSubscription>());
+            //                _timers.Add(subscription.SessionId, new Timer(callback: new TimerCallback(SendPeriodicData), subscription.SessionId, 1000, 1000));
+            //            }
+
+            //            result = _subscriptionsList.TryAddSubscription(subscription);
+
+            //            if (result)
+            //            {
+            //                _udpTransferList.Add(DateTime.Now.AddMilliseconds(subscription.Period).ToFileTime(), subscription);
+            //            }
+            //        }
+
+            //        SubscribeResponse status = new SubscribeResponse(objectSubscribeRequest.Header.SessionId, result, "", subscription.Id);
+            //        _rmqConnectionProvider.Send(status);
+            //    }
+            //};
+
+            //_rmqConnectionProvider.ReceivedUnsubscribeRequest += (sender, ea) =>
+            //{
+            //    string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
+
+            //    if (_jsonHandler.TryParseJson<UnsubscribeRequest>(jsonMessage, out UnsubscribeRequest unsubscribeRequest) == ParsingResult.ValidVconMessage)
+            //    {
+            //        UnsubscribeResponse unsubscribeResponse;
+
+            //        lock (_lockingObject)
+            //        {
+            //            if (_subscriptionsList.IsValidPair(unsubscribeRequest.Header.SessionId, unsubscribeRequest.SubscriptionId))
+            //            {
+            //                _subscriptionsList.TryRemoveSubscriptionById(unsubscribeRequest.SubscriptionId);
+            //                unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, true, "", unsubscribeRequest.SubscriptionId);
+
+            //                if (_subscriptionsList.SessionIdUsed(unsubscribeRequest.Header.SessionId) == false)
+            //                {
+            //                    _timers[unsubscribeRequest.Header.SessionId].Dispose();
+            //                    _timers.Remove(unsubscribeRequest.Header.SessionId);
+            //                    _periodicDataList.Remove(unsubscribeRequest.Header.SessionId);
+            //                }
+
+            //            }
+            //            else
+            //            {
+            //                unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, false, "Error", unsubscribeRequest.SubscriptionId);
+            //            }
+
+            //        }
+
+            //        _rmqConnectionProvider.Send(unsubscribeResponse);
+            //    }
+            //};
+
+            _rmqConnectionProvider.NoRouteErrorEvent += (sender, ea) =>
             {
-                string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
-                if(_jsonHandler.TryParseJson(jsonMessage, out IVconMessage output) == ParsingResult.ValidVconMessage)
+                lock (_lockingObject)
                 {
-                    lock (_lockingObject)
+                    if (_subscriptionsList.SessionIdUsed(ea.VconMessage.Header.SessionId) == true)
                     {
-                        if(_subscriptionsList.SessionIdUsed(output.Header.SessionId) == true)
-                        {
-                            Log.Warning($"Session {output.Header.SessionId} ended with existing subscriptions. Removing subscriptions.");
-                            _subscriptionsList.RemoveSubscriptionsBySessionId(output.Header.SessionId);
+                        Log.Warning($"Session \"{ea.VconMessage.Header.SessionId}\" ended with existing subscriptions. Removing subscriptions.");
+                        _subscriptionsList.RemoveSubscriptionsBySessionId(ea.VconMessage.Header.SessionId);
 
-                            if (_subscriptionsList.SessionIdUsed(output.Header.SessionId) == false)
-                            {
-                                _timers[output.Header.SessionId].Dispose();
-                                _timers.Remove(output.Header.SessionId);
-                                _periodicDataList.Remove(output.Header.SessionId);
-                            }
-
-                        }
-                        else
+                        if (_subscriptionsList.SessionIdUsed(ea.VconMessage.Header.SessionId) == false)
                         {
-                            Log.Warning($"No route!");
+                            _timers[ea.VconMessage.Header.SessionId].Dispose();
+                            _timers.Remove(ea.VconMessage.Header.SessionId);
+                            _periodicDataList.Remove(ea.VconMessage.Header.SessionId);
                         }
+
                     }
                 }
-                else
-                {
-                    throw new Exception("NO ROUTE but was no VconMessage!");
-                }
             };
+
+            //_rmqConnectionProvider.BasicReturnEvent += (_, ea) =>
+            //{
+            //    string jsonMessage = Encoding.UTF8.GetString(ea.Body.ToArray());
+            //    if (_jsonHandler.TryParseJson(jsonMessage, out IVconMessage output) == ParsingResult.ValidVconMessage)
+            //    {
+            //        lock (_lockingObject)
+            //        {
+            //            if (_subscriptionsList.SessionIdUsed(output.Header.SessionId) == true)
+            //            {
+            //                Log.Warning($"Session {output.Header.SessionId} ended with existing subscriptions. Removing subscriptions.");
+            //                _subscriptionsList.RemoveSubscriptionsBySessionId(output.Header.SessionId);
+
+            //                if (_subscriptionsList.SessionIdUsed(output.Header.SessionId) == false)
+            //                {
+            //                    _timers[output.Header.SessionId].Dispose();
+            //                    _timers.Remove(output.Header.SessionId);
+            //                    _periodicDataList.Remove(output.Header.SessionId);
+            //                }
+
+            //            }
+            //            else
+            //            {
+            //                Log.Warning($"No route!");
+            //            }
+            //        }
+            //    }
+            //    else
+            //    {
+            //        throw new Exception("NO ROUTE but was no VconMessage!");
+            //    }
+            //};
         }
 
         public void Run()

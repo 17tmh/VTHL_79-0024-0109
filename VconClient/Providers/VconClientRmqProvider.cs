@@ -22,10 +22,10 @@ namespace VconClient.Providers
 
         public event EventHandler<VconMessageEventArgs> VconMessageReceived;
         public event EventHandler<VconMessageSentEventArgs> VconMessageSent;
-        public event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
+        public event EventHandler<VconMessageEventArgs> NoRouteErrorEvent;
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
-        private JsonToObjectConverter _jsonHandler;
+        private JsonToObjectConverter _jsonToObjectConverter;
 
         private ConnectionFactory _connectionFactory;
         private IConnection _connection;
@@ -40,7 +40,7 @@ namespace VconClient.Providers
             Password = "vconclient_pw";
             SessionId = "DefaultSessionId";
 
-            _jsonHandler = new JsonToObjectConverter();
+            _jsonToObjectConverter = new JsonToObjectConverter();
 
             _connectionFactory = new ConnectionFactory();
             _connection = null;
@@ -74,11 +74,11 @@ namespace VconClient.Providers
             _channel.QueueBind(QueueName, VconBase.VconExchange, UnsubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
 
             _consumer = new EventingBasicConsumer(_channel);
-            _consumer.Received += (model, ea) =>
+            _consumer.Received += (_, ea) =>
             {
                 string json = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                if(ParsingResult.ValidVconMessage == _jsonHandler.TryParseJson(json, out IVconMessage vconMessage))
+                if(ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
                 {
                     Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
                     VconMessageReceived?.Invoke(this, new VconMessageEventArgs(vconMessage));
@@ -94,7 +94,18 @@ namespace VconClient.Providers
             _channel.ConfirmSelect();
             _channel.BasicReturn += (sender, ea) =>
             {
-                BasicReturnEvent?.Invoke(sender, ea);
+                string json = Encoding.UTF8.GetString(ea.Body.ToArray());
+
+                if (ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
+                {
+                    Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
+                    if (ea.ReplyText == "NO_ROUTE")
+                    {
+                        NoRouteErrorEvent?.Invoke(sender, new VconMessageEventArgs(vconMessage));
+                        return;
+                    }
+                }
+                throw new Exception();
             };
 
             _connection.ConnectionShutdown += (sender, ea) =>
@@ -105,7 +116,7 @@ namespace VconClient.Providers
 
         public void Send(string json)
         {
-            ParsingResult parsingResult = _jsonHandler.TryParseJson(json, out IVconMessage vconMessage);
+            ParsingResult parsingResult = _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage);
 
             if(parsingResult == ParsingResult.ValidVconMessage)
             {
