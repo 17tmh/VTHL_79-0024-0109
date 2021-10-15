@@ -127,23 +127,21 @@ namespace VconClient.Presenters
             };
 
             // RmqConnectionProvider
-            _rmqConnectionProvider.SentMessage += (sender, ea) =>
+            _rmqConnectionProvider.VconMessageSent += (sender, ea) =>
             {
-                if (ea.MyType == typeof(ControlAndStatusRequest) || ea.MyType == typeof(ObjectSubscribeRequest) || ea.MyType == typeof(UnsubscribeRequest))
+                switch (ea.ParsingResult)
                 {
-                    _mainView.ReceiveBoxAppendLine(ea.MyString);
-                }
-                else if (ea.MyType == typeof(ObjectRequest))
-                {
-                    _mainView.ReceiveDataBoxAppendLine(ea.MyString);
-                }
-                else if (ea.MyType is null)
-                {
-                    _mainView.ReceiveBoxAppendLine(ea.MyString);
-                }
-                else
-                {
-                    throw new Exception("Unexpected type");
+                    case ParsingResult.ValidVconMessage:
+                        _mainView.ReceiveBoxAppendLine($"RMQ: {ea.VconMessage.Header.Type} sent.");
+                        break;
+                    case ParsingResult.JsonSyntaxError:
+                        _mainView.ReceiveBoxAppendLine("No valid JSON.");
+                        break;
+                    case ParsingResult.VconMessageSyntaxError:
+                        _mainView.ReceiveBoxAppendLine("No valid VCON message.");
+                        break;
+                    default:
+                        throw new Exception();
                 }
             };
 

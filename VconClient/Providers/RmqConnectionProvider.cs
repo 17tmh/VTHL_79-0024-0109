@@ -20,17 +20,17 @@ namespace VconClient.Providers
 
         public string QueueName { get; private set; }
 
-        ConnectionFactory _connectionFactory;
-        IConnection _connection;
-        IModel _channel;
-        EventingBasicConsumer _consumer;
-
-        JsonHandler _jsonHandler;
-
         public event EventHandler<VconMessageEventArgs> VconMessageReceived;
-        public event EventHandler<MessageSentEventArgs> SentMessage;
+        public event EventHandler<VconMessageSentEventArgs> VconMessageSent;
         public event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
+
+        private JsonHandler _jsonHandler;
+
+        private ConnectionFactory _connectionFactory;
+        private IConnection _connection;
+        private IModel _channel;
+        private EventingBasicConsumer _consumer;
 
         public RmqConnectionProvider()
         {
@@ -40,12 +40,12 @@ namespace VconClient.Providers
             Password = "vconclient_pw";
             SessionId = "DefaultSessionId";
 
+            _jsonHandler = new JsonHandler();
+
             _connectionFactory = new ConnectionFactory();
             _connection = null;
             _channel = null;
             _consumer = null;
-
-            _jsonHandler = new JsonHandler();
         }
 
         public void Connect(string hostname, string username, string password, string sessionid)
@@ -55,6 +55,8 @@ namespace VconClient.Providers
             Password = password;
             SessionId = sessionid;
 
+            QueueName = $"{VconBase.VconClientsQueueNamePrefix}.{SessionId}";
+
             // Compose connection string
             _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{VconBase.VconVirtualHost}");
 
@@ -63,7 +65,6 @@ namespace VconClient.Providers
             _channel = _connection.CreateModel();
 
             VconBase.DeclareExchange(_channel);
-            QueueName = $"{VconBase.VconClientsQueueNamePrefix}.{SessionId}";
             VconBase.DeclareQueue(_channel, QueueName);
 
             // Bind to queue with routing keys
@@ -121,32 +122,19 @@ namespace VconClient.Providers
             Disconnect();
         }
 
-        public void Send(string input)
+        public void Send(string json)
         {
-            ParsingResult result = _jsonHandler.TryParseJson(input, out IVconMessage vconMessage);
+            ParsingResult parsingResult = _jsonHandler.TryParseJson(json, out IVconMessage vconMessage);
 
-            switch (result)
+            if(parsingResult == ParsingResult.ValidVconMessage)
             {
-                case ParsingResult.ValidVconMessage:
-                    vconMessage.Header.SetSessionId(SessionId);
-                    string jsonstring = vconMessage.SerializeToJson();
-                    var body = Encoding.UTF8.GetBytes(jsonstring);
-                    string routingKey = vconMessage.GetRountingKeyForSending();
-                    _channel.BasicPublish(exchange: VconBase.VconExchange, routingKey: routingKey, basicProperties: null, body: body, mandatory: true);
-                    SentMessage?.Invoke(this, new MessageSentEventArgs($"RMQ: {vconMessage.GetType().Name} sent.", vconMessage.GetType()));
-                    break;
-
-                case ParsingResult.JsonSyntaxError:
-                    SentMessage?.Invoke(this, new MessageSentEventArgs("No valid JSON.", null));
-                    break;
-
-                case ParsingResult.VconMessageSyntaxError:
-                    SentMessage?.Invoke(this, new MessageSentEventArgs("NO valid VCON message.", null));
-                    break;
-
-                default:
-                    throw new Exception();
+                Debug.Assert(vconMessage.Header.Type == vconMessage.GetType().Name);
+                vconMessage.Header.SetSessionId(SessionId);
+                string compactJson = vconMessage.SerializeToJson();
+                _channel.BasicPublish(VconBase.VconExchange, vconMessage.GetRountingKeyForSending(), mandatory: true, basicProperties: null, Encoding.UTF8.GetBytes(compactJson));
             }
+
+            VconMessageSent?.Invoke(this, new VconMessageSentEventArgs(parsingResult, vconMessage));
         }
     }
 }

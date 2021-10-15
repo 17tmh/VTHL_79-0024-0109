@@ -14,18 +14,19 @@ namespace VconClient.Providers
     public interface IRmqConnectionProvider
     {
         string HostName { get; }
+        string UserName { get; }
         string Password { get; }
         string SessionId { get; }
-        string UserName { get; }
+        
         string QueueName { get; }
 
         event EventHandler<VconMessageEventArgs> VconMessageReceived;
-        event EventHandler<MessageSentEventArgs> SentMessage;
+        event EventHandler<VconMessageSentEventArgs> VconMessageSent;
         event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
         event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
         void Connect(string hostname, string username, string password, string sessionid);
         void Disconnect();
-        void Send(string message);
+        void Send(string json);
     }
 }
