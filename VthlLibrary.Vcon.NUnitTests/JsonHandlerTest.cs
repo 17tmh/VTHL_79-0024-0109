@@ -12,7 +12,7 @@ namespace VthlLibrary.Vcon.NUnitTests
 {
     public class JsonHandlerTest
     {
-        JsonHandler _jsonHandler;
+        JsonToObjectConverter _jsonHandler;
         List<IVconMessage> _exampleList;
 
         // Start test messages //
@@ -36,7 +36,7 @@ namespace VthlLibrary.Vcon.NUnitTests
         [SetUp]
         public void Setup()
         {
-            _jsonHandler = new JsonHandler();
+            _jsonHandler = new JsonToObjectConverter();
             _exampleList = new List<IVconMessage>();
 
             string sessionId = "TestSession";

@@ -25,7 +25,7 @@ namespace VconClient.Providers
         public event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
-        private JsonHandler _jsonHandler;
+        private JsonToObjectConverter _jsonHandler;
 
         private ConnectionFactory _connectionFactory;
         private IConnection _connection;
@@ -40,7 +40,7 @@ namespace VconClient.Providers
             Password = "vconclient_pw";
             SessionId = "DefaultSessionId";
 
-            _jsonHandler = new JsonHandler();
+            _jsonHandler = new JsonToObjectConverter();
 
             _connectionFactory = new ConnectionFactory();
             _connection = null;

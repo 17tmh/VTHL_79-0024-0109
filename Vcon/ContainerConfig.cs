@@ -19,7 +19,7 @@ namespace Vcon
             var builder = new ContainerBuilder();
 
             builder.RegisterType<VconApp>().As<IVconApp>();
-            builder.RegisterType<JsonHandler>().As<IJsonHandler>();
+            builder.RegisterType<JsonToObjectConverter>().As<IJsonToObjectConverter>();
             builder.RegisterType<VconRmqProvider>().As<IVconRmqProvider>();
             builder.RegisterType<SubscriptionsList>().As<ISubscriptionsList>();
             builder.RegisterType<UdpTransferHandler>().As<IUdpTransferHandler>();

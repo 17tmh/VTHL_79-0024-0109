@@ -1,6 +1,6 @@
 ﻿namespace VthlLibrary.Vcon
 {
-    public interface IJsonHandler
+    public interface IJsonToObjectConverter
     {
         // Use if MessageType of Json is unknown (because of user input)
         ParsingResult TryParseJson(string json, out IVconMessage output);

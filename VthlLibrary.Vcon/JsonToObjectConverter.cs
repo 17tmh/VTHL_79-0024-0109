@@ -19,7 +19,7 @@ namespace VthlLibrary.Vcon
         VconMessageSyntaxError,
     }
 
-    public class JsonHandler : IJsonHandler
+    public class JsonToObjectConverter : IJsonToObjectConverter
     {
         List<Type> _vconMessageTypesList = new List<Type>();
         Dictionary<Type, JsonSchema> _vconMessageSchemas = new Dictionary<Type, JsonSchema>();
@@ -30,7 +30,7 @@ namespace VthlLibrary.Vcon
         const string _responsePattern = @"\w*Response";
         const string _asyncPattern = @"\w*Async";
 
-        public JsonHandler()
+        public JsonToObjectConverter()
         {
             // Fill the list with types
             _vconMessageTypesList.Add(typeof(ControlAndStatusRequest));
