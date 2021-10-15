@@ -200,7 +200,7 @@ namespace VconClient.Presenters
             _rmqCredentialsPresenter.RmqConnectionParametersAvailable += async (_, ea) => await EstablishConnectionAsync(ea);
         }
 
-        private async Task EstablishConnectionAsync(ConParamsAvailableEventArgs ea)
+        private async Task EstablishConnectionAsync(RmqParamsAvailableEventArgs ea)
         {
             CancellationTokenSource cts = new CancellationTokenSource(); // CancellationTokenSource is thread-safe!
 
