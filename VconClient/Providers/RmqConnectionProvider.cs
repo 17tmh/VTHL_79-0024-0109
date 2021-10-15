@@ -27,16 +27,9 @@ namespace VconClient.Providers
 
         JsonHandler _jsonHandler;
 
-        public event EventHandler<ControlAndStatusResponseEventArgs> ReceivedControlAndStatusResponse;
-        public event EventHandler<ObjectResponseEventArgs> ReceivedObjectResponse;
-        public event EventHandler<SubscribeResponseEventArgs> ReceivedSubscribeResponse;
-        public event EventHandler<SubscriptionDataAsyncEventArgs> ReceivedSubscriptionDataAsync;
-        public event EventHandler<UnsubscribeResponseEventArgs> ReceivedUnsubscribeResponse;
-
+        public event EventHandler<VconMessageEventArgs> VconMessageReceived;
         public event EventHandler<MessageSentEventArgs> SentMessage;
-
         public event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
-
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
         public RmqConnectionProvider()
@@ -85,47 +78,16 @@ namespace VconClient.Providers
             {
                 string json = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                if (ea.RoutingKey == ControlAndStatusResponse.GetRountingKeyForQueueBindingByClient(SessionId))
+                if(ParsingResult.ValidVconMessage == _jsonHandler.TryParseJson(json, out IVconMessage vconMessage))
                 {
-                    if (_jsonHandler.TryParseJson(json, out ControlAndStatusResponse status) == ParsingResult.ValidVconMessage)
-                    {
-                        ReceivedControlAndStatusResponse?.Invoke(model, new ControlAndStatusResponseEventArgs(status));
-                    }
-                }
-                else if (ea.RoutingKey == ObjectResponse.GetRountingKeyForQueueBindingByClient(SessionId))
-                {
-                    if (_jsonHandler.TryParseJson(json, out ObjectResponse directResponse) == ParsingResult.ValidVconMessage)
-                    {
-                        ReceivedObjectResponse?.Invoke(model, new ObjectResponseEventArgs(directResponse));
-                    }
-                }
-                else if (ea.RoutingKey == SubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId))
-                {
-                    if (_jsonHandler.TryParseJson(json, out SubscribeResponse subscribeResponse) == ParsingResult.ValidVconMessage)
-                    {
-                        ReceivedSubscribeResponse?.Invoke(model, new SubscribeResponseEventArgs(subscribeResponse));
-                    }
-                }
-                else if (ea.RoutingKey == SubscriptionDataAsync.GetRountingKeyForQueueBindingByClient(SessionId))
-                {
-                    if (_jsonHandler.TryParseJson(json, out SubscriptionDataAsync periodicData) == ParsingResult.ValidVconMessage)
-                    {
-                        ReceivedSubscriptionDataAsync?.Invoke(model, new SubscriptionDataAsyncEventArgs(periodicData));
-                    }
-                }
-                else if (ea.RoutingKey == UnsubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId))
-                {
-                    if (_jsonHandler.TryParseJson(json, out UnsubscribeResponse unsubscribeResponse) == ParsingResult.ValidVconMessage)
-                    {
-                        ReceivedUnsubscribeResponse?.Invoke(model, new UnsubscribeResponseEventArgs(unsubscribeResponse));
-                    }
+                    Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
+                    VconMessageReceived?.Invoke(this, new VconMessageEventArgs(vconMessage));
                 }
                 else
                 {
-                    // Should not happen
+                    // Ignore
                 }
             };
-
 
             _channel.BasicConsume(QueueName, autoAck: true, consumer: _consumer);
 

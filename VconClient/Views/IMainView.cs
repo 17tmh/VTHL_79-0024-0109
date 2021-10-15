@@ -19,16 +19,16 @@ namespace VconClient.Views
         event EventHandler<StringEventArgs> LoadSubscribeButtonClicked;
         event EventHandler<StringEventArgs> LoadDirectRequestButtonClicked;
 
-        void SendBoxClear();
         void SendBoxSetText(string s);
+        void SendBoxClear();
 
         void ReceiveBoxAppendLine(string s);
         void ReceiveBoxAppend(string s);
         void ReceiveBoxClear();
 
-        void ReceiveDataBoxClear();
         void ReceiveDataBoxAppendLine(string s);
         void ReceiveDataBoxAppend(string s);
+        void ReceiveDataBoxClear();
 
         void SetConnectDisconnectButtonsEnable(bool connectButtonEnable, bool disconnectButtonEnable);
     }

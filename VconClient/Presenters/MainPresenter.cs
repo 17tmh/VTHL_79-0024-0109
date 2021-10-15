@@ -51,7 +51,7 @@ namespace VconClient.Presenters
             sb.AppendLine("");
             sb.AppendLine("###################################");
 
-            _mainView.ReceiveBoxAppendLine(sb.ToString());
+            _mainView.ReceiveBoxAppend(sb.ToString());
         }
 
         private void SubscribeToEvents()
@@ -162,75 +162,115 @@ namespace VconClient.Presenters
                 }
             };
 
-            _rmqConnectionProvider.ReceivedControlAndStatusResponse += (sender, e) => 
+            _rmqConnectionProvider.VconMessageReceived += (sender, ea) =>
             {
                 StringBuilder sb = new StringBuilder();
 
-                sb.AppendLine("RMQ: Status received");
+                sb.AppendLine($"RMQ: {ea.VconMessage.Header.Type} received");
                 sb.AppendLine("=======================");
-                sb.AppendLine(e.ControlAndStatusResponse.SerializeToJson(true));
-                sb.AppendLine("=======================");
-
-                _mainView.ReceiveBoxAppendLine(sb.ToString());
-            };
-
-            _rmqConnectionProvider.ReceivedObjectResponse += (sender, e) =>
-            {
-                StringBuilder sb = new StringBuilder();
-
-                sb.AppendLine("RMQ: DirectResponse received");
-                sb.AppendLine("=======================");
-                sb.AppendLine(e.ObjectResponse.SerializeToJson(true));
-                sb.AppendLine("====== Timing ======");
-
-                sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(e.ObjectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {e.ObjectResponse.ObjectData.ObjectAccess.Data}");
-
+                sb.AppendLine(ea.VconMessage.SerializeToJson(true));
                 sb.AppendLine("=======================");
 
-                _mainView.ReceiveDataBoxAppendLine(sb.ToString());
-            };
-
-            _rmqConnectionProvider.ReceivedSubscriptionDataAsync += (sender, e) =>
-            {
-                StringBuilder sb = new StringBuilder();
-
-                sb.AppendLine("RMQ: PeriodicData received");
-                sb.AppendLine("=======================");
-                sb.AppendLine(e.SubscriptionDataAsync.SerializeToJson(true));
-                sb.AppendLine("====== Timing ======");     
-
-                foreach (var item in e.SubscriptionDataAsync.ObjectDataPlusSubscriptionIdList)
+                Type messageType = ea.VconMessage.GetType();
+                if(messageType == typeof(ControlAndStatusResponse) ||
+                   messageType == typeof(SubscribeResponse) ||
+                   messageType == typeof(UnsubscribeResponse)
+                )
                 {
-                    sb.AppendLine($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {item.ObjectAccess.Data}");
+                    _mainView.ReceiveBoxAppend(sb.ToString());
                 }
-                sb.AppendLine("=======================");
-
-                _mainView.ReceiveDataBoxAppendLine(sb.ToString());
+                else if(messageType == typeof(ObjectResponse))
+                {
+                    ObjectResponse objectResponse = (ObjectResponse)ea.VconMessage;
+                    sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(objectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {objectResponse.ObjectData.ObjectAccess.Data}");
+                    sb.AppendLine("=======================");
+                    _mainView.ReceiveDataBoxAppend(sb.ToString());
+                }
+                else if (messageType == typeof(SubscriptionDataAsync))
+                {
+                    SubscriptionDataAsync subscriptionDataAsync = (SubscriptionDataAsync)ea.VconMessage;
+                    foreach (var item in subscriptionDataAsync.ObjectDataPlusSubscriptionIdList)
+                    {
+                        sb.AppendLine($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {item.ObjectAccess.Data}");
+                    }
+                    sb.AppendLine("=======================");
+                    _mainView.ReceiveDataBoxAppend(sb.ToString());
+                }
+                else
+                {
+                    throw new Exception();
+                }
             };
 
-            _rmqConnectionProvider.ReceivedSubscribeResponse += (sender, e) =>
-            {
-                StringBuilder sb = new StringBuilder();
+            //_rmqConnectionProvider.ReceivedControlAndStatusResponse += (sender, e) => 
+            //{
+            //    StringBuilder sb = new StringBuilder();
 
-                sb.AppendLine("RMQ: SubscribeResponse received");
-                sb.AppendLine("=======================");
-                sb.AppendLine(e.SubscribeResponse.SerializeToJson(true));
-                sb.AppendLine("=======================");
+            //    sb.AppendLine("RMQ: Status received");
+            //    sb.AppendLine("=======================");
+            //    sb.AppendLine(e.ControlAndStatusResponse.SerializeToJson(true));
+            //    sb.AppendLine("=======================");
 
-                _mainView.ReceiveBoxAppendLine(sb.ToString());
-            };
+            //    _mainView.ReceiveBoxAppendLine(sb.ToString());
+            //};
 
-            _rmqConnectionProvider.ReceivedUnsubscribeResponse += (sender, e) =>
-            {
-                StringBuilder sb = new StringBuilder();
+            //_rmqConnectionProvider.ReceivedObjectResponse += (sender, e) =>
+            //{
+            //    StringBuilder sb = new StringBuilder();
 
-                sb.AppendLine("RMQ: UnsubscribeResponse received");
-                sb.AppendLine("=======================");
-                sb.AppendLine(e.UnsubscribeResponse.SerializeToJson(true));
-                sb.AppendLine("=======================");
+            //    sb.AppendLine("RMQ: DirectResponse received");
+            //    sb.AppendLine("=======================");
+            //    sb.AppendLine(e.ObjectResponse.SerializeToJson(true));
+            //    sb.AppendLine("====== Timing ======");
 
-                _mainView.ReceiveBoxAppendLine(sb.ToString());
-            };
+            //    sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(e.ObjectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {e.ObjectResponse.ObjectData.ObjectAccess.Data}");
+
+            //    sb.AppendLine("=======================");
+
+            //    _mainView.ReceiveDataBoxAppendLine(sb.ToString());
+            //};
+
+            //_rmqConnectionProvider.ReceivedSubscriptionDataAsync += (sender, e) =>
+            //{
+            //    StringBuilder sb = new StringBuilder();
+
+            //    sb.AppendLine("RMQ: PeriodicData received");
+            //    sb.AppendLine("=======================");
+            //    sb.AppendLine(e.SubscriptionDataAsync.SerializeToJson(true));
+            //    sb.AppendLine("====== Timing ======");     
+
+            //    foreach (var item in e.SubscriptionDataAsync.ObjectDataPlusSubscriptionIdList)
+            //    {
+            //        sb.AppendLine($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {item.ObjectAccess.Data}");
+            //    }
+            //    sb.AppendLine("=======================");
+
+            //    _mainView.ReceiveDataBoxAppendLine(sb.ToString());
+            //};
+
+            //_rmqConnectionProvider.ReceivedSubscribeResponse += (sender, e) =>
+            //{
+            //    StringBuilder sb = new StringBuilder();
+
+            //    sb.AppendLine("RMQ: SubscribeResponse received");
+            //    sb.AppendLine("=======================");
+            //    sb.AppendLine(e.SubscribeResponse.SerializeToJson(true));
+            //    sb.AppendLine("=======================");
+
+            //    _mainView.ReceiveBoxAppendLine(sb.ToString());
+            //};
+
+            //_rmqConnectionProvider.ReceivedUnsubscribeResponse += (sender, e) =>
+            //{
+            //    StringBuilder sb = new StringBuilder();
+
+            //    sb.AppendLine("RMQ: UnsubscribeResponse received");
+            //    sb.AppendLine("=======================");
+            //    sb.AppendLine(e.UnsubscribeResponse.SerializeToJson(true));
+            //    sb.AppendLine("=======================");
+
+            //    _mainView.ReceiveBoxAppendLine(sb.ToString());
+            //};
 
             // RmqCredentialsPresenter
             _rmqCredentialsPresenter.RmqConnectionParametersAvailable += async (sender, ea) => await EstablishConnectionAsync(sender, ea);

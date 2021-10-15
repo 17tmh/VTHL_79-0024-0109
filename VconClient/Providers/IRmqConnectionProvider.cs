@@ -19,16 +19,9 @@ namespace VconClient.Providers
         string UserName { get; }
         string QueueName { get; }
 
-        event EventHandler<ControlAndStatusResponseEventArgs> ReceivedControlAndStatusResponse;
-        event EventHandler<ObjectResponseEventArgs> ReceivedObjectResponse;
-        event EventHandler<SubscribeResponseEventArgs> ReceivedSubscribeResponse;
-        event EventHandler<SubscriptionDataAsyncEventArgs> ReceivedSubscriptionDataAsync;
-        event EventHandler<UnsubscribeResponseEventArgs> ReceivedUnsubscribeResponse;
-
+        event EventHandler<VconMessageEventArgs> VconMessageReceived;
         event EventHandler<MessageSentEventArgs> SentMessage;
-
         event EventHandler<BasicReturnEventArgs> BasicReturnEvent;
-
         event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
         void Connect(string hostname, string username, string password, string sessionid);

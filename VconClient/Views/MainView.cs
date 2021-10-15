@@ -30,83 +30,6 @@ namespace VconClient.Views
             InitializeComponent();
         }
 
-        public void ReceiveDataBoxAppend(string s)
-        {
-            if (receiveDataBox.InvokeRequired)
-            {
-                receiveDataBox.Invoke(new Action<string>(ReceiveDataBoxAppend), s);
-            }
-            else
-            {
-                if (receiveDataBox.Text != String.Empty)
-                {
-                    receiveDataBox.AppendText($"{s}");
-                }
-                else
-                {
-                    receiveDataBox.Text = s;
-                }
-            }
-        }
-
-
-        public void ReceiveBoxAppend(string s)
-        {
-            if (receiveBox.InvokeRequired)
-            {
-                receiveBox.Invoke(new Action<string>(ReceiveBoxAppend), s);
-            }
-            else
-            {
-                if (receiveBox.Text != String.Empty)
-                {
-                    receiveBox.AppendText($"{s}");
-                }
-                else
-                {
-                    receiveBox.Text = s;
-                }
-            }
-        }
-
-        public void ReceiveDataBoxAppendLine(string s)
-        {
-            if (receiveDataBox.InvokeRequired)
-            {
-                receiveDataBox.Invoke(new Action<string>(ReceiveDataBoxAppendLine), s);
-            }
-            else
-            {
-                if (receiveDataBox.Text != String.Empty)
-                {
-                    receiveDataBox.AppendText($"{Environment.NewLine}{s}");
-                }
-                else
-                {
-                    receiveDataBox.Text = s;
-                }
-            }
-        }
-
-        public void ReceiveBoxAppendLine(string s)
-        {
-            if (receiveBox.InvokeRequired)
-            {
-                receiveBox.Invoke(new Action<string>(ReceiveBoxAppendLine), s);
-            }
-            else
-            {
-                if (receiveBox.Text != String.Empty)
-                {
-                    receiveBox.AppendText($"{Environment.NewLine}{s}");
-                }
-                else
-                {
-                    receiveBox.Text = s;
-                }
-            }
-        }
-
         public void SendBoxSetText(string s)
         {
             if (sendBox.InvokeRequired)
@@ -131,6 +54,30 @@ namespace VconClient.Views
             }
         }
 
+        public void ReceiveBoxAppendLine(string s)
+        {
+            if (receiveBox.InvokeRequired)
+            {
+                receiveBox.Invoke(new Action<string>(ReceiveBoxAppendLine), s);
+            }
+            else
+            {
+                receiveBox.AppendText(s + Environment.NewLine);
+            }
+        }
+
+        public void ReceiveBoxAppend(string s)
+        {
+            if (receiveBox.InvokeRequired)
+            {
+                receiveBox.Invoke(new Action<string>(ReceiveBoxAppend), s);
+            }
+            else
+            {
+                receiveBox.AppendText(s);
+            }
+        }
+
         public void ReceiveBoxClear()
         {
             if (receiveBox.InvokeRequired)
@@ -140,6 +87,30 @@ namespace VconClient.Views
             else
             {
                 receiveBox.Text = String.Empty;
+            }
+        }
+
+        public void ReceiveDataBoxAppendLine(string s)
+        {
+            if (receiveDataBox.InvokeRequired)
+            {
+                receiveDataBox.Invoke(new Action<string>(ReceiveDataBoxAppendLine), s);
+            }
+            else
+            {
+                receiveDataBox.AppendText(s + Environment.NewLine);
+            }
+        }
+
+        public void ReceiveDataBoxAppend(string s)
+        {
+            if (receiveDataBox.InvokeRequired)
+            {
+                receiveDataBox.Invoke(new Action<string>(ReceiveDataBoxAppend), s);
+            }
+            else
+            {
+                receiveDataBox.AppendText(s);
             }
         }
 
