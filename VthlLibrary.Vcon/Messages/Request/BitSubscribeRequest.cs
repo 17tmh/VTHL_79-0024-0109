@@ -14,19 +14,6 @@ namespace VthlLibrary.Vcon.Messages.Request
         public Header Header { get; private set; }
         public BitSubscribeAccess BitSubscribeAccess { get; private set; }
 
-        [JsonConstructor]
-        public BitSubscribeRequest(Header header, BitSubscribeAccess bitSubscribeAccess)
-        {
-            Header = header;
-            BitSubscribeAccess = bitSubscribeAccess;
-        }
-
-        public BitSubscribeRequest(string sessionId, BitSubscribeAccess bitSubscribeAccess)
-            : this(new Header(MessageName, MessageDirection, sessionId), bitSubscribeAccess) { }
-
-        public BitSubscribeRequest(BitSubscribeAccess bitSubscribeAccess)
-            : this(new Header(MessageName, MessageDirection), bitSubscribeAccess) { }
-
         static BitSubscribeRequest()
         {
             MessageName = typeof(BitSubscribeRequest).Name;
@@ -40,6 +27,29 @@ namespace VthlLibrary.Vcon.Messages.Request
                 )
                 .Required("Header", "BitSubscribeAccess")
                 .AdditionalProperties(false);
+        }
+
+        public static string GetRountingKeyForReceivingByVcon()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
+        }
+
+        [JsonConstructor]
+        public BitSubscribeRequest(Header header, BitSubscribeAccess bitSubscribeAccess)
+        {
+            Header = header;
+            BitSubscribeAccess = bitSubscribeAccess;
+        }
+
+        public BitSubscribeRequest(string sessionId, BitSubscribeAccess bitSubscribeAccess)
+            : this(new Header(MessageName, MessageDirection, sessionId), bitSubscribeAccess) { }
+
+        public BitSubscribeRequest(BitSubscribeAccess bitSubscribeAccess)
+            : this(new Header(MessageName, MessageDirection), bitSubscribeAccess) { }
+
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
         }
     }
 }

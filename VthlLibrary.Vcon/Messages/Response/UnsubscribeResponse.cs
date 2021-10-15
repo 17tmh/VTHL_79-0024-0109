@@ -34,6 +34,11 @@ namespace VthlLibrary.Vcon.Messages.Response
                 .AdditionalProperties(false);
         }
 
+        public static string GetRountingKeyForReceivingByClient(string sessionId)
+        {
+            return $"{VconBase.RoutingKeyPrefixFromVcon}.{sessionId}.{MessageName}";
+        }
+
         [JsonConstructor]
         public UnsubscribeResponse(Header header, bool successful, string errorMessage, UInt32 oldSubscriptionId)
         {
@@ -48,5 +53,10 @@ namespace VthlLibrary.Vcon.Messages.Response
 
         public UnsubscribeResponse(bool successful, string errorMessage, UInt32 oldSubscriptionId)
             : this(new Header(MessageName, MessageDirection), successful, errorMessage, oldSubscriptionId) { }
+
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixFromVcon}.{Header.SessionId}.{MessageName}";
+        }
     }
 }

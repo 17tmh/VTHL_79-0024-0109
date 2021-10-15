@@ -6,5 +6,6 @@ namespace VthlLibrary.Vcon
     public interface IVconMessage
     {
         Header Header { get; }
+        string GetRountingKeyForSending();
     }
 }

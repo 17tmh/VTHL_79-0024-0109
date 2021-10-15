@@ -22,12 +22,6 @@ namespace VthlLibrary.Vcon.Messages.Response
             ObjectData = objectData;
         }
 
-        public ObjectResponse(string sessionId, ObjectData objectData)
-            : this(new Header(MessageName, MessageDirection, sessionId), objectData) { }
-
-        public ObjectResponse(ObjectData objectData)
-            : this(new Header(MessageName, MessageDirection), objectData) { }
-
         static ObjectResponse()
         {
             MessageName = typeof(ObjectResponse).Name;
@@ -41,6 +35,22 @@ namespace VthlLibrary.Vcon.Messages.Response
                 )
                 .Required("Header", "ObjectData")
                 .AdditionalProperties(false);
+        }
+
+        public static string GetRountingKeyForReceivingByClient(string sessionId)
+        {
+            return $"{VconBase.RoutingKeyPrefixFromVcon}.{sessionId}.{MessageName}";
+        }
+
+        public ObjectResponse(string sessionId, ObjectData objectData)
+            : this(new Header(MessageName, MessageDirection, sessionId), objectData) { }
+
+        public ObjectResponse(ObjectData objectData)
+            : this(new Header(MessageName, MessageDirection), objectData) { }
+
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixFromVcon}.{Header.SessionId}.{MessageName}";
         }
     }
 }

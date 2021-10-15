@@ -33,6 +33,11 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .AdditionalProperties(false);
         }
 
+        public static string GetRountingKeyForReceivingByVcon()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
+        }
+
         [JsonConstructor]
         public ControlAndStatusRequest(Header header, bool returnVersion, bool returnSubscriptionList, int subscriptionDataAsyncPeriode)
         {
@@ -47,5 +52,10 @@ namespace VthlLibrary.Vcon.Messages.Request
 
         public ControlAndStatusRequest(bool returnVersion, bool returnSubscriptionList, int subscriptionDataAsyncPeriode)
             : this(new Header(MessageName, MessageDirection), returnVersion, returnSubscriptionList, subscriptionDataAsyncPeriode) { }
+
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
+        }
     }
 }

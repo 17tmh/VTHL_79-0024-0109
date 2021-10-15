@@ -21,12 +21,6 @@ namespace VthlLibrary.Vcon.Messages.Response
             BitData = bitData;
         }
 
-        public BitResponse(string sessionId, BitData bitData)
-            : this(new Header(MessageName, MessageDirection, sessionId), bitData) { }
-
-        public BitResponse(BitData bitData)
-            : this(new Header(MessageName, MessageDirection), bitData) { }
-
         static BitResponse()
         {
             MessageName = typeof(BitResponse).Name;
@@ -40,6 +34,22 @@ namespace VthlLibrary.Vcon.Messages.Response
                 )
                 .Required("Header", "BitData")
                 .AdditionalProperties(false);
+        }
+
+        public static string GetRountingKeyForReceivingByClient(string sessionId)
+        {
+            return $"{VconBase.RoutingKeyPrefixFromVcon}.{sessionId}.{MessageName}";
+        }
+
+        public BitResponse(string sessionId, BitData bitData)
+            : this(new Header(MessageName, MessageDirection, sessionId), bitData) { }
+
+        public BitResponse(BitData bitData)
+            : this(new Header(MessageName, MessageDirection), bitData) { }
+
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixFromVcon}.{Header.SessionId}.{MessageName}";
         }
     }
 }

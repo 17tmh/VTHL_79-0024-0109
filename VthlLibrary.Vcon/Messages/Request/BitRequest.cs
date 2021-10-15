@@ -29,6 +29,11 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .AdditionalProperties(false);
         }
 
+        public static string GetRountingKeyForReceivingByVcon()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
+        }
+
         [JsonConstructor]
         public BitRequest(Header header, BitAccess bitAccess)
         {
@@ -41,5 +46,10 @@ namespace VthlLibrary.Vcon.Messages.Request
 
         public BitRequest(BitAccess bitAccess)
             : this(new Header(MessageName, MessageDirection), bitAccess) { }
+
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
+        }
     }
 }

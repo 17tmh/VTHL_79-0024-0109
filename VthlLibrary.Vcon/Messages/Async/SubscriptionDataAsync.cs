@@ -1,5 +1,6 @@
 ﻿using Json.Schema;
 using Json.Schema.Generation;
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using VthlLibrary.Vcon.Messages.Nested;
@@ -15,20 +16,6 @@ namespace VthlLibrary.Vcon.Messages.Async
         public Header Header { get; private set; }
         public List<ObjectDataPlusSubscriptionId> ObjectDataPlusSubscriptionIdList { get; private set; }
         public List<BitDataPlusSubscriptionId> BitDataPlusSubscriptionIdList { get; private set; }
-
-        [JsonConstructor]
-        public SubscriptionDataAsync(Header header, List<ObjectDataPlusSubscriptionId> objectDataPlusSubscriptionIdList, List<BitDataPlusSubscriptionId> bitDataPlusSubscriptionIdList)
-        {
-            Header = header;
-            ObjectDataPlusSubscriptionIdList = objectDataPlusSubscriptionIdList;
-            BitDataPlusSubscriptionIdList = bitDataPlusSubscriptionIdList;
-        }
-
-        public SubscriptionDataAsync(string sessionId, List<ObjectDataPlusSubscriptionId> objectDataPlusSubscriptionIdList, List<BitDataPlusSubscriptionId> bitDataPlusSubscriptionIdList)
-            : this(new Header(MessageName, MessageDirection, sessionId), objectDataPlusSubscriptionIdList, bitDataPlusSubscriptionIdList) { }
-
-        public SubscriptionDataAsync(List<ObjectDataPlusSubscriptionId> objectDataPlusSubscriptionIdList, List<BitDataPlusSubscriptionId> bitDataPlusSubscriptionIdList)
-            : this(new Header(MessageName, MessageDirection), objectDataPlusSubscriptionIdList, bitDataPlusSubscriptionIdList) { }
 
         static SubscriptionDataAsync()
         {
@@ -46,5 +33,28 @@ namespace VthlLibrary.Vcon.Messages.Async
                 .AdditionalProperties(false);
         }
 
+        public static string GetRountingKeyForReceivingByClient(string sessionId)
+        {
+            return $"{VconBase.RoutingKeyPrefixFromVcon}.{sessionId}.{MessageName}";
+        }
+
+        [JsonConstructor]
+        public SubscriptionDataAsync(Header header, List<ObjectDataPlusSubscriptionId> objectDataPlusSubscriptionIdList, List<BitDataPlusSubscriptionId> bitDataPlusSubscriptionIdList)
+        {
+            Header = header;
+            ObjectDataPlusSubscriptionIdList = objectDataPlusSubscriptionIdList;
+            BitDataPlusSubscriptionIdList = bitDataPlusSubscriptionIdList;
+        }
+
+        public SubscriptionDataAsync(string sessionId, List<ObjectDataPlusSubscriptionId> objectDataPlusSubscriptionIdList, List<BitDataPlusSubscriptionId> bitDataPlusSubscriptionIdList)
+            : this(new Header(MessageName, MessageDirection, sessionId), objectDataPlusSubscriptionIdList, bitDataPlusSubscriptionIdList) { }
+
+        public SubscriptionDataAsync(List<ObjectDataPlusSubscriptionId> objectDataPlusSubscriptionIdList, List<BitDataPlusSubscriptionId> bitDataPlusSubscriptionIdList)
+            : this(new Header(MessageName, MessageDirection), objectDataPlusSubscriptionIdList, bitDataPlusSubscriptionIdList) { }
+
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixFromVcon}.{Header.SessionId}.{MessageName}";
+        }
     }
 }

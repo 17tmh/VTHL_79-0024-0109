@@ -15,19 +15,6 @@ namespace VthlLibrary.Vcon.Messages.Request
         public Header Header { get; private set; }
         public ObjectSubcribeAccess ObjectSubcribeAccess { get; private set; }
 
-        [JsonConstructor]
-        public ObjectSubscribeRequest(Header header, ObjectSubcribeAccess objectSubcribeAccess)
-        {
-            Header = header;
-            ObjectSubcribeAccess = objectSubcribeAccess;
-        }
-
-        public ObjectSubscribeRequest(string sessionId, ObjectSubcribeAccess objectSubcribeAccess)
-            : this(new Header(MessageName, MessageDirection, sessionId), objectSubcribeAccess) { }
-
-        public ObjectSubscribeRequest(ObjectSubcribeAccess objectSubcribeAccess)
-            : this(new Header(MessageName, MessageDirection), objectSubcribeAccess) { }
-
         static ObjectSubscribeRequest()
         {
             MessageName = typeof(ObjectSubscribeRequest).Name;
@@ -41,6 +28,29 @@ namespace VthlLibrary.Vcon.Messages.Request
                 )
                 .Required("Header", "ObjectSubcribeAccess")
                 .AdditionalProperties(false);
+        }
+
+        public static string GetRountingKeyForReceivingByVcon()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
+        }
+
+        [JsonConstructor]
+        public ObjectSubscribeRequest(Header header, ObjectSubcribeAccess objectSubcribeAccess)
+        {
+            Header = header;
+            ObjectSubcribeAccess = objectSubcribeAccess;
+        }
+
+        public ObjectSubscribeRequest(string sessionId, ObjectSubcribeAccess objectSubcribeAccess)
+            : this(new Header(MessageName, MessageDirection, sessionId), objectSubcribeAccess) { }
+
+        public ObjectSubscribeRequest(ObjectSubcribeAccess objectSubcribeAccess)
+            : this(new Header(MessageName, MessageDirection), objectSubcribeAccess) { }
+
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
         }
     }
 }

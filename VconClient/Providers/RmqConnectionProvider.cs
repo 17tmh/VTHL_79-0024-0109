@@ -13,10 +13,10 @@ namespace VconClient.Providers
 {
     public class RmqConnectionProvider : IRmqConnectionProvider, IDisposable
     {
-        public readonly string VconControlRoutingKey;
-        public readonly string VconDirectRequestRoutingKey;
-        public readonly string VconSubscribeRequestRoutingKey;
-        public readonly string VconUnsubscribeRequestRoutingKey;
+        //public readonly string VconControlRoutingKey;
+        //public readonly string VconDirectRequestRoutingKey;
+        //public readonly string VconSubscribeRequestRoutingKey;
+        //public readonly string VconUnsubscribeRequestRoutingKey;
 
         public string HostName { get; private set; }
         public string UserName { get; private set; }
@@ -24,6 +24,8 @@ namespace VconClient.Providers
         public string Vhost { get; private set; }
         public string ExchangeName { get; private set; }
         public string SessionId { get; private set; }
+
+        private string _queueName;
 
         ConnectionFactory _connectionFactory;
         IConnection _connection;
@@ -46,10 +48,10 @@ namespace VconClient.Providers
 
         public RmqConnectionProvider()
         {
-            VconControlRoutingKey = "vcon.command.control";
-            VconDirectRequestRoutingKey = "vcon.command.direct-request";
-            VconSubscribeRequestRoutingKey = "vcon.command.subscribe-request";
-            VconUnsubscribeRequestRoutingKey = "vcon.command.unsubscribe-request";
+            //VconControlRoutingKey = "vcon.command.control";
+            //VconDirectRequestRoutingKey = "vcon.command.direct-request";
+            //VconSubscribeRequestRoutingKey = "vcon.command.subscribe-request";
+            //VconUnsubscribeRequestRoutingKey = "vcon.command.unsubscribe-request";
 
             // Default values
             HostName = "localhost";
@@ -65,6 +67,8 @@ namespace VconClient.Providers
             _consumer = null;
 
             _jsonHandler = new JsonHandler();
+
+
         }
 
         public void SetParameters(string hostname, string username, string password, string vhost, string exchange, string sessionid)
@@ -91,49 +95,55 @@ namespace VconClient.Providers
             _channel.ExchangeDeclare(ExchangeName, "direct", false, true, null);
 
             // Declare queue
-            _channel.QueueDeclare(queue: SessionId, durable: false, exclusive: true, autoDelete: true, arguments: null);
+            _queueName = _channel.QueueDeclare("", durable: false, exclusive: true, autoDelete: true, arguments: null);
 
             // Bind to queue with routing keys
-            _channel.QueueBind(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.status", arguments: null);
-            _channel.QueueBind(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.direct-response", arguments: null);
-            _channel.QueueBind(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.subscribe-response", arguments: null);
-            _channel.QueueBind(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.periodic-data", arguments: null);
-            _channel.QueueBind(queue: SessionId, exchange: ExchangeName, routingKey: $"vcon.event.{SessionId}.unsubscribe-response", arguments: null);
+            //_channel.QueueBind(_queueName, ExchangeName, $"vcon.event.{SessionId}.status", null);
+            //_channel.QueueBind(_queueName, ExchangeName, $"vcon.event.{SessionId}.direct-response", null);
+            //_channel.QueueBind(_queueName, ExchangeName, $"vcon.event.{SessionId}.subscribe-response", null);
+            //_channel.QueueBind(_queueName, ExchangeName, $"vcon.event.{SessionId}.periodic-data", null);
+            //_channel.QueueBind(_queueName, ExchangeName, $"vcon.event.{SessionId}.unsubscribe-response", null);
+
+            _channel.QueueBind(_queueName, ExchangeName, ControlAndStatusResponse.GetRountingKeyForReceivingByClient(SessionId), null);
+            _channel.QueueBind(_queueName, ExchangeName, ObjectResponse.GetRountingKeyForReceivingByClient(SessionId), null);
+            _channel.QueueBind(_queueName, ExchangeName, SubscribeResponse.GetRountingKeyForReceivingByClient(SessionId), null);
+            _channel.QueueBind(_queueName, ExchangeName, SubscriptionDataAsync.GetRountingKeyForReceivingByClient(SessionId), null);
+            _channel.QueueBind(_queueName, ExchangeName, UnsubscribeResponse.GetRountingKeyForReceivingByClient(SessionId), null);
 
             _consumer = new EventingBasicConsumer(_channel);
             _consumer.Received += (model, ea) =>
             {
                 string json = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                if (ea.RoutingKey == $"vcon.event.{SessionId}.status")
+                if (ea.RoutingKey == ControlAndStatusResponse.GetRountingKeyForReceivingByClient(SessionId))
                 {
                     if (_jsonHandler.TryParseJson(json, out ControlAndStatusResponse status) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedControlAndStatusResponse?.Invoke(model, new ControlAndStatusResponseEventArgs(status));
                     }
                 }
-                else if (ea.RoutingKey == $"vcon.event.{SessionId}.direct-response")
+                else if (ea.RoutingKey == ObjectResponse.GetRountingKeyForReceivingByClient(SessionId))
                 {
                     if (_jsonHandler.TryParseJson(json, out ObjectResponse directResponse) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedObjectResponse?.Invoke(model, new ObjectResponseEventArgs(directResponse));
                     }
                 }
-                else if (ea.RoutingKey == $"vcon.event.{SessionId}.subscribe-response")
+                else if (ea.RoutingKey == SubscribeResponse.GetRountingKeyForReceivingByClient(SessionId))
                 {
                     if (_jsonHandler.TryParseJson(json, out SubscribeResponse subscribeResponse) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedSubscribeResponse?.Invoke(model, new SubscribeResponseEventArgs(subscribeResponse));
                     }
                 }
-                else if (ea.RoutingKey == $"vcon.event.{SessionId}.periodic-data")
+                else if (ea.RoutingKey == SubscriptionDataAsync.GetRountingKeyForReceivingByClient(SessionId))
                 {
                     if (_jsonHandler.TryParseJson(json, out SubscriptionDataAsync periodicData) == ParsingResult.ValidVconMessage)
                     {
                         ReceivedSubscriptionDataAsync?.Invoke(model, new SubscriptionDataAsyncEventArgs(periodicData));
                     }
                 }
-                else if (ea.RoutingKey == $"vcon.event.{SessionId}.unsubscribe-response")
+                else if (ea.RoutingKey == UnsubscribeResponse.GetRountingKeyForReceivingByClient(SessionId))
                 {
                     if (_jsonHandler.TryParseJson(json, out UnsubscribeResponse unsubscribeResponse) == ParsingResult.ValidVconMessage)
                     {
@@ -147,7 +157,7 @@ namespace VconClient.Providers
             };
 
 
-            _channel.BasicConsume(queue: SessionId, autoAck: true, consumer: _consumer);
+            _channel.BasicConsume(_queueName, autoAck: true, consumer: _consumer);
 
             _channel.ConfirmSelect();
             _channel.BasicReturn += (model, ea) =>
@@ -186,46 +196,24 @@ namespace VconClient.Providers
             switch (result)
             {
                 case ParsingResult.ValidVconMessage:
-
-                    // Use your own SessionId of the connection
                     vconMessage.Header.SetSessionId(SessionId);
-
-                    //string jsonstring = JsonConvert.SerializeObject(vconMessage, Formatting.None);
                     string jsonstring = vconMessage.SerializeToJson();
                     var body = Encoding.UTF8.GetBytes(jsonstring);
-
-                    string rk = default;
-
-                    switch (vconMessage)
-                    {
-                        case ControlAndStatusRequest:
-                            rk = VconControlRoutingKey;
-                            break;
-                        case ObjectRequest:
-                            rk = VconDirectRequestRoutingKey;
-                            break;
-                        case ObjectSubscribeRequest:
-                                rk = VconSubscribeRequestRoutingKey;
-                                break;
-                        case UnsubscribeRequest:
-                                rk = VconUnsubscribeRequestRoutingKey;
-                                break;
-                        default:
-                                break;
-                    }
-
-                    _channel.BasicPublish(exchange: ExchangeName, routingKey: rk, basicProperties: null, body: body, mandatory: true);
+                    string routingKey = vconMessage.GetRountingKeyForSending();
+                    _channel.BasicPublish(exchange: ExchangeName, routingKey: routingKey, basicProperties: null, body: body, mandatory: true);
                     SentMessage?.Invoke(this, new MessageSentEventArgs($"RMQ: {vconMessage.GetType().Name} sent.", vconMessage.GetType()));
-
                     break;
+
                 case ParsingResult.JsonSyntaxError:
                     SentMessage?.Invoke(this, new MessageSentEventArgs("No valid JSON.", null));
                     break;
+
                 case ParsingResult.VconMessageSyntaxError:
                     SentMessage?.Invoke(this, new MessageSentEventArgs("NO valid VCON message.", null));
                     break;
+
                 default:
-                    break;
+                    throw new Exception();
             }
         }
     }

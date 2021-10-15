@@ -18,23 +18,6 @@ namespace VthlLibrary.Vcon.Messages.Request
         public List<ObjectMeasurementAccess> ObjectMeasurementAccessList { get; private set; }
         public List<BitMeasurementAccess> BitMeasurementAccessList { get; private set; }
 
-        [JsonConstructor]
-        public MeasurementRequest(Header header, string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
-        {
-            Header = header;
-            MeasurementName = measurementName;
-            PublicResponse = publicResponse;
-            ObjectMeasurementAccessList = objectMeasurementAccessList;
-            BitMeasurementAccessList = bitMeasurementAccessList;
-        }
-
-        public MeasurementRequest(string sessionId, string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
-            : this(new Header(MessageName, MessageDirection, sessionId), measurementName, publicResponse, objectMeasurementAccessList, bitMeasurementAccessList) { }
-
-
-        public MeasurementRequest(string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
-            : this(new Header(MessageName, MessageDirection), measurementName, publicResponse, objectMeasurementAccessList, bitMeasurementAccessList) { }
-
         static MeasurementRequest()
         {
             MessageName = typeof(MeasurementRequest).Name;
@@ -53,6 +36,31 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .AdditionalProperties(false);
         }
 
+        public static string GetRountingKeyForReceivingByVcon()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
+        }
 
+        [JsonConstructor]
+        public MeasurementRequest(Header header, string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
+        {
+            Header = header;
+            MeasurementName = measurementName;
+            PublicResponse = publicResponse;
+            ObjectMeasurementAccessList = objectMeasurementAccessList;
+            BitMeasurementAccessList = bitMeasurementAccessList;
+        }
+
+        public MeasurementRequest(string sessionId, string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
+            : this(new Header(MessageName, MessageDirection, sessionId), measurementName, publicResponse, objectMeasurementAccessList, bitMeasurementAccessList) { }
+
+
+        public MeasurementRequest(string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
+            : this(new Header(MessageName, MessageDirection), measurementName, publicResponse, objectMeasurementAccessList, bitMeasurementAccessList) { }
+
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
+        }
     }
 }

@@ -9,7 +9,7 @@ using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages.Response
 {
-    public class MeasurementResponse :IVconMessage
+    public class MeasurementResponse : IVconMessage
     {
         public static readonly string MessageName;
         public static readonly string MessageDirection;
@@ -35,6 +35,11 @@ namespace VthlLibrary.Vcon.Messages.Response
                 .AdditionalProperties(false);
         }
 
+        public static string GetRountingKeyForReceivingByClient(string sessionId)
+        {
+            return $"{VconBase.RoutingKeyPrefixFromVcon}.{sessionId}.{MessageName}";
+        }
+
         [JsonConstructor]
         public MeasurementResponse(Header header, bool successful, string errorMessage)
         {
@@ -48,5 +53,10 @@ namespace VthlLibrary.Vcon.Messages.Response
 
         public MeasurementResponse(bool successful, string errorMessage)
             : this(new Header(MessageName, MessageDirection), successful, errorMessage) { }
+
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixFromVcon}.{Header.SessionId}.{MessageName}";
+        }
     }
 }

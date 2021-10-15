@@ -30,6 +30,11 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .AdditionalProperties(false);
         }
 
+        public static string GetRountingKeyForReceivingByVcon()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
+        }
+
         [JsonConstructor]
         public ObjectRequest(Header header, ObjectAccess objectAccess)
         {
@@ -43,5 +48,9 @@ namespace VthlLibrary.Vcon.Messages.Request
         public ObjectRequest(ObjectAccess objectAccess)
             : this(new Header(MessageName, MessageDirection), objectAccess) { }
 
+        public string GetRountingKeyForSending()
+        {
+            return $"{VconBase.RoutingKeyPrefixToVcon}.{MessageName}";
+        }
     }
 }
