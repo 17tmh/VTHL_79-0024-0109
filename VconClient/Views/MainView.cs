@@ -21,9 +21,12 @@ namespace VconClient.Views
         public event EventHandler<StringInputEventArgs> SendButtonClicked;
 
         public event EventHandler LoadControlAndStatusRequestButtonClicked;
-        public event EventHandler LoadUnsubscribeRequestButtonClicked;
-        public event EventHandler<StringInputEventArgs> LoadSubscribeRequestButtonClicked;
         public event EventHandler<StringInputEventArgs> LoadObjectRequestButtonClicked;
+        public event EventHandler<StringInputEventArgs> LoadObjectSubscribeRequestButtonClicked;
+        public event EventHandler<StringInputEventArgs> LoadBitRequestButtonClicked;
+        public event EventHandler<StringInputEventArgs> LoadBitSubscribeRequestButtonClicked;
+        public event EventHandler LoadUnsubscribeRequestButtonClicked;
+        public event EventHandler LoadMeasurementRequestButtonClicked;
 
         public MainView()
         {
@@ -128,7 +131,7 @@ namespace VconClient.Views
 
         private void infoButton_Click(object sender, EventArgs e)
         {
-            InfoButtonClicked?.Invoke(this, e);
+            InfoButtonClicked?.Invoke(sender, e);
         }
 
         private void connectButton_Click(object sender, EventArgs e)
@@ -163,42 +166,52 @@ namespace VconClient.Views
 
         private void sendButton_Click(object sender, EventArgs e)
         {
-            SendButtonClicked?.Invoke(this, new StringInputEventArgs(sendBox.Text));
+            SendButtonClicked?.Invoke(sender, new StringInputEventArgs(sendBox.Text));
         }
 
         private void clearSendBoxButton_Click(object sender, EventArgs e)
         {
-            ClearSendBoxButtonClicked?.Invoke(this, e);
+            ClearSendBoxButtonClicked?.Invoke(sender, e);
         }
 
         private void clearReceiveBoxButton_Click(object sender, EventArgs e)
         {
-            ClearReceiveBoxButtonClicked?.Invoke(this, e);
+            ClearReceiveBoxButtonClicked?.Invoke(sender, e);
         }
 
-        private void loadControlButton_Click(object sender, EventArgs e)
+        private void loadControlAndStatusRequestButton_Click(object sender, EventArgs e)
         {
-            LoadControlAndStatusRequestButtonClicked?.Invoke(this, e);
+            LoadControlAndStatusRequestButtonClicked?.Invoke(sender, e);
         }
 
         private void loadUnsubscribeButton_Click(object sender, EventArgs e)
         {
-            LoadUnsubscribeRequestButtonClicked?.Invoke(this, e);
+            LoadUnsubscribeRequestButtonClicked?.Invoke(sender, e);
         }
 
         private void loadSubscribeButton_Click(object sender, EventArgs e)
         {
-            LoadSubscribeRequestButtonClicked?.Invoke(this, new StringInputEventArgs(inputTextBox.Text));
+            LoadObjectSubscribeRequestButtonClicked?.Invoke(sender, new StringInputEventArgs(inputTextBox.Text));
         }
 
         private void loadDirectRequestButton_Click(object sender, EventArgs e)
         {
-            LoadObjectRequestButtonClicked?.Invoke(this, new StringInputEventArgs(inputTextBox.Text));
+            LoadObjectRequestButtonClicked?.Invoke(sender, new StringInputEventArgs(inputTextBox.Text));
         }
 
-        private void MainView_Load(object sender, EventArgs e)
+        private void loadBitRequestButton_Click(object sender, EventArgs e)
         {
+            LoadBitRequestButtonClicked?.Invoke(sender, new StringInputEventArgs(inputTextBox.Text));
+        }
 
+        private void loadBitSubscribeRequestButton_Click(object sender, EventArgs e)
+        {
+            LoadBitSubscribeRequestButtonClicked?.Invoke(sender, new StringInputEventArgs(inputTextBox.Text));
+        }
+
+        private void loadMeasurementRequestButton_Click(object sender, EventArgs e)
+        {
+            LoadMeasurementRequestButtonClicked?.Invoke(sender, e);
         }
     }
 }

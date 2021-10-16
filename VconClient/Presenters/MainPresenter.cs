@@ -91,7 +91,7 @@ namespace VconClient.Presenters
                 _mainView.SendBoxSetText(unsubscribeRequest.SerializeToJson(true));
             };
 
-            _mainView.LoadSubscribeRequestButtonClicked += (_, ea) =>
+            _mainView.LoadObjectSubscribeRequestButtonClicked += (_, ea) =>
             {
                 ObjDirRequest request = ObjDirRequest.TryBuildFromString(ea.StringInput);
                 if (request is null)

@@ -136,7 +136,7 @@ namespace VconClient.Views
             this.loadControlAndStatusRequestButton.TabIndex = 9;
             this.loadControlAndStatusRequestButton.Text = "ControlAndStatusRequest";
             this.loadControlAndStatusRequestButton.UseVisualStyleBackColor = true;
-            this.loadControlAndStatusRequestButton.Click += new System.EventHandler(this.loadControlButton_Click);
+            this.loadControlAndStatusRequestButton.Click += new System.EventHandler(this.loadControlAndStatusRequestButton_Click);
             // 
             // inputTextBox
             // 
@@ -221,6 +221,7 @@ namespace VconClient.Views
             this.loadBitRequestButton.TabIndex = 20;
             this.loadBitRequestButton.Text = "BitRequest";
             this.loadBitRequestButton.UseVisualStyleBackColor = true;
+            this.loadBitRequestButton.Click += new System.EventHandler(this.loadBitRequestButton_Click);
             // 
             // loadBitSubscribeRequestButton
             // 
@@ -230,6 +231,7 @@ namespace VconClient.Views
             this.loadBitSubscribeRequestButton.TabIndex = 21;
             this.loadBitSubscribeRequestButton.Text = "BitSubscribeRequest";
             this.loadBitSubscribeRequestButton.UseVisualStyleBackColor = true;
+            this.loadBitSubscribeRequestButton.Click += new System.EventHandler(this.loadBitSubscribeRequestButton_Click);
             // 
             // loadMeasurementRequestButton
             // 
@@ -239,6 +241,7 @@ namespace VconClient.Views
             this.loadMeasurementRequestButton.TabIndex = 22;
             this.loadMeasurementRequestButton.Text = "MeasurementRequest";
             this.loadMeasurementRequestButton.UseVisualStyleBackColor = true;
+            this.loadMeasurementRequestButton.Click += new System.EventHandler(this.loadMeasurementRequestButton_Click);
             // 
             // MainView
             // 
@@ -270,7 +273,6 @@ namespace VconClient.Views
             this.Name = "MainView";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "VCON Test Client";
-            this.Load += new System.EventHandler(this.MainView_Load);
             this.Shown += new System.EventHandler(this.MainView_Shown);
             this.ResumeLayout(false);
             this.PerformLayout();
