@@ -17,10 +17,11 @@ namespace VconClient.Presenters
 {
     public class MainPresenter : IMainPresenter
     {
-        IMainView _mainView;
-        IInfoPresenter _infoPresenter;
-        IRmqCredentialsPresenter _rmqCredentialsPresenter;
-        IVconClientRmqProvider _vconClientRmqProvider;
+        private IMainView _mainView;
+        private IInfoPresenter _infoPresenter;
+        private IRmqCredentialsPresenter _rmqCredentialsPresenter;
+        private IVconClientRmqProvider _vconClientRmqProvider;
+        private VconMessageLoader _vconMessageLoader;
 
         public MainPresenter(IMainView mainView, IInfoPresenter infoPresenter, IRmqCredentialsPresenter rmqCredentialsPresenter, IVconClientRmqProvider vconClientRmqProvider)
         {
@@ -28,6 +29,7 @@ namespace VconClient.Presenters
             _infoPresenter = infoPresenter;
             _rmqCredentialsPresenter = rmqCredentialsPresenter;
             _vconClientRmqProvider = vconClientRmqProvider;
+            _vconMessageLoader = new VconMessageLoader();
 
             SubscribeToEvents();
             PrintWelcomeMessage();
@@ -79,48 +81,62 @@ namespace VconClient.Presenters
 
             _mainView.SendButtonClicked += (_, ea) => _vconClientRmqProvider.Send(ea.StringInput);
 
-            _mainView.LoadControlAndStatusRequestButtonClicked += (_, _) =>
-            {
-                ControlAndStatusRequest controlAndStatusRequest = new ControlAndStatusRequest(true, true, 1234);
-                _mainView.SendBoxSetText(controlAndStatusRequest.SerializeToJson(true));
-            };
+            /* Load Begin */
 
-            _mainView.LoadUnsubscribeRequestButtonClicked += (_, _) =>
-            {
-                UnsubscribeRequest unsubscribeRequest = new UnsubscribeRequest(1);
-                _mainView.SendBoxSetText(unsubscribeRequest.SerializeToJson(true));
-            };
-
-            _mainView.LoadObjectSubscribeRequestButtonClicked += (_, ea) =>
-            {
-                ObjDirRequest request = ObjDirRequest.TryBuildFromString(ea.StringInput);
-                if (request is null)
-                {
-                    _mainView.SendBoxSetText("Invalid input, try again.");
-                }
-                else
-                {
-                    ObjectSubcribeAccess objectSubcribeAccess = new ObjectSubcribeAccess(request.ToObjectAccess(), 500);
-                    ObjectSubscribeRequest objectSubscribeRequest = new ObjectSubscribeRequest(objectSubcribeAccess);
-
-                    _mainView.SendBoxSetText(objectSubscribeRequest.SerializeToJson(true));
-                }
-            };
-
+            _mainView.LoadControlAndStatusRequestButtonClicked += (_, _) => _mainView.SendBoxSetText(_vconMessageLoader.GetControlAndStatusRequest().SerializeToJson(true));
+            
             _mainView.LoadObjectRequestButtonClicked += (_, ea) =>
             {
-                ObjDirRequest request = ObjDirRequest.TryBuildFromString(ea.StringInput);
-
-                if (request is null)
+                ObjectRequest objectRequest = _vconMessageLoader.GetObjectRequest(ea.StringInput);
+                if(objectRequest is null)
                 {
                     _mainView.SendBoxSetText("Invalid input, try again.");
                 }
                 else
                 {
-                    ObjectRequest objectRequest = new ObjectRequest(request.ToObjectAccess());
                     _mainView.SendBoxSetText(objectRequest.SerializeToJson(true));
                 }
             };
+            _mainView.LoadObjectSubscribeRequestButtonClicked += (_, ea) =>
+            {
+                ObjectSubscribeRequest objectSubscribeRequest = _vconMessageLoader.GetObjectSubscribeRequest(ea.StringInput);
+                if (objectSubscribeRequest is null)
+                {
+                    _mainView.SendBoxSetText("Invalid input, try again.");
+                }
+                else
+                {
+                    _mainView.SendBoxSetText(objectSubscribeRequest.SerializeToJson(true));
+                }
+            };
+            _mainView.LoadBitRequestButtonClicked += (_, ea) =>
+            {
+                BitRequest bitRequest= _vconMessageLoader.GetBitRequest(ea.StringInput);
+                if (bitRequest is null)
+                {
+                    _mainView.SendBoxSetText("Invalid input, try again.");
+                }
+                else
+                {
+                    _mainView.SendBoxSetText(bitRequest.SerializeToJson(true));
+                }
+            };
+            _mainView.LoadBitSubscribeRequestButtonClicked += (_, ea) =>
+            {
+                BitSubscribeRequest bitSubscribeRequest = _vconMessageLoader.GetBitSubscribeRequest(ea.StringInput);
+                if (bitSubscribeRequest is null)
+                {
+                    _mainView.SendBoxSetText("Invalid input, try again.");
+                }
+                else
+                {
+                    _mainView.SendBoxSetText(bitSubscribeRequest.SerializeToJson(true));
+                }
+            };
+            _mainView.LoadUnsubscribeRequestButtonClicked += (_, _) => _mainView.SendBoxSetText(_vconMessageLoader.GetUnsubscribeRequest().SerializeToJson(true));
+            _mainView.LoadMeasurementRequestButtonClicked += (_, _) => _mainView.SendBoxSetText(_vconMessageLoader.GetMeasurementRequest().SerializeToJson(true));
+
+            /* Load End */
 
             // RmqConnectionProvider
             _vconClientRmqProvider.VconMessageSent += (_, ea) =>
@@ -178,10 +194,15 @@ namespace VconClient.Presenters
                 Type messageType = ea.VconMessage.GetType();
                 if (messageType == typeof(ControlAndStatusResponse) ||
                    messageType == typeof(SubscribeResponse) ||
-                   messageType == typeof(UnsubscribeResponse)
+                   messageType == typeof(UnsubscribeResponse) ||
+                   messageType == typeof(MeasurementResponse)
                 )
                 {
                     _mainView.ReceiveBoxAppend(sb.ToString());
+                }
+                else if (messageType == typeof(BitResponse))
+                {
+                    throw new NotImplementedException();
                 }
                 else if (messageType == typeof(ObjectResponse))
                 {
@@ -199,6 +220,10 @@ namespace VconClient.Presenters
                     }
                     sb.AppendLine("=======================");
                     _mainView.ReceiveDataBoxAppend(sb.ToString());
+                }
+                else if (messageType == typeof(MeasurementDataAsync))
+                {
+                    throw new NotImplementedException();
                 }
                 else
                 {

@@ -66,9 +66,12 @@ namespace VconClient.Providers
 
             _channel.QueueBind(QueueName, VconBase.VconExchange, ControlAndStatusResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
             _channel.QueueBind(QueueName, VconBase.VconExchange, ObjectResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, BitResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
             _channel.QueueBind(QueueName, VconBase.VconExchange, SubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
-            _channel.QueueBind(QueueName, VconBase.VconExchange, SubscriptionDataAsync.GetRountingKeyForQueueBindingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, MeasurementResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
             _channel.QueueBind(QueueName, VconBase.VconExchange, UnsubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, SubscriptionDataAsync.GetRountingKeyForQueueBindingByClient(SessionId), null);
+            _channel.QueueBind(QueueName, VconBase.VconExchange, MeasurementDataAsync.GetRountingKeyForQueueBindingByClient(SessionId), null);
 
             _channel.ConfirmSelect();
             _channel.BasicReturn += (sender, ea) =>

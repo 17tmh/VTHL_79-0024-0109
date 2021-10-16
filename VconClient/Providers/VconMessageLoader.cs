@@ -1,0 +1,101 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using VthlLibrary.Hs4;
+using VthlLibrary.Vcon;
+using VthlLibrary.Vcon.Messages.Nested;
+using VthlLibrary.Vcon.Messages.Request;
+
+namespace VconClient.Providers
+{
+    public class VconMessageLoader
+    {
+        public ControlAndStatusRequest GetControlAndStatusRequest()
+        {
+            return new ControlAndStatusRequest(true, true, 1234);
+        }
+
+        public ObjectRequest GetObjectRequest(string stringInput)
+        {
+            ObjDirRequest request = ObjDirRequest.TryBuildFromString(stringInput);
+
+            if (request is not null)
+            {
+                return new ObjectRequest(request.ToObjectAccess());
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ObjectSubscribeRequest GetObjectSubscribeRequest(string stringInput)
+        {
+            ObjDirRequest request = ObjDirRequest.TryBuildFromString(stringInput);
+
+            if (request is not null)
+            {
+                return new ObjectSubscribeRequest(new ObjectSubcribeAccess(request.ToObjectAccess(), 500));
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public BitRequest GetBitRequest(string stringInput)
+        {
+            ObjDirRequest request = ObjDirRequest.TryBuildFromString(stringInput);
+
+            if (request is not null)
+            {
+                List<Byte> toggle = new List<Byte>() {0};
+                List<Byte> clear = new List<Byte>() { };
+                List<Byte> set = new List<Byte>() { };
+                List<Byte> read = new List<Byte>() {0};
+
+                BitAccess bitAccess = new BitAccess("", request.Address, request.Index, toggle, clear, set, read);
+                return new BitRequest(bitAccess);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public BitSubscribeRequest GetBitSubscribeRequest(string stringInput)
+        {
+            ObjDirRequest request = ObjDirRequest.TryBuildFromString(stringInput);
+
+            if (request is not null)
+            {
+                List<Byte> toggle = new List<Byte>() { 0 };
+                List<Byte> clear = new List<Byte>() { };
+                List<Byte> set = new List<Byte>() { };
+                List<Byte> read = new List<Byte>() { 0 };
+
+                BitAccess bitAccess = new BitAccess("", request.Address, request.Index, toggle, clear, set, read);
+                return new BitSubscribeRequest(new BitSubscribeAccess(bitAccess, 500));
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public UnsubscribeRequest GetUnsubscribeRequest()
+        {
+            return new UnsubscribeRequest(1);
+        }
+
+        public MeasurementRequest GetMeasurementRequest()
+        {
+            List<ObjectMeasurementAccess> objectMeasurementAccessList = new List<ObjectMeasurementAccess>();
+            List<BitMeasurementAccess> bitMeasurementAccessList = new List<BitMeasurementAccess>();
+
+            return new MeasurementRequest("MyMeasurement", true, objectMeasurementAccessList, bitMeasurementAccessList);
+        }
+    }
+}
