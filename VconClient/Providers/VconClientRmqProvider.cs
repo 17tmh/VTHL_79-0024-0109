@@ -22,15 +22,15 @@ namespace VconClient.Providers
 
         public event EventHandler<VconMessageEventArgs> VconMessageReceived;
         public event EventHandler<VconMessageSentEventArgs> VconMessageSent;
-        public event EventHandler<VconMessageEventArgs> NoRouteErrorEvent;
+        public event EventHandler<VconMessageEventArgs> NoRouteEvent;
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
+        public event EventHandler<CallbackExceptionEventArgs> ChannelOrConnectionException;
 
         private JsonToObjectConverter _jsonToObjectConverter;
 
         private ConnectionFactory _connectionFactory;
         private IConnection _connection;
         private IModel _channel;
-        private EventingBasicConsumer _consumer;
 
         public VconClientRmqProvider()
         {
@@ -45,7 +45,6 @@ namespace VconClient.Providers
             _connectionFactory = new ConnectionFactory();
             _connection = null;
             _channel = null;
-            _consumer = null;
         }
 
         public void Connect(string hostname, string username, string password, string sessionid)
@@ -57,10 +56,8 @@ namespace VconClient.Providers
 
             QueueName = $"{VconBase.VconClientsQueueNamePrefix}.{SessionId}";
 
-            // Compose connection string
             _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{VconBase.VconVirtualHost}");
 
-            // Create connection and channel
             _connection = _connectionFactory.CreateConnection();
             _channel = _connection.CreateModel();
 
@@ -73,24 +70,6 @@ namespace VconClient.Providers
             _channel.QueueBind(QueueName, VconBase.VconExchange, SubscriptionDataAsync.GetRountingKeyForQueueBindingByClient(SessionId), null);
             _channel.QueueBind(QueueName, VconBase.VconExchange, UnsubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
 
-            _consumer = new EventingBasicConsumer(_channel);
-            _consumer.Received += (_, ea) =>
-            {
-                string json = Encoding.UTF8.GetString(ea.Body.ToArray());
-
-                if(ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
-                {
-                    Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
-                    VconMessageReceived?.Invoke(this, new VconMessageEventArgs(vconMessage));
-                }
-                else
-                {
-                    // Ignore
-                }
-            };
-
-            _channel.BasicConsume(QueueName, autoAck: true, consumer: _consumer);
-
             _channel.ConfirmSelect();
             _channel.BasicReturn += (sender, ea) =>
             {
@@ -99,26 +78,47 @@ namespace VconClient.Providers
                 if (ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
                 {
                     Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
-                    if (ea.ReplyText == "NO_ROUTE")
+                    if (ea.ReplyCode == VconBase.AmqpReplyCodeNoRoute)
                     {
-                        NoRouteErrorEvent?.Invoke(sender, new VconMessageEventArgs(vconMessage));
-                        return;
+                        NoRouteEvent?.Invoke(sender, new VconMessageEventArgs(vconMessage));
+                    }
+                    else
+                    {
+                        throw new Exception("BasicReturn event with unhandled ReplyCode.");
                     }
                 }
-                throw new Exception();
             };
 
-            _connection.ConnectionShutdown += (sender, ea) =>
-             {
-                 ShutdownEvent?.Invoke(sender, ea);
-             };
+            _channel.CallbackException += (sender, ea) => ChannelOrConnectionException?.Invoke(sender, ea);
+
+            _connection.CallbackException += (sender, ea) => ChannelOrConnectionException?.Invoke(sender, ea);
+
+            _connection.ConnectionShutdown += (sender, ea) => ShutdownEvent?.Invoke(sender, ea);
+
+            EventingBasicConsumer _consumer = new EventingBasicConsumer(_channel);
+            _consumer.Received += (_, ea) =>
+            {
+                string json = Encoding.UTF8.GetString(ea.Body.ToArray());
+
+                if (ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
+                {
+                    Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
+                    VconMessageReceived?.Invoke(this, new VconMessageEventArgs(vconMessage));
+                }
+                else
+                {
+                    throw new Exception("Received message that did not appear to be a valid VCON message.");
+                }
+            };
+
+            _channel.BasicConsume(QueueName, autoAck: true, consumer: _consumer);
         }
 
         public void Send(string json)
         {
             ParsingResult parsingResult = _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage);
 
-            if(parsingResult == ParsingResult.ValidVconMessage)
+            if (parsingResult == ParsingResult.ValidVconMessage)
             {
                 Debug.Assert(vconMessage.Header.Type == vconMessage.GetType().Name);
                 vconMessage.Header.SetSessionId(SessionId);
@@ -139,7 +139,6 @@ namespace VconClient.Providers
 
             _connection = null;
             _channel = null;
-            _consumer = null;
         }
 
         public void Dispose()

@@ -9,6 +9,6 @@ namespace VconClient.Presenters
 {
     public interface IMainPresenter
     {
-        public IMainView GetMainView();
+        IMainView GetMainView();
     }
 }

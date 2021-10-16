@@ -22,8 +22,9 @@ namespace VconClient.Providers
 
         event EventHandler<VconMessageEventArgs> VconMessageReceived;
         event EventHandler<VconMessageSentEventArgs> VconMessageSent;
-        event EventHandler<VconMessageEventArgs> NoRouteErrorEvent;
+        event EventHandler<VconMessageEventArgs> NoRouteEvent;
         event EventHandler<ShutdownEventArgs> ShutdownEvent;
+        event EventHandler<CallbackExceptionEventArgs> ChannelOrConnectionException;
 
         void Connect(string hostname, string username, string password, string sessionid);
         void Disconnect();

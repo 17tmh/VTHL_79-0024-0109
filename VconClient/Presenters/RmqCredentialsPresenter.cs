@@ -8,7 +8,7 @@ namespace VconClient.Presenters
 
         IRmqCredentialsView _rmqCredentialsView;
 
-        public event EventHandler<RmqParamsAvailableEventArgs> RmqConnectionParametersAvailable;
+        public event EventHandler<RmqParamsAvailableEventArgs> RmqParametersAvailable;
 
         public RmqCredentialsPresenter(IRmqCredentialsView rmqCredentialsView)
         {
@@ -19,16 +19,12 @@ namespace VconClient.Presenters
 
         private void SubscribeToEvents()
         {
-            _rmqCredentialsView.ConnectButtonClicked += (sender, e) => RmqConnectionParametersAvailable?.Invoke(this, e);
+            _rmqCredentialsView.ConnectButtonClicked += (sender, ea) => RmqParametersAvailable?.Invoke(sender, ea);
         }
 
         public void ShowView(string hostname, string username, string password, string sessionid)
         {
             _rmqCredentialsView.ShowUp(hostname, username, password, sessionid);
         }
-
-
-
-
     }
 }

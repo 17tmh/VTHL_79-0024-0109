@@ -41,7 +41,7 @@ namespace VconClient.Presenters
         private void PrintWelcomeMessage()
         {
             StringBuilder sb = new StringBuilder();
-            
+
             sb.AppendLine($"Welcome to {Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyProductAttribute>().Product}.");
             sb.AppendLine("");
             sb.AppendLine("Click button \"Info\" to get further information.");
@@ -79,22 +79,22 @@ namespace VconClient.Presenters
 
             _mainView.SendButtonClicked += (_, ea) => _vconClientRmqProvider.Send(ea.StringInput);
 
-            _mainView.LoadControlButtonClicked += (_, _) =>
+            _mainView.LoadControlAndStatusRequestButtonClicked += (_, _) =>
             {
                 ControlAndStatusRequest controlAndStatusRequest = new ControlAndStatusRequest(true, true, 1234);
                 _mainView.SendBoxSetText(controlAndStatusRequest.SerializeToJson(true));
             };
 
-            _mainView.LoadUnsubscribeButtonClicked += (_, _) =>
+            _mainView.LoadUnsubscribeRequestButtonClicked += (_, _) =>
             {
                 UnsubscribeRequest unsubscribeRequest = new UnsubscribeRequest(1);
                 _mainView.SendBoxSetText(unsubscribeRequest.SerializeToJson(true));
             };
 
-            _mainView.LoadSubscribeButtonClicked += (_, ea) =>
+            _mainView.LoadSubscribeRequestButtonClicked += (_, ea) =>
             {
                 ObjDirRequest request = ObjDirRequest.TryBuildFromString(ea.StringInput);
-                if(request is null)
+                if (request is null)
                 {
                     _mainView.SendBoxSetText("Invalid input, try again.");
                 }
@@ -102,12 +102,12 @@ namespace VconClient.Presenters
                 {
                     ObjectSubcribeAccess objectSubcribeAccess = new ObjectSubcribeAccess(request.ToObjectAccess(), 500);
                     ObjectSubscribeRequest objectSubscribeRequest = new ObjectSubscribeRequest(objectSubcribeAccess);
-                 
+
                     _mainView.SendBoxSetText(objectSubscribeRequest.SerializeToJson(true));
                 }
             };
 
-            _mainView.LoadDirectRequestButtonClicked += (_, ea) =>
+            _mainView.LoadObjectRequestButtonClicked += (_, ea) =>
             {
                 ObjDirRequest request = ObjDirRequest.TryBuildFromString(ea.StringInput);
 
@@ -137,22 +137,32 @@ namespace VconClient.Presenters
                         _mainView.ReceiveBoxAppendLine("No valid VCON message.");
                         break;
                     default:
-                        throw new Exception();
+                        throw new ArgumentException("ParsingResult has invalid value.");
                 }
             };
 
-            _vconClientRmqProvider.NoRouteErrorEvent += (_, ea) =>
+            _vconClientRmqProvider.NoRouteEvent += (_, ea) =>
             {
-                _mainView.ReceiveBoxAppendLine($"RMQ: VCON unreachable! Error \"NO_ROUTE\" for routing key {ea.VconMessage.GetRountingKeyForSending()}.");
+                _mainView.ReceiveBoxAppendLine($"RMQ: VCON unreachable! Error \"NoRoute\" for routing key {ea.VconMessage.GetRountingKeyForSending()}.");
             };
 
             _vconClientRmqProvider.ShutdownEvent += (_, ea) =>
             {
-                if (ea.Initiator == RabbitMQ.Client.ShutdownInitiator.Peer)
+                _mainView.SetConnectDisconnectButtonsEnable(true, false);
+
+                switch (ea.Initiator)
                 {
-                    _mainView.ReceiveBoxAppendLine($"RMQ: Remote peer terminated connection!");
-                    _vconClientRmqProvider.Disconnect();
-                    _mainView.SetConnectDisconnectButtonsEnable(true, false);
+                    case RabbitMQ.Client.ShutdownInitiator.Application:
+                        break;
+                    case RabbitMQ.Client.ShutdownInitiator.Library:
+                        _mainView.ReceiveBoxAppendLine($"RMQ: RabbitMQ Client Library terminated connection!");
+                        break;
+                    case RabbitMQ.Client.ShutdownInitiator.Peer:
+                        _vconClientRmqProvider.Disconnect();
+                        _mainView.ReceiveBoxAppendLine($"RMQ: Remote AMQP peer terminated connection!");
+                        break;
+                    default:
+                        break;
                 }
             };
 
@@ -166,14 +176,14 @@ namespace VconClient.Presenters
                 sb.AppendLine("=======================");
 
                 Type messageType = ea.VconMessage.GetType();
-                if(messageType == typeof(ControlAndStatusResponse) ||
+                if (messageType == typeof(ControlAndStatusResponse) ||
                    messageType == typeof(SubscribeResponse) ||
                    messageType == typeof(UnsubscribeResponse)
                 )
                 {
                     _mainView.ReceiveBoxAppend(sb.ToString());
                 }
-                else if(messageType == typeof(ObjectResponse))
+                else if (messageType == typeof(ObjectResponse))
                 {
                     ObjectResponse objectResponse = (ObjectResponse)ea.VconMessage;
                     sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(objectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {objectResponse.ObjectData.ObjectAccess.Data}");
@@ -196,8 +206,25 @@ namespace VconClient.Presenters
                 }
             };
 
+            _vconClientRmqProvider.ChannelOrConnectionException += (sender, ea) =>
+            {
+                StringBuilder sb = new StringBuilder();
+
+                sb.AppendLine("!!!!!!!!!!!");
+                sb.AppendLine("Exception occured in a callback invoked by the channel or connection!");
+                sb.AppendLine("Sender:");
+                sb.AppendLine(sender.ToString());
+                sb.AppendLine("Exception Message:");
+                sb.AppendLine(ea.Exception.Message);
+                sb.AppendLine("Full Exception:");
+                sb.AppendLine(ea.Exception.ToString());
+                sb.AppendLine("!!!!!!!!!!!");
+
+                _mainView.ReceiveBoxAppend(sb.ToString());
+            };
+
             // RmqCredentialsPresenter
-            _rmqCredentialsPresenter.RmqConnectionParametersAvailable += async (_, ea) => await EstablishConnectionAsync(ea);
+            _rmqCredentialsPresenter.RmqParametersAvailable += async (_, ea) => await EstablishConnectionAsync(ea);
         }
 
         private async Task EstablishConnectionAsync(RmqParamsAvailableEventArgs ea)
@@ -220,17 +247,14 @@ namespace VconClient.Presenters
                     _mainView.SetConnectDisconnectButtonsEnable(true, false);
                     _vconClientRmqProvider.Disconnect();
                 }
-                catch (Exception ex)
-                {
-                    _mainView.ReceiveBoxAppendLine(ex.ToString());
-                }
                 finally
                 {
                     cts.Cancel();
                 }
             });
 
-            Task ShowThatYouAreAlive = Task.Run(async () => {
+            Task ShowThatYouAreAlive = Task.Run(async () =>
+            {
                 do
                 {
                     try
@@ -238,10 +262,9 @@ namespace VconClient.Presenters
                         _mainView.ReceiveBoxAppendLine($"RMQ: Trying to connect ...");
                         await Task.Delay(TimeSpan.FromMilliseconds(500), cts.Token); // Delay is terminated by cts
                     }
-                    catch (TaskCanceledException){}
-                    catch (Exception ex)
+                    catch (TaskCanceledException)
                     {
-                        _mainView.ReceiveBoxAppendLine(ex.ToString());
+                        // Task.Delay was cancelled.
                     }
                 } while (cts.Token.IsCancellationRequested == false);
             });

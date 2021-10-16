@@ -38,15 +38,17 @@ namespace VconClient.Views
             this.sendButton = new System.Windows.Forms.Button();
             this.sendBox = new System.Windows.Forms.TextBox();
             this.loadControlAndStatusRequestButton = new System.Windows.Forms.Button();
-            this.directRequestInputTextBox = new System.Windows.Forms.TextBox();
+            this.inputTextBox = new System.Windows.Forms.TextBox();
             this.label2 = new System.Windows.Forms.Label();
             this.clearSendBoxButton = new System.Windows.Forms.Button();
             this.loadObjectSubscribeButton = new System.Windows.Forms.Button();
             this.loadUnsubscribeRequestButton = new System.Windows.Forms.Button();
             this.loadObjectRequestButton = new System.Windows.Forms.Button();
-            this.subscribeInputTextBox = new System.Windows.Forms.TextBox();
             this.label4 = new System.Windows.Forms.Label();
             this.receiveDataBox = new System.Windows.Forms.TextBox();
+            this.loadBitRequestButton = new System.Windows.Forms.Button();
+            this.loadBitSubscribeRequestButton = new System.Windows.Forms.Button();
+            this.loadMeasurementRequestButton = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
             // receiveBox
@@ -110,7 +112,7 @@ namespace VconClient.Views
             // sendButton
             // 
             this.sendButton.Font = new System.Drawing.Font("Segoe UI", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
-            this.sendButton.Location = new System.Drawing.Point(357, 273);
+            this.sendButton.Location = new System.Drawing.Point(357, 232);
             this.sendButton.Name = "sendButton";
             this.sendButton.Size = new System.Drawing.Size(187, 57);
             this.sendButton.TabIndex = 7;
@@ -123,12 +125,12 @@ namespace VconClient.Views
             this.sendBox.Location = new System.Drawing.Point(12, 70);
             this.sendBox.Multiline = true;
             this.sendBox.Name = "sendBox";
-            this.sendBox.Size = new System.Drawing.Size(339, 487);
+            this.sendBox.Size = new System.Drawing.Size(339, 516);
             this.sendBox.TabIndex = 8;
             // 
             // loadControlAndStatusRequestButton
             // 
-            this.loadControlAndStatusRequestButton.Location = new System.Drawing.Point(357, 504);
+            this.loadControlAndStatusRequestButton.Location = new System.Drawing.Point(357, 418);
             this.loadControlAndStatusRequestButton.Name = "loadControlAndStatusRequestButton";
             this.loadControlAndStatusRequestButton.Size = new System.Drawing.Size(187, 23);
             this.loadControlAndStatusRequestButton.TabIndex = 9;
@@ -136,13 +138,13 @@ namespace VconClient.Views
             this.loadControlAndStatusRequestButton.UseVisualStyleBackColor = true;
             this.loadControlAndStatusRequestButton.Click += new System.EventHandler(this.loadControlButton_Click);
             // 
-            // directRequestInputTextBox
+            // inputTextBox
             // 
-            this.directRequestInputTextBox.Location = new System.Drawing.Point(12, 592);
-            this.directRequestInputTextBox.Name = "directRequestInputTextBox";
-            this.directRequestInputTextBox.Size = new System.Drawing.Size(339, 23);
-            this.directRequestInputTextBox.TabIndex = 10;
-            this.directRequestInputTextBox.Text = "wrw 0x2000 0 1";
+            this.inputTextBox.Location = new System.Drawing.Point(12, 592);
+            this.inputTextBox.Name = "inputTextBox";
+            this.inputTextBox.Size = new System.Drawing.Size(339, 23);
+            this.inputTextBox.TabIndex = 10;
+            this.inputTextBox.Text = "wrw 0x2000 0 1";
             // 
             // label2
             // 
@@ -165,7 +167,7 @@ namespace VconClient.Views
             // 
             // loadObjectSubscribeButton
             // 
-            this.loadObjectSubscribeButton.Location = new System.Drawing.Point(357, 562);
+            this.loadObjectSubscribeButton.Location = new System.Drawing.Point(357, 476);
             this.loadObjectSubscribeButton.Name = "loadObjectSubscribeButton";
             this.loadObjectSubscribeButton.Size = new System.Drawing.Size(187, 23);
             this.loadObjectSubscribeButton.TabIndex = 14;
@@ -175,7 +177,7 @@ namespace VconClient.Views
             // 
             // loadUnsubscribeRequestButton
             // 
-            this.loadUnsubscribeRequestButton.Location = new System.Drawing.Point(357, 533);
+            this.loadUnsubscribeRequestButton.Location = new System.Drawing.Point(357, 563);
             this.loadUnsubscribeRequestButton.Name = "loadUnsubscribeRequestButton";
             this.loadUnsubscribeRequestButton.Size = new System.Drawing.Size(187, 23);
             this.loadUnsubscribeRequestButton.TabIndex = 15;
@@ -185,7 +187,7 @@ namespace VconClient.Views
             // 
             // loadObjectRequestButton
             // 
-            this.loadObjectRequestButton.Location = new System.Drawing.Point(357, 591);
+            this.loadObjectRequestButton.Location = new System.Drawing.Point(357, 447);
             this.loadObjectRequestButton.Name = "loadObjectRequestButton";
             this.loadObjectRequestButton.Size = new System.Drawing.Size(187, 23);
             this.loadObjectRequestButton.TabIndex = 16;
@@ -193,18 +195,10 @@ namespace VconClient.Views
             this.loadObjectRequestButton.UseVisualStyleBackColor = true;
             this.loadObjectRequestButton.Click += new System.EventHandler(this.loadDirectRequestButton_Click);
             // 
-            // subscribeInputTextBox
-            // 
-            this.subscribeInputTextBox.Location = new System.Drawing.Point(12, 563);
-            this.subscribeInputTextBox.Name = "subscribeInputTextBox";
-            this.subscribeInputTextBox.Size = new System.Drawing.Size(339, 23);
-            this.subscribeInputTextBox.TabIndex = 17;
-            this.subscribeInputTextBox.Text = "rd 0x2000 0";
-            // 
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(410, 475);
+            this.label4.Location = new System.Drawing.Point(357, 393);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(82, 15);
             this.label4.TabIndex = 18;
@@ -219,20 +213,49 @@ namespace VconClient.Views
             this.receiveDataBox.Size = new System.Drawing.Size(429, 545);
             this.receiveDataBox.TabIndex = 19;
             // 
+            // loadBitRequestButton
+            // 
+            this.loadBitRequestButton.Location = new System.Drawing.Point(357, 505);
+            this.loadBitRequestButton.Name = "loadBitRequestButton";
+            this.loadBitRequestButton.Size = new System.Drawing.Size(187, 23);
+            this.loadBitRequestButton.TabIndex = 20;
+            this.loadBitRequestButton.Text = "BitRequest";
+            this.loadBitRequestButton.UseVisualStyleBackColor = true;
+            // 
+            // loadBitSubscribeRequestButton
+            // 
+            this.loadBitSubscribeRequestButton.Location = new System.Drawing.Point(357, 534);
+            this.loadBitSubscribeRequestButton.Name = "loadBitSubscribeRequestButton";
+            this.loadBitSubscribeRequestButton.Size = new System.Drawing.Size(187, 23);
+            this.loadBitSubscribeRequestButton.TabIndex = 21;
+            this.loadBitSubscribeRequestButton.Text = "BitSubscribeRequest";
+            this.loadBitSubscribeRequestButton.UseVisualStyleBackColor = true;
+            // 
+            // loadMeasurementRequestButton
+            // 
+            this.loadMeasurementRequestButton.Location = new System.Drawing.Point(357, 592);
+            this.loadMeasurementRequestButton.Name = "loadMeasurementRequestButton";
+            this.loadMeasurementRequestButton.Size = new System.Drawing.Size(187, 23);
+            this.loadMeasurementRequestButton.TabIndex = 22;
+            this.loadMeasurementRequestButton.Text = "MeasurementRequest";
+            this.loadMeasurementRequestButton.UseVisualStyleBackColor = true;
+            // 
             // MainView
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1376, 627);
+            this.Controls.Add(this.loadMeasurementRequestButton);
+            this.Controls.Add(this.loadBitSubscribeRequestButton);
+            this.Controls.Add(this.loadBitRequestButton);
             this.Controls.Add(this.receiveDataBox);
             this.Controls.Add(this.label4);
-            this.Controls.Add(this.subscribeInputTextBox);
             this.Controls.Add(this.loadObjectRequestButton);
             this.Controls.Add(this.loadUnsubscribeRequestButton);
             this.Controls.Add(this.loadObjectSubscribeButton);
             this.Controls.Add(this.clearSendBoxButton);
             this.Controls.Add(this.label2);
-            this.Controls.Add(this.directRequestInputTextBox);
+            this.Controls.Add(this.inputTextBox);
             this.Controls.Add(this.loadControlAndStatusRequestButton);
             this.Controls.Add(this.sendBox);
             this.Controls.Add(this.sendButton);
@@ -265,15 +288,17 @@ namespace VconClient.Views
         private System.Windows.Forms.Button sendButton;
         private System.Windows.Forms.TextBox sendBox;
         private System.Windows.Forms.Button loadControlAndStatusRequestButton;
-        private System.Windows.Forms.TextBox directRequestInputTextBox;
+        private System.Windows.Forms.TextBox inputTextBox;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Button clearSendBoxButton;
         private System.Windows.Forms.Button loadObjectSubscribeButton;
         private System.Windows.Forms.Button loadUnsubscribeRequestButton;
         private System.Windows.Forms.Button loadObjectRequestButton;
-        private System.Windows.Forms.TextBox subscribeInputTextBox;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.TextBox receiveDataBox;
+        private System.Windows.Forms.Button loadBitRequestButton;
+        private System.Windows.Forms.Button loadBitSubscribeRequestButton;
+        private System.Windows.Forms.Button loadMeasurementRequestButton;
     }
 }
 

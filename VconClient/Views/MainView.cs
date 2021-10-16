@@ -20,10 +20,10 @@ namespace VconClient.Views
         public event EventHandler DisonnectButtonClicked;
         public event EventHandler<StringInputEventArgs> SendButtonClicked;
 
-        public event EventHandler LoadControlButtonClicked;
-        public event EventHandler LoadUnsubscribeButtonClicked;
-        public event EventHandler<StringInputEventArgs> LoadSubscribeButtonClicked;
-        public event EventHandler<StringInputEventArgs> LoadDirectRequestButtonClicked;
+        public event EventHandler LoadControlAndStatusRequestButtonClicked;
+        public event EventHandler LoadUnsubscribeRequestButtonClicked;
+        public event EventHandler<StringInputEventArgs> LoadSubscribeRequestButtonClicked;
+        public event EventHandler<StringInputEventArgs> LoadObjectRequestButtonClicked;
 
         public MainView()
         {
@@ -178,22 +178,22 @@ namespace VconClient.Views
 
         private void loadControlButton_Click(object sender, EventArgs e)
         {
-            LoadControlButtonClicked?.Invoke(this, e);
+            LoadControlAndStatusRequestButtonClicked?.Invoke(this, e);
         }
 
         private void loadUnsubscribeButton_Click(object sender, EventArgs e)
         {
-            LoadUnsubscribeButtonClicked?.Invoke(this, e);
+            LoadUnsubscribeRequestButtonClicked?.Invoke(this, e);
         }
 
         private void loadSubscribeButton_Click(object sender, EventArgs e)
         {
-            LoadSubscribeButtonClicked?.Invoke(this, new StringInputEventArgs(subscribeInputTextBox.Text));
+            LoadSubscribeRequestButtonClicked?.Invoke(this, new StringInputEventArgs(inputTextBox.Text));
         }
 
         private void loadDirectRequestButton_Click(object sender, EventArgs e)
         {
-            LoadDirectRequestButtonClicked?.Invoke(this, new StringInputEventArgs(directRequestInputTextBox.Text));
+            LoadObjectRequestButtonClicked?.Invoke(this, new StringInputEventArgs(inputTextBox.Text));
         }
 
         private void MainView_Load(object sender, EventArgs e)

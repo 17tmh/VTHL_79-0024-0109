@@ -14,10 +14,10 @@ namespace VconClient.Views
         
         event EventHandler<StringInputEventArgs> SendButtonClicked;
 
-        event EventHandler LoadControlButtonClicked;
-        event EventHandler LoadUnsubscribeButtonClicked;
-        event EventHandler<StringInputEventArgs> LoadSubscribeButtonClicked;
-        event EventHandler<StringInputEventArgs> LoadDirectRequestButtonClicked;
+        event EventHandler LoadControlAndStatusRequestButtonClicked;
+        event EventHandler LoadUnsubscribeRequestButtonClicked;
+        event EventHandler<StringInputEventArgs> LoadSubscribeRequestButtonClicked;
+        event EventHandler<StringInputEventArgs> LoadObjectRequestButtonClicked;
 
         void SendBoxSetText(string s);
         void SendBoxClear();

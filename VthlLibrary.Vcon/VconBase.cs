@@ -1,4 +1,4 @@
-﻿
+﻿using System;
 using RabbitMQ.Client;
 
 namespace VthlLibrary.Vcon
@@ -15,6 +15,11 @@ namespace VthlLibrary.Vcon
         public const string RoutingKeyPrefixFromVcon = "Vcon.Event";
         public const string RoutingKeyPrefixToVcon = "Vcon.Command";
         public const string RoutingKeyToListener = "Public";
+
+        /* Returned when RabbitMQ sends back with 'basic.return'
+         * when a 'mandatory' message cannot be delivered to any queue.
+         * Source: https://www.rabbitmq.com/amqp-0-9-1-reference.html */
+        public const UInt16 AmqpReplyCodeNoRoute = 312;
 
         // Provide this function to make sure that all components (server, client, listener) use the correct parameters.
         public static void DeclareExchange(IModel channel)
