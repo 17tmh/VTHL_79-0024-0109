@@ -46,8 +46,8 @@ namespace Vcon.Rmq
             // TODO: For now use these hard coded credential. They must be configurable in production version!
             HostName = "host.docker.internal"; // For Docker _and_ for Windows
                                                // Works on Windows because Docker Desktop makes entries to Windows hosts file.
-            UserName = "vconclient_user";
-            Password = "vconclient_pw";
+            UserName = "vcon_user";
+            Password = "vcon_pw";
 
             // Compose connection string
             _connectionFactory.Uri = new Uri($"amqp://{UserName}:{Password}@{HostName}/{VconBase.VconVirtualHost}");
