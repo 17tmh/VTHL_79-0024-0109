@@ -159,7 +159,6 @@ namespace Vcon.Udp
                 Log.Warning($"UDP: SoketException! This happend already {SocketExceptionCounter} time(s). This may be just a timeout or there's a networking problem.");
                 return new BitAccess(BitAccess.ErrorHs4Communication, inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, new List<byte>());
             }
-
         }
 
         public void Dispose()

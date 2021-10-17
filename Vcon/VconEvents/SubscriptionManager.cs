@@ -112,5 +112,21 @@ namespace Vcon.VconEvents
         {
             LastRoundSignal = true;
         }
+
+        public List<string> GetAllSubscriptionsIds()
+        {
+            List<string> result = new List<string>();
+
+            foreach (var item in _objectSubscriptions)
+            {
+                result.Add(item.Key);
+            }
+            foreach (var item in _bitSubscriptions)
+            {
+                result.Add(item.Key);
+            }
+
+            return result;
+        }
     }
 }

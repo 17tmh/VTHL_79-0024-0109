@@ -13,7 +13,7 @@ namespace Vcon.Udp
             List<byte> result = new List<byte>();
             foreach (var number in read)
             {
-                if (number > 7) throw new Exception();
+                if (number > 7) throw new InvalidBitnumberException();
                 if ((data & (1 << number)) == 0)
                 {
                     result.Add(0);
@@ -31,7 +31,7 @@ namespace Vcon.Udp
             List<byte> result = new List<byte>();
             foreach (var number in read)
             {
-                if (number > 15) throw new Exception();
+                if (number > 15) throw new InvalidBitnumberException();
                 if ((data & (1 << number)) == 0)
                 {
                     result.Add(0);
@@ -49,7 +49,7 @@ namespace Vcon.Udp
             List<byte> result = new List<byte>();
             foreach (var number in read)
             {
-                if (number > 31) throw new Exception();
+                if (number > 31) throw new InvalidBitnumberException();
                 if ((data & (1 << number)) == 0)
                 {
                     result.Add(0);
@@ -90,7 +90,7 @@ namespace Vcon.Udp
             byte result = 0;
             foreach (var number in list)
             {
-                if (number > 7) throw new Exception();
+                if (number > 7) throw new InvalidBitnumberException();
                 byte tempMask = (byte)(1 << number);
                 Set(ref result, tempMask);
             }
@@ -102,7 +102,7 @@ namespace Vcon.Udp
             UInt16 result = 0;
             foreach (var number in list)
             {
-                if (number > 15) throw new Exception();
+                if (number > 15) throw new InvalidBitnumberException();
                 UInt16 tempMask = (UInt16)(1 << number);
                 Set(ref result, tempMask);
             }
@@ -114,7 +114,7 @@ namespace Vcon.Udp
             UInt32 result = 0;
             foreach (var number in list)
             {
-                if (number > 31) throw new Exception();
+                if (number > 31) throw new InvalidBitnumberException();
                 UInt32 tempMask = (UInt32)(1 << number);
                 Set(ref result, tempMask);
             }
