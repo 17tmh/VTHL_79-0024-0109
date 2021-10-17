@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using VconClient.Properties;
+using VthlLibrary.Vcon;
 
 namespace VconClient.Views
 {

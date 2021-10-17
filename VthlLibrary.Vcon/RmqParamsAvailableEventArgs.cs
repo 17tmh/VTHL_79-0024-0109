@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace VconClient
+namespace VthlLibrary.Vcon
 {
     public class RmqParamsAvailableEventArgs : EventArgs
     {
