@@ -7,7 +7,6 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
-using VthlLibrary.Hs4;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages.Request;
 using VthlLibrary.Vcon.Messages.Response;
@@ -29,8 +28,8 @@ namespace Vcon
         
         ISubscriptionsList _subscriptionsList;
         SortedList<Int64, Subscription> _udpTransferList;
-        ConcurrentQueue<ObjdirResponseAndSubscription> _cq;
-        Dictionary<string, List<ObjdirResponseAndSubscription>> _periodicDataList;
+        ConcurrentQueue<ObjectAcessAndSubscription> _cq;
+        Dictionary<string, List<ObjectAcessAndSubscription>> _periodicDataList;
         Dictionary<string, Timer> _timers;
 
         public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler)
@@ -40,8 +39,8 @@ namespace Vcon
 
             _subscriptionsList = new SubscriptionsList();
             _udpTransferList = new SortedList<Int64, Subscription>();
-            _cq = new ConcurrentQueue<ObjdirResponseAndSubscription>();
-            _periodicDataList = new Dictionary<string, List<ObjdirResponseAndSubscription>>();
+            _cq = new ConcurrentQueue<ObjectAcessAndSubscription>();
+            _periodicDataList = new Dictionary<string, List<ObjectAcessAndSubscription>>();
             _timers = new Dictionary<string, Timer>();
         }
 
@@ -116,7 +115,7 @@ namespace Vcon
                     {
                         if (_periodicDataList.ContainsKey(subscription.SessionId) == false)
                         {
-                            _periodicDataList.Add(subscription.SessionId, new List<ObjdirResponseAndSubscription>());
+                            _periodicDataList.Add(subscription.SessionId, new List<ObjectAcessAndSubscription>());
                             _timers.Add(subscription.SessionId, new Timer(callback: new TimerCallback(SendPeriodicData), subscription.SessionId, 1000, 1000));
                         }
 
@@ -216,34 +215,32 @@ namespace Vcon
 
                             if(subscription.Removed == false)
                             {
-                                ObjDirRequest objDirRequest = (ObjDirRequest)subscription.DataAccess.ToObjDirFrame();
-                                Log.Information($"UDP: {objDirRequest?.ToUserView()}");
                                 Int64 timestampBefore = DateTime.Now.ToFileTime();
-                                ObjDirResponse objDirResponse = _udpTransferHandler.SendAndReceive(objDirRequest);
+                                ObjectAccess responseObjectAccess = _udpTransferHandler.PerformObjectAccess(subscription.DataAccess);
                                 Int64 timestampAfter = DateTime.Now.ToFileTime();
-                                Log.Information($"UDP: {objDirResponse?.ToUserView(objDirRequest)}");
 
-                                if (objDirResponse is not null)
+                                if (responseObjectAccess is not null)
                                 {
-                                    
+                              
                                     if (subscription.Id != 0)
                                     {
-                                        // Subscription
-                                        _periodicDataList[subscription.SessionId].Add(new ObjdirResponseAndSubscription(objDirResponse, subscription, (timestampBefore+timestampAfter)/2));
+                                        // Is Subscription
+                                        _periodicDataList[subscription.SessionId].Add(new ObjectAcessAndSubscription(responseObjectAccess, subscription, (timestampBefore+timestampAfter)/2));
                                         _udpTransferList.Add(DateTime.FromFileTimeUtc(key).AddMilliseconds(subscription.Period).ToFileTime(), subscription);
                                     }
                                     else
                                     {
-                                        // Direct Request
-                                        _cq.Enqueue(new ObjdirResponseAndSubscription(objDirResponse, subscription, (timestampBefore + timestampAfter) / 2));
+                                        // Is ObjectRequest
+                                        _cq.Enqueue(new ObjectAcessAndSubscription(responseObjectAccess, subscription, (timestampBefore + timestampAfter) / 2));
                                         _ = Task.Run(() => EmptyTheQueue());
                                     }
                                 }
                                 else
                                 {
+                                    // In case of timeout, responseObjectAccess will be null. In case of a subscription, add the next ObjectAccess neverthe less (with Time = now)
                                     if (subscription.Id != 0)
                                     {
-                                        // Subscription
+                                        // Is Subscription
                                         _udpTransferList.Add(DateTime.Now.AddMilliseconds(subscription.Period).ToFileTime(), subscription);
                                     }
                                 }
@@ -268,10 +265,11 @@ namespace Vcon
         {
             while (_cq.IsEmpty == false)
             {
-                if (_cq.TryDequeue(out ObjdirResponseAndSubscription objdirResponseAndSubscription))
+                if (_cq.TryDequeue(out ObjectAcessAndSubscription objdirResponseAndSubscription))
                 {
                     //ObjectAccess vconObjDirFrame = new ObjectAccess(objdirResponseAndSubscription.ObjdirResponse.RequestResponseCode, objdirResponseAndSubscription.ObjdirResponse.Address, objdirResponseAndSubscription.ObjdirResponse.Index, objdirResponseAndSubscription.ObjdirResponse.Data);
-                    ObjectData objectData = new ObjectData(objdirResponseAndSubscription.ObjdirResponse.ToObjectAccess(), objdirResponseAndSubscription.Timestamp);
+                    ObjectData objectData = new ObjectData(objdirResponseAndSubscription.ObjectAccess, objdirResponseAndSubscription.Timestamp);
+                    
                     ObjectResponse objectResponse = new ObjectResponse(objdirResponseAndSubscription.Subscription.SessionId, objectData);
                     _rmqConnectionProvider.Send(objectResponse);
                 }
@@ -289,7 +287,7 @@ namespace Vcon
 
                 foreach (var item in _periodicDataList[_sessionId])
                 {
-                    data.Add(new ObjectDataPlusSubscriptionId(item.ObjdirResponse.ToObjectAccess(), item.Timestamp, item.Subscription.Id));
+                    data.Add(new ObjectDataPlusSubscriptionId(item.ObjectAccess, item.Timestamp, item.Subscription.Id));
                 }
 
                 _periodicDataList[_sessionId].Clear();

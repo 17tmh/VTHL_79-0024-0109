@@ -1,5 +1,5 @@
 ﻿using System.Net;
-using VthlLibrary.Hs4;
+using VthlLibrary.Vcon.Messages.Nested;
 
 namespace Vcon.Udp
 {
@@ -13,7 +13,8 @@ namespace Vcon.Udp
         uint SocketExceptionCounter { get; }
 
         void Init();
-        ObjDirResponse SendAndReceive(ObjDirRequest objdirRequest);
+        ObjectAccess PerformObjectAccess(ObjectAccess inputObjectAccess);
+        BitAccess PerformBitAccess(BitAccess inputBitAccess);
         void Dispose();
     }
 }

@@ -50,8 +50,7 @@ namespace Vcon.Udp
             }
         }
 
-        // Sync
-        public ObjDirResponse SendAndReceive(ObjDirRequest objdirRequest)
+        private ObjDirResponse SendAndReceive(ObjDirRequest objdirRequest)
         {
             _sendPacket.ClearFrameList();
             _sendPacket.AddFrame(new ObjDirCanFrame(0x08, 0x060F, objdirRequest));
@@ -98,10 +97,14 @@ namespace Vcon.Udp
             Log.Information($"UDP: {objDirRequest?.ToUserView()}");
             ObjDirResponse objDirResponse = SendAndReceive(objDirRequest);
             Log.Information($"UDP: {objDirResponse?.ToUserView(objDirRequest)}");
-            return objDirResponse.ToObjectAccess();
+            ObjectAccess outputObjectAccess = objDirResponse?.ToObjectAccess();
+            return outputObjectAccess;
         }
 
-
+        public BitAccess PerformBitAccess(BitAccess inputBitAccess)
+        {
+            throw new NotImplementedException();
+        }
 
 
         public void Dispose()
