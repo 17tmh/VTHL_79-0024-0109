@@ -3,6 +3,8 @@ using System;
 using System.Net;
 using System.Net.Sockets;
 using VthlLibrary.Hs4;
+using VthlLibrary.Vcon;
+using VthlLibrary.Vcon.Messages.Nested;
 
 namespace Vcon.Udp
 {
@@ -89,6 +91,18 @@ namespace Vcon.Udp
 
             return response;
         }
+
+        public ObjectAccess PerformObjectAccess(ObjectAccess inputObjectAccess)
+        {
+            ObjDirRequest objDirRequest = (ObjDirRequest)inputObjectAccess.ToObjDirFrame();
+            Log.Information($"UDP: {objDirRequest?.ToUserView()}");
+            ObjDirResponse objDirResponse = SendAndReceive(objDirRequest);
+            Log.Information($"UDP: {objDirResponse?.ToUserView(objDirRequest)}");
+            return objDirResponse.ToObjectAccess();
+        }
+
+
+
 
         public void Dispose()
         {
