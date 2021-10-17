@@ -6,9 +6,9 @@ using VthlLibrary.Hs4;
 
 namespace Vcon.Udp
 {
-    public class UdpTransferHandler : IUdpTransferHandler
+    public class UdpTransferHandler : IUdpTransferHandler, IDisposable
     {
-        Socket _udpSocket;
+        private Socket _udpSocket;
 
         // IP address and port of HS4-T-A-NEO cannot be changed.
         // Use a dongle with suitable IP address (like 172.29.108.1) to reach HS4-T-A-NEO
@@ -17,7 +17,7 @@ namespace Vcon.Udp
         public IPAddress VconIp { get; private set; }
         public int VconPort { get; private set; }
 
-        public UInt32 SocketExceptionCounter { get; private set; } = 0;
+        public UInt32 SocketExceptionCounter { get; private set; }
 
         public UdpTransferHandler()
         {
@@ -27,20 +27,14 @@ namespace Vcon.Udp
 
         public void Init()
         {
-            Log.Information("UDP: Setting up communication.");
-
-            IPEndPoint remoteEndpoint = new IPEndPoint(Hs4TANeoIp, Hs4TANeoPort);
-
             try
             {
+                IPEndPoint remoteEndpoint = new IPEndPoint(Hs4TANeoIp, Hs4TANeoPort);
                 _udpSocket.Connect(remoteEndpoint);
                 IPEndPoint localEndPoint = _udpSocket.LocalEndPoint as IPEndPoint;
 
                 VconIp = localEndPoint.Address;
                 VconPort = localEndPoint.Port;
-
-                Log.Information($"UDP: Local endpoint IP address is {VconIp}.");
-                Log.Information($"UDP: Local endpoint port number is {VconPort}.");
             }
             catch (Exception ex)
             {
@@ -87,7 +81,7 @@ namespace Vcon.Udp
                 SocketExceptionCounter++;
                 Log.Warning($"UDP: SoketException! This happend already {SocketExceptionCounter} time(s). This may be just a timeout or there's a networking problem.");
             }
-            catch(ParsingException ex)
+            catch (ParsingException ex)
             {
                 Log.Warning($"{ex.Message} --> Must be investigated!");
             }

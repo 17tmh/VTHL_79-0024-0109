@@ -8,7 +8,7 @@ namespace Vcon
         bool IsEmpty();
         void RemoveSubscriptionsBySessionId(string sessionId);
         bool TryAddSubscription(Subscription subscription);
-        bool TryRemoveSubscriptionById(uint id);
+        bool TryRemoveSubscriptionById(UInt32 id);
         void Purge();
         bool IsValidPair(string sessionId, UInt32 id);
         List<UInt32> GetSubscriptionIds();

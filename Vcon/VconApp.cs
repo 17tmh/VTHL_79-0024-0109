@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Concurrent;
@@ -14,44 +13,69 @@ using VthlLibrary.Vcon.Messages.Request;
 using VthlLibrary.Vcon.Messages.Response;
 using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.Messages.Nested;
-using VthlLibrary.Vcon.VconEventArgs;
 using Vcon.Udp;
 using Vcon.Rmq;
 using Vcon.Properties;
-
+using RabbitMQ.Client.Exceptions;
 
 namespace Vcon
 {
-    public class VconApp : IVconApp
+    public class VconApp : IVconApp, IDisposable
     {
-        IUdpTransferHandler _udpTransferHandler;       // IDisposable 
-        IVconRmqProvider _rmqConnectionProvider; // IDisposable 
+        object _lockingObject = new object();
+
+        IUdpTransferHandler _udpTransferHandler;
+        IVconRmqProvider _rmqConnectionProvider;
         
         ISubscriptionsList _subscriptionsList;
         SortedList<Int64, Subscription> _udpTransferList;
-
-        object _lockingObject = new object();
-
         ConcurrentQueue<ObjdirResponseAndSubscription> _cq;
-
         Dictionary<string, List<ObjdirResponseAndSubscription>> _periodicDataList;
         Dictionary<string, Timer> _timers;
 
-        public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler, ISubscriptionsList subscriptionsList)
+        public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler)
         {
-            //_jsonHandler = jsonHandler;
             _rmqConnectionProvider = rmqConnectionProvider;
             _udpTransferHandler = udpTransferHandler;
-            _subscriptionsList = subscriptionsList;
 
+            _subscriptionsList = new SubscriptionsList();
             _udpTransferList = new SortedList<Int64, Subscription>();
             _cq = new ConcurrentQueue<ObjdirResponseAndSubscription>();
-
             _periodicDataList = new Dictionary<string, List<ObjdirResponseAndSubscription>>();
             _timers = new Dictionary<string, Timer>();
         }
 
         public void Init()
+        {
+            PrintWelcomeMessage();
+
+            try
+            {
+                // UDP
+                Log.Information("UDP: Setting up communication.");
+                _udpTransferHandler.Init();
+                Log.Information($"UDP: Local endpoint IP address is {_udpTransferHandler.VconIp}.");
+                Log.Information($"UDP: Local endpoint port number is {_udpTransferHandler.VconPort}.");
+                // RMQ
+                Log.Information("RMQ: Connecting to RabbitQM / MessageBus.");
+                _rmqConnectionProvider.Connect();
+                Log.Information($"RMQ: Connection established. Declared queue \"{VconBase.VconQueueName}\" with bindings.");
+                SubscribeToEvents();
+                Log.Information($"VCON initialization done. VCON is ready.");
+            }
+            catch (BrokerUnreachableException ex)
+            {
+                Log.Error($"RMQ: Error occurred while connecting:");
+                Log.Error(ex.Message);
+                Environment.Exit(0);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        private void PrintWelcomeMessage()
         {
             Log.Information(Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyProductAttribute>().Product);
             Log.Information($"Version {Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion}");
@@ -60,23 +84,6 @@ namespace Vcon
             Log.Information(Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCompanyAttribute>().Company);
             Log.Information(Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>().Copyright);
             Log.Information("####################################");
-
-            _udpTransferHandler.Init();
-
-            try
-            {
-                Log.Information("RMQ: Connecting to RabbitQM / MessageBus.");
-                _rmqConnectionProvider.Connect();
-                Log.Information($"RMQ: Connection established. Declared queue \"{VconBase.VconQueueName}\" with bindings.");
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("RMQ: Connection failed.", ex);
-            }
-
-            SubscribeToEvents();
-
-            Log.Information($"VCON initialization done. VCON is ready.");
         }
 
         private void SubscribeToEvents()
@@ -174,20 +181,20 @@ namespace Vcon
 
             _rmqConnectionProvider.ShutdownEvent += (_, ea) =>
             {
-                if (ea.Initiator == RabbitMQ.Client.ShutdownInitiator.Peer)
+                switch (ea.Initiator)
                 {
-                    Log.Error($"RMQ: Remote peer terminated connection!");
-                    _rmqConnectionProvider.Disconnect();
-                    //try
-                    //{
-                        throw new VconException("Error!");   // Different thread!!!
-                    //}
-                    //catch (Exception ex)
-                    //{
-                    //    Log.Error(ex.Message);
-                    //}
-                    Log.Error($"bujaka");
+                    case RabbitMQ.Client.ShutdownInitiator.Application:
+                        break;
+                    case RabbitMQ.Client.ShutdownInitiator.Library:
+                        break;
+                    case RabbitMQ.Client.ShutdownInitiator.Peer:
+                        Log.Error($"RMQ: Remote peer terminated connection!");
+                        break;
+                    default:
+                        break;
                 }
+
+                Environment.Exit(0);
             };
         }
 
@@ -251,8 +258,7 @@ namespace Vcon
             }
         }
 
-        // Send VconDirectResponse
-        // Called whenever there is one
+        // Send ObjectResponse, called whenever there is one
         public void EmptyTheQueue()
         {
             while (_cq.IsEmpty == false)
@@ -267,8 +273,7 @@ namespace Vcon
             }
         }
 
-        // Send PeriodicData
-        // Called by Timer thread
+        // Send SubscriptionDataAsync, called by Timer thread
         public void SendPeriodicData(object sessionId)
         {
             string _sessionId = (string)sessionId;
@@ -279,7 +284,6 @@ namespace Vcon
 
                 foreach (var item in _periodicDataList[_sessionId])
                 {
-                    //ObjectAccess vconObjDirFrame = new ObjectAccess(item.ObjdirResponse.RequestResponseCode, item.ObjdirResponse.Address, item.ObjdirResponse.Index, item.ObjdirResponse.Data);
                     data.Add(new ObjectDataPlusSubscriptionId(item.ObjdirResponse.ToObjectAccess(), item.Timestamp, item.Subscription.Id));
                 }
 

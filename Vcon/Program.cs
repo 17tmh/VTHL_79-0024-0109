@@ -46,6 +46,7 @@ namespace Vcon
             }
 
             Thread.Sleep(500); // Wait for async logging
+            Environment.Exit(0);
         }
     }
 }

@@ -12,7 +12,7 @@ using System.Diagnostics;
 
 namespace Vcon.Rmq
 {
-    public class VconRmqProvider : IVconRmqProvider
+    public class VconRmqProvider : IVconRmqProvider, IDisposable
     {
         public string HostName { get; private set; }
         public string UserName { get; private set; }
@@ -21,6 +21,7 @@ namespace Vcon.Rmq
         public event EventHandler<VconMessageEventArgs> VconMessageReceived;
         public event EventHandler<VconMessageEventArgs> VconMessageSent;
         public event EventHandler<VconMessageEventArgs> NoRouteErrorEvent;
+
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
 
         private IJsonToObjectConverter _jsonToObjectConverter;

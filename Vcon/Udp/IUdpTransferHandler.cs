@@ -1,14 +1,19 @@
-﻿using System.Threading.Tasks;
-using VthlLibrary;
-using System;
+﻿using System.Net;
 using VthlLibrary.Hs4;
 
 namespace Vcon.Udp
 {
-    public interface IUdpTransferHandler : IDisposable
+    public interface IUdpTransferHandler
     {
-        //Task<ObjDirResponse> SendAndReceiveAsync(ObjDirRequest objdirRequest);
-        ObjDirResponse SendAndReceive(ObjDirRequest objdirRequest);
+        IPAddress Hs4TANeoIp { get; }
+        int Hs4TANeoPort { get; }
+        IPAddress VconIp { get; }
+        int VconPort { get; }
+
+        uint SocketExceptionCounter { get; }
+
         void Init();
+        ObjDirResponse SendAndReceive(ObjDirRequest objdirRequest);
+        void Dispose();
     }
 }
