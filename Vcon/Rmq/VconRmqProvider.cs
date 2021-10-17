@@ -5,9 +5,6 @@ using System;
 using System.Text;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages.Request;
-using VthlLibrary.Vcon.Messages.Response;
-using VthlLibrary.Vcon.Messages.Async;
-using VthlLibrary.Vcon.VconEventArgs;
 using System.Diagnostics;
 
 namespace Vcon.Rmq

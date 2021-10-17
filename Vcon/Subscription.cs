@@ -2,7 +2,6 @@
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages;
 using VthlLibrary.Vcon.Messages.Nested;
-using VthlLibrary.Vcon.VconEventArgs;
 
 
 namespace Vcon

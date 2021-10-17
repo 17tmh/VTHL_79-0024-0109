@@ -3,10 +3,6 @@ using RabbitMQ.Client.Events;
 using System;
 using System.Text;
 using VthlLibrary.Vcon;
-using VthlLibrary.Vcon.Messages.Request;
-using VthlLibrary.Vcon.Messages.Response;
-using VthlLibrary.Vcon.Messages.Async;
-using VthlLibrary.Vcon.VconEventArgs;
 using System.Diagnostics;
 
 namespace VconListener.Providers
@@ -21,8 +17,6 @@ namespace VconListener.Providers
         public string QueueName { get; private set; }
 
         public event EventHandler<VconMessageEventArgs> VconMessageReceived;
-        //public event EventHandler<VconMessageSentEventArgs> VconMessageSent;
-        //public event EventHandler<VconMessageEventArgs> NoRouteEvent;
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
         public event EventHandler<CallbackExceptionEventArgs> ChannelOrConnectionException;
 

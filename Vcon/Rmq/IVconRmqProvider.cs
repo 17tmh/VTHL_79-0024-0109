@@ -2,8 +2,6 @@
 using RabbitMQ.Client.Events;
 using System;
 using VthlLibrary.Vcon;
-using VthlLibrary.Vcon.Messages;
-using VthlLibrary.Vcon.VconEventArgs;
 
 
 namespace Vcon.Rmq

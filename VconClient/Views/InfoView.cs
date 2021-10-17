@@ -12,7 +12,6 @@ using VconClient.Properties;
 using VthlLibrary.Hs4;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages;
-using VthlLibrary.Vcon.VconEventArgs;
 
 namespace VconClient.Views
 {

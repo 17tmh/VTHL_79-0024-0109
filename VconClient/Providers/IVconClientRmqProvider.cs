@@ -7,7 +7,6 @@ using System.Text;
 using System.Threading.Tasks;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages;
-using VthlLibrary.Vcon.VconEventArgs;
 
 namespace VconClient.Providers
 {
