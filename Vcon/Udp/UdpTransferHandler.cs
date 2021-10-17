@@ -9,6 +9,8 @@ namespace Vcon.Udp
     public class UdpTransferHandler : IUdpTransferHandler, IDisposable
     {
         private Socket _udpSocket;
+        private EtherHlPacket _sendPacket;
+        private byte[] _receiveBuffer = new byte[128];
 
         // IP address and port of HS4-T-A-NEO cannot be changed.
         // Use a dongle with suitable IP address (like 172.29.108.1) to reach HS4-T-A-NEO
@@ -18,6 +20,8 @@ namespace Vcon.Udp
         public int VconPort { get; private set; }
 
         public UInt32 SocketExceptionCounter { get; private set; }
+
+
 
         public UdpTransferHandler()
         {
@@ -35,6 +39,8 @@ namespace Vcon.Udp
 
                 VconIp = localEndPoint.Address;
                 VconPort = localEndPoint.Port;
+
+                _sendPacket = new EtherHlPacket(EtherHlPacket.MessageType.CanFramesRequest, VconIp, Hs4TANeoIp);
             }
             catch (Exception ex)
             {
@@ -45,36 +51,31 @@ namespace Vcon.Udp
         // Sync
         public ObjDirResponse SendAndReceive(ObjDirRequest objdirRequest)
         {
-            EtherHlPacket sendPacket = new EtherHlPacket(EtherHlPacket.MessageType.CanFramesRequest, VconIp, Hs4TANeoIp);
-            sendPacket.AddFrame(new ObjDirCanFrame(0x08, 0x060F, objdirRequest));
+            _sendPacket.ClearFrameList();
+            _sendPacket.AddFrame(new ObjDirCanFrame(0x08, 0x060F, objdirRequest));
 
             ObjDirResponse response = default;
 
             try
             {
-                if (sendPacket.IsConsistent() == false)
+                if (_sendPacket.IsConsistent() == false)
                 {
                     throw new Exception("EtherHlPacket sendPacket is inconsistent.");
                 }
 
-                sendPacket.UpdatePacketNumberAndCrc16();
-                _udpSocket.Send(sendPacket.ToByteArray());
+                _sendPacket.UpdatePacketNumberAndCrc16();
+                _udpSocket.Send(_sendPacket.ToByteArray());
 
-                byte[] buffer = new byte[128];
-                int size = _udpSocket.Receive(buffer);
+                Int32 size = _udpSocket.Receive(_receiveBuffer);
+                EtherHlPacket receivedPacket = EtherHlPacket.TryBuildFromByteArray(_receiveBuffer.SubArray(0, size));
 
-                EtherHlPacket receivedPacket = EtherHlPacket.TryBuildFromByteArray(buffer.SubArray(0, size));
-
-                if (receivedPacket is null || receivedPacket.IsPossibleRxPacketTo(sendPacket) == false)
+                if (receivedPacket is null || receivedPacket.IsPossibleRxPacketTo(_sendPacket) == false)
                 {
                     throw new ParsingException("EtherHlPacket receivedPacket parsing error!");
                 }
 
                 ObjDirCanFrame canFrame = receivedPacket.FrameList[0] as ObjDirCanFrame;
                 response = canFrame?.CanData as ObjDirResponse;
-
-                Log.Information($"UDP: {objdirRequest?.ToUserView()}");
-                Log.Information($"UDP: {response?.ToUserView(objdirRequest)}");
             }
             catch (SocketException)
             {

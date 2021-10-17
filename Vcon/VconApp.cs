@@ -214,23 +214,26 @@ namespace Vcon
 
                             if(subscription.Removed == false)
                             {
+                                ObjDirRequest objDirRequest = (ObjDirRequest)subscription.DataAccess.ToObjDirFrame();
+                                Log.Information($"UDP: {objDirRequest?.ToUserView()}");
                                 Int64 timestampBefore = DateTime.Now.ToFileTime();
-                                //ObjDirRequest request = new ObjDirRequest((ObjDirRequest.RequestCode)subscription.DataAccess.AccessCode, subscription.DataAccess.Address, subscription.DataAccess.Index, subscription.DataAccess.Data);
-                                ObjDirResponse response = _udpTransferHandler.SendAndReceive((ObjDirRequest)subscription.DataAccess.ToObjDirFrame());
+                                ObjDirResponse objDirResponse = _udpTransferHandler.SendAndReceive(objDirRequest);
                                 Int64 timestampAfter = DateTime.Now.ToFileTime();
+                                Log.Information($"UDP: {objDirResponse?.ToUserView(objDirRequest)}");
 
-                                if (response is not null)
+                                if (objDirResponse is not null)
                                 {
+                                    
                                     if (subscription.Id != 0)
                                     {
                                         // Subscription
-                                        _periodicDataList[subscription.SessionId].Add(new ObjdirResponseAndSubscription(response, subscription, (timestampBefore+timestampAfter)/2));
+                                        _periodicDataList[subscription.SessionId].Add(new ObjdirResponseAndSubscription(objDirResponse, subscription, (timestampBefore+timestampAfter)/2));
                                         _udpTransferList.Add(DateTime.FromFileTimeUtc(key).AddMilliseconds(subscription.Period).ToFileTime(), subscription);
                                     }
                                     else
                                     {
                                         // Direct Request
-                                        _cq.Enqueue(new ObjdirResponseAndSubscription(response, subscription, (timestampBefore + timestampAfter) / 2));
+                                        _cq.Enqueue(new ObjdirResponseAndSubscription(objDirResponse, subscription, (timestampBefore + timestampAfter) / 2));
                                         _ = Task.Run(() => EmptyTheQueue());
                                     }
                                 }

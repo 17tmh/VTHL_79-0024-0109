@@ -47,7 +47,7 @@ namespace VthlLibrary.Hs4
             Crc16 = crc16;
         }
 
-        public void Reset()
+        public void ClearFrameList()
         {
             FrameCounter = 0x00;
             FrameList.Clear();
@@ -81,30 +81,10 @@ namespace VthlLibrary.Hs4
 
         public bool IsConsistent()
         {
-            if (FrameList.HasElementsOfSingleType() == false)
-            {
-                return false;
-            }
-
-            if (FrameList.Count != FrameCounter)
-            {
-                return false;
-            }
-
-            if (FrameList.IsEmpty() == true)
-            {
-                if (FrameCounter != 0x00)
-                {
-                    return false;
-                }
-            }
-            else
-            {
-                if (FrameList[0].FixedLength != MsgTypeToFrameLength(MsgType))
-                {
-                    return false;
-                }
-            }
+            if (FrameList.HasElementsOfSingleType() == false) return false;
+            if (FrameList.Count != FrameCounter) return false;
+            if (FrameList.IsEmpty() == true && FrameCounter != 0) return false;
+            if (FrameList.IsEmpty() == false && FrameList[0].FixedLength != MsgTypeToFrameLength(MsgType)) return false;
 
             return true;
         }
@@ -263,13 +243,9 @@ namespace VthlLibrary.Hs4
 
         public bool IsPossibleRxPacketTo(EtherHlPacket txPacket)
         {
-            if ((PacketNumber != txPacket.PacketNumber)
-                || !DstIp.GetAddressBytes().SequenceEqual(txPacket.SrcIp.GetAddressBytes())
-                || !SrcIp.GetAddressBytes().SequenceEqual(txPacket.DstIp.GetAddressBytes())
-                )
-            {
-                return false;
-            }
+            if (PacketNumber != txPacket.PacketNumber) return false;
+            if (!DstIp.GetAddressBytes().SequenceEqual(txPacket.SrcIp.GetAddressBytes())) return false;
+            if (!SrcIp.GetAddressBytes().SequenceEqual(txPacket.DstIp.GetAddressBytes())) return false;
 
             return true;
         }
