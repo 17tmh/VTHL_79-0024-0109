@@ -4,6 +4,10 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net5.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <Authors>VTHL Automation</Authors>
+    <Company>J.M. Voith SE &amp; Co. KG | VTHL</Company>
+    <Product>VCON Test Listener</Product>
+    <Copyright>© Voith 2021</Copyright>
   </PropertyGroup>
 
   <ItemGroup>

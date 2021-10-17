@@ -136,8 +136,11 @@ namespace VconListener
             this.Controls.Add(this.DisconnectButton);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.ConnectButton);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Name = "MainView";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "VCON Test Listener";
+            this.Shown += new System.EventHandler(this.MainView_Shown);
             this.ResumeLayout(false);
             this.PerformLayout();
 

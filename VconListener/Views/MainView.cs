@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using VconListener.Properties;
 using VthlLibrary.Vcon;
 
 namespace VconListener
@@ -14,7 +15,6 @@ namespace VconListener
     public partial class MainView : Form, IMainView
     {
         public event EventHandler InfoButtonClicked;
-        public event EventHandler ClearButtonClicked;
         public event EventHandler ConnectButtonClicked;
         public event EventHandler DisonnectButtonClicked;
         public event EventHandler<StringInputEventArgs> AddButtonClicked;
@@ -22,6 +22,12 @@ namespace VconListener
         public MainView()
         {
             InitializeComponent();
+        }
+
+        private void MainView_Shown(object sender, EventArgs e)
+        {
+            Icon = Resources.voith_logo_icon;
+            SetConnectDisconnectButtonsEnable(true, false);
         }
 
         private void ConnectButton_Click(object sender, EventArgs e)
@@ -46,7 +52,7 @@ namespace VconListener
 
         private void ClearButton_Click(object sender, EventArgs e)
         {
-            ClearButtonClicked?.Invoke(sender, e);
+            ReceiveTextBox.Text = string.Empty;
         }
 
         public void StatusTextBoxAppendLine(string s)
@@ -96,5 +102,20 @@ namespace VconListener
                 ReceiveTextBox.AppendText(s);
             }
         }
+
+        public void SetConnectDisconnectButtonsEnable(bool connectButtonEnable, bool disconnectButtonEnable)
+        {
+            if (ConnectButton.InvokeRequired)
+            {
+                ConnectButton.Invoke(new Action<bool, bool>(SetConnectDisconnectButtonsEnable), connectButtonEnable, disconnectButtonEnable);
+            }
+            else
+            {
+                ConnectButton.Enabled = connectButtonEnable;
+                DisconnectButton.Enabled = disconnectButtonEnable;
+            }
+        }
+
+
     }
 }
