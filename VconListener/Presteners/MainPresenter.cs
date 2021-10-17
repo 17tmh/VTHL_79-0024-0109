@@ -61,7 +61,11 @@ namespace VconListener.Presteners
                 _mainView.StatusTextBoxAppendLine("RMQ: Disconnected.");
             };
 
-            // RmqCredentialsPresenter
+            _vconListenerRmqProvider.VconMessageReceived += (_, ea) =>
+            {
+                _mainView.ReceiveTextBoxAppendLine(ea.VconMessage.SerializeToJson(true));
+            };
+
             _rmqCredentialsPresenter.RmqParametersAvailable += async (_, ea) => await EstablishConnectionAsync(ea);
         }
 
