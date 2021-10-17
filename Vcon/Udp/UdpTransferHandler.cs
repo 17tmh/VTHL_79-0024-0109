@@ -111,8 +111,6 @@ namespace Vcon.Udp
                 ObjDirResponse firstObjDirResponse = SendAndReceive(firstObjDirRequest);
                 Log.Information($"UDP: {firstObjDirResponse?.ToUserView(firstObjDirRequest)}");
 
-                if (firstObjDirResponse is null) return null;
-
                 ObjDirRequest secondObjDirRequest = null;
                 List<byte> readResult = null;
 
@@ -146,7 +144,7 @@ namespace Vcon.Udp
                 }
 
                 Log.Information($"UDP: {secondObjDirRequest?.ToUserView()}");
-                ObjDirResponse secondObjDirResponse = SendAndReceive(firstObjDirRequest);
+                ObjDirResponse secondObjDirResponse = SendAndReceive(secondObjDirRequest);
                 Log.Information($"UDP: {secondObjDirResponse?.ToUserView(secondObjDirRequest)}");
 
                 return new BitAccess("", inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, readResult);

@@ -60,6 +60,8 @@ namespace Vcon.Rmq
             _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ControlAndStatusRequest.GetRountingKeyForQueueBindingByVcon(), null);
             _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectRequest.GetRountingKeyForQueueBindingByVcon(), null);
             _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, ObjectSubscribeRequest.GetRountingKeyForQueueBindingByVcon(), null);
+            _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, BitRequest.GetRountingKeyForQueueBindingByVcon(), null);
+
             _channel.QueueBind(VconBase.VconQueueName, VconBase.VconExchange, UnsubscribeRequest.GetRountingKeyForQueueBindingByVcon(), null);
 
             _consumer = new EventingBasicConsumer(_channel);

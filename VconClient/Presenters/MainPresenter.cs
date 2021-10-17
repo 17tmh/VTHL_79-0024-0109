@@ -200,15 +200,16 @@ namespace VconClient.Presenters
                 {
                     _mainView.ReceiveBoxAppend(sb.ToString());
                 }
-                else if (messageType == typeof(BitResponse))
-                {
-                    throw new NotImplementedException();
-                }
                 else if (messageType == typeof(ObjectResponse))
                 {
                     ObjectResponse objectResponse = (ObjectResponse)ea.VconMessage;
                     sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(objectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {objectResponse.ObjectData.ObjectAccess.Data}");
                     sb.AppendLine("=======================");
+                    _mainView.ReceiveDataBoxAppend(sb.ToString());
+                }
+                else if (messageType == typeof(BitResponse))
+                {
+                    BitResponse bitResponse = (BitResponse)ea.VconMessage;
                     _mainView.ReceiveDataBoxAppend(sb.ToString());
                 }
                 else if (messageType == typeof(SubscriptionDataAsync))

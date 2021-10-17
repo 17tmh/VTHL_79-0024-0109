@@ -130,6 +130,20 @@ namespace Vcon
                     SubscribeResponse subscribeResponse = new SubscribeResponse(objectSubscribeRequest.Header.SessionId, result, "", subscription.Id);
                     _rmqConnectionProvider.Send(subscribeResponse);
                 }
+                else if (ea.VconMessage is BitRequest bitRequest)
+                {
+                    lock (_lockingObject)
+                    {
+                        Int64 timestampBefore = DateTime.Now.ToFileTime();
+                        BitAccess responseBitAccess = _udpTransferHandler.PerformBitAccess(bitRequest.BitAccess);
+                        Int64 timestampAfter = DateTime.Now.ToFileTime();
+
+                        BitResponse bitResponse = new BitResponse(bitRequest.Header.SessionId, new BitData(responseBitAccess, (timestampBefore + timestampAfter) / 2));
+
+                        _rmqConnectionProvider.Send(bitResponse);
+
+                    }
+                }
                 else if (ea.VconMessage is UnsubscribeRequest unsubscribeRequest)
                 {
                     UnsubscribeResponse unsubscribeResponse;
