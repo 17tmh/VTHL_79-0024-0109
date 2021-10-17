@@ -97,7 +97,7 @@ namespace Vcon.Udp
             ObjDirRequest objDirRequest = (ObjDirRequest)inputObjectAccess.ToObjDirFrame();
             Log.Information($"UDP: {objDirRequest?.ToUserView()}");
             ObjDirResponse objDirResponse = SendAndReceive(objDirRequest);
-            Log.Information($"UDP: {objDirResponse?.ToUserView(objDirRequest)}");
+            if(objDirResponse is not null) Log.Information($"UDP: {objDirResponse?.ToUserView(objDirRequest)}");
             ObjectAccess outputObjectAccess = objDirResponse?.ToObjectAccess();
             return outputObjectAccess;
         }

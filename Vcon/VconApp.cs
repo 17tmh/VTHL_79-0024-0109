@@ -16,6 +16,7 @@ using Vcon.Udp;
 using Vcon.Rmq;
 using Vcon.Properties;
 using RabbitMQ.Client.Exceptions;
+using Vcon.VconEvents;
 
 namespace Vcon
 {
@@ -25,7 +26,9 @@ namespace Vcon
 
         IUdpTransferHandler _udpTransferHandler;
         IVconRmqProvider _rmqConnectionProvider;
-        
+
+        SortedList<Int64, IVconEvent> _eventList;
+
         ISubscriptionsList _subscriptionsList;
         SortedList<Int64, Subscription> _udpTransferList;
         ConcurrentQueue<ObjectAcessAndSubscription> _cq;
@@ -36,6 +39,8 @@ namespace Vcon
         {
             _rmqConnectionProvider = rmqConnectionProvider;
             _udpTransferHandler = udpTransferHandler;
+
+            _eventList = new SortedList<Int64, IVconEvent>();
 
             _subscriptionsList = new SubscriptionsList();
             _udpTransferList = new SortedList<Int64, Subscription>();
@@ -103,7 +108,9 @@ namespace Vcon
                 {
                     lock (_lockingObject)
                     {
-                        _udpTransferList.Add(DateTime.Now.ToFileTime(), new Subscription(objectRequest.ObjectAccess, 0, objectRequest.Header.SessionId));
+                        Int64 now = DateTime.Now.ToFileTime();
+                        _eventList.Add(now, new ObjectRequestVconEvent(now, objectRequest));
+                        //_udpTransferList.Add(DateTime.Now.ToFileTime(), new Subscription(objectRequest.ObjectAccess, 0, objectRequest.Header.SessionId));
                     }
                 }
                 else if (ea.VconMessage is ObjectSubscribeRequest objectSubscribeRequest)
@@ -134,13 +141,15 @@ namespace Vcon
                 {
                     lock (_lockingObject)
                     {
-                        Int64 timestampBefore = DateTime.Now.ToFileTime();
-                        BitAccess responseBitAccess = _udpTransferHandler.PerformBitAccess(bitRequest.BitAccess);
-                        Int64 timestampAfter = DateTime.Now.ToFileTime();
+                        Int64 now = DateTime.Now.ToFileTime();
+                        _eventList.Add(now, new BitRequestVconEvent(now, bitRequest));
+                        //Int64 timestampBefore = DateTime.Now.ToFileTime();
+                        //BitAccess responseBitAccess = _udpTransferHandler.PerformBitAccess(bitRequest.BitAccess);
+                        //Int64 timestampAfter = DateTime.Now.ToFileTime();
 
-                        BitResponse bitResponse = new BitResponse(bitRequest.Header.SessionId, new BitData(responseBitAccess, (timestampBefore + timestampAfter) / 2));
+                        //BitResponse bitResponse = new BitResponse(bitRequest.Header.SessionId, new BitData(responseBitAccess, (timestampBefore + timestampAfter) / 2));
 
-                        _rmqConnectionProvider.Send(bitResponse);
+                        //_rmqConnectionProvider.Send(bitResponse);
 
                     }
                 }
@@ -215,63 +224,102 @@ namespace Vcon
 
         public void Run()
         {
-            while (true)
+            while(true)
             {
-                lock (_lockingObject)
+                lock(_lockingObject)
                 {
-                    if (_udpTransferList.Count > 0)
+                    if (_eventList.Count > 0 && _eventList.First().Key < DateTime.Now.ToFileTime())
                     {
-                        Int64 key = _udpTransferList.First().Key;
-                        if (key < DateTime.Now.ToFileTime())
+                        IVconEvent vconEvent = _eventList.First().Value;
+                        _eventList.Remove(vconEvent.TimeKey);
+
+                        if (vconEvent is ObjectRequestVconEvent objectRequestVconEvent)
                         {
-                            Subscription subscription = _udpTransferList[key];
-                            _udpTransferList.Remove(key);
-
-                            if(subscription.Removed == false)
+                            Int64 timestampBefore = DateTime.Now.ToFileTime();
+                            ObjectAccess responseObjectAccess = _udpTransferHandler.PerformObjectAccess(objectRequestVconEvent.ObjectRequest.ObjectAccess);
+                            Int64 timestampAfter = DateTime.Now.ToFileTime();
+                            Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
+                            if(responseObjectAccess is not null)
                             {
-                                Int64 timestampBefore = DateTime.Now.ToFileTime();
-                                ObjectAccess responseObjectAccess = _udpTransferHandler.PerformObjectAccess(subscription.DataAccess);
-                                Int64 timestampAfter = DateTime.Now.ToFileTime();
-
-                                if (responseObjectAccess is not null)
-                                {
-                              
-                                    if (subscription.Id != 0)
-                                    {
-                                        // Is Subscription
-                                        _periodicDataList[subscription.SessionId].Add(new ObjectAcessAndSubscription(responseObjectAccess, subscription, (timestampBefore+timestampAfter)/2));
-                                        _udpTransferList.Add(DateTime.FromFileTimeUtc(key).AddMilliseconds(subscription.Period).ToFileTime(), subscription);
-                                    }
-                                    else
-                                    {
-                                        // Is ObjectRequest
-                                        _cq.Enqueue(new ObjectAcessAndSubscription(responseObjectAccess, subscription, (timestampBefore + timestampAfter) / 2));
-                                        _ = Task.Run(() => EmptyTheQueue());
-                                    }
-                                }
-                                else
-                                {
-                                    // In case of timeout, responseObjectAccess will be null. In case of a subscription, add the next ObjectAccess neverthe less (with Time = now)
-                                    if (subscription.Id != 0)
-                                    {
-                                        // Is Subscription
-                                        _udpTransferList.Add(DateTime.Now.AddMilliseconds(subscription.Period).ToFileTime(), subscription);
-                                    }
-                                }
+                                ObjectResponse objectResponse = new ObjectResponse(objectRequestVconEvent.ObjectRequest.Header.SessionId, new ObjectData(responseObjectAccess, timestampEstimated));
+                                _rmqConnectionProvider.Send(objectResponse);
                             }
-
-
-
-
-
                         }
+                        else if(vconEvent is BitRequestVconEvent bitRequestVconEvent)
+                        {
+                            Int64 timestampBefore = DateTime.Now.ToFileTime();
+                            BitAccess responseBitAccess = _udpTransferHandler.PerformBitAccess(bitRequestVconEvent.BitRequest.BitAccess);
+                            Int64 timestampAfter = DateTime.Now.ToFileTime();
+                            Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
+                            BitResponse bitResponse = new BitResponse(bitRequestVconEvent.BitRequest.Header.SessionId, new BitData(responseBitAccess, timestampEstimated));
+                            _rmqConnectionProvider.Send(bitResponse);
+                        }
+
+
+
                     }
-
                 }
-
-
                 Thread.Sleep(1);
             }
+
+
+            //while (true)
+            //{
+            //    lock (_lockingObject)
+            //    {
+            //        if (_udpTransferList.Count > 0)
+            //        {
+            //            Int64 key = _udpTransferList.First().Key;
+            //            if (key < DateTime.Now.ToFileTime())
+            //            {
+            //                Subscription subscription = _udpTransferList[key];
+            //                _udpTransferList.Remove(key);
+
+            //                if(subscription.Removed == false)
+            //                {
+            //                    Int64 timestampBefore = DateTime.Now.ToFileTime();
+            //                    ObjectAccess responseObjectAccess = _udpTransferHandler.PerformObjectAccess(subscription.DataAccess);
+            //                    Int64 timestampAfter = DateTime.Now.ToFileTime();
+
+            //                    if (responseObjectAccess is not null)
+            //                    {
+                              
+            //                        if (subscription.Id != 0)
+            //                        {
+            //                            // Is Subscription
+            //                            _periodicDataList[subscription.SessionId].Add(new ObjectAcessAndSubscription(responseObjectAccess, subscription, (timestampBefore+timestampAfter)/2));
+            //                            _udpTransferList.Add(DateTime.FromFileTimeUtc(key).AddMilliseconds(subscription.Period).ToFileTime(), subscription);
+            //                        }
+            //                        else
+            //                        {
+            //                            // Is ObjectRequest
+            //                            _cq.Enqueue(new ObjectAcessAndSubscription(responseObjectAccess, subscription, (timestampBefore + timestampAfter) / 2));
+            //                            _ = Task.Run(() => EmptyTheQueue());
+            //                        }
+            //                    }
+            //                    else
+            //                    {
+            //                        // In case of timeout, responseObjectAccess will be null. In case of a subscription, add the next ObjectAccess neverthe less (with Time = now)
+            //                        if (subscription.Id != 0)
+            //                        {
+            //                            // Is Subscription
+            //                            _udpTransferList.Add(DateTime.Now.AddMilliseconds(subscription.Period).ToFileTime(), subscription);
+            //                        }
+            //                    }
+            //                }
+
+
+
+
+
+            //            }
+            //        }
+
+            //    }
+
+
+            //    Thread.Sleep(1);
+            //}
         }
 
         // Send ObjectResponse, called whenever there is one
