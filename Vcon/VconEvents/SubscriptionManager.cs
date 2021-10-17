@@ -15,6 +15,8 @@ namespace Vcon.VconEvents
         public UInt32 SubscriptionDataAsyncPeriod { get; private set; } // in ms
         public SendSubscriptionDataAsyncVconEvent NextSendSubscriptionDataAsyncVconEvent { get; private set; }
 
+        public bool LastRoundSignal { get; private set; }
+
         private UInt64 _counter; // Should be enough to never have problems.
         private Dictionary<string, ObjectSubscription> _objectSubscriptions;
         private Dictionary<string, BitSubscription> _bitSubscriptions;
@@ -27,6 +29,8 @@ namespace Vcon.VconEvents
             SessionId = sessionId;
             SubscriptionDataAsyncPeriod = 1000; // 1000ms is default value
             NextSendSubscriptionDataAsyncVconEvent = new SendSubscriptionDataAsyncVconEvent(DateTime.Now.AddMilliseconds(SubscriptionDataAsyncPeriod).ToFileTime(), this);
+
+            LastRoundSignal = false;
 
             _objectSubscriptions = new Dictionary<string, ObjectSubscription>();
             _bitSubscriptions = new Dictionary<string, BitSubscription>();
@@ -47,6 +51,31 @@ namespace Vcon.VconEvents
         public void RemoveObjectSubscription(string subscriptionId)
         {
             _objectSubscriptions.Remove(subscriptionId);
+        }
+
+        public BitSubscription AddBitSubscription(BitSubscribeRequest bitSubscribeRequest)
+        {
+            _counter++;
+            string subscriptionId = $"{SessionId}_{_counter}";
+            throw new NotImplementedException();
+            //ObjectSubscription objectSubscription = new ObjectSubscription(subscriptionId, objectSubscribeRequest.ObjectSubcribeAccess.Period, this, objectSubscribeRequest.ObjectSubcribeAccess.ObjectAccess);
+            //_objectSubscriptions.Add(objectSubscription.SubscriptionId, objectSubscription);
+            //return objectSubscription;
+        }
+
+        public bool TryGetObjectSubscription(string subscriptionId, out ObjectSubscription objectSubscription)
+        {
+            return _objectSubscriptions.TryGetValue(subscriptionId, out objectSubscription);
+        }
+
+        public bool TryGetBitSubscription(string subscriptionId, out BitSubscription bitSubscription)
+        {
+            return _bitSubscriptions.TryGetValue(subscriptionId, out bitSubscription);
+        }
+
+        public void RemoveBitSubscription(string subscriptionId)
+        {
+            _bitSubscriptions.Remove(subscriptionId);
         }
 
         public bool NothingToManageAnyMore()
@@ -78,6 +107,11 @@ namespace Vcon.VconEvents
         public SubscriptionDataAsync GetSubscriptionDataAsyncMessage()
         {
             return new SubscriptionDataAsync(SessionId, _objectDataPlusSubscriptionIdList, _bitDataPlusSubscriptionIdList);
+        }
+
+        public void SetLastRoundSignal()
+        {
+            LastRoundSignal = true;
         }
     }
 }

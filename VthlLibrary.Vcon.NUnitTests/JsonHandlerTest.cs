@@ -155,8 +155,8 @@ namespace VthlLibrary.Vcon.NUnitTests
 
             _exampleList.Add(subscriptionDataAsync);
 
-            unsubscribeRequest = new UnsubscribeRequest(sessionId, 23);
-            unsubscribeResponse = new UnsubscribeResponse(sessionId, true, "", 123);
+            unsubscribeRequest = new UnsubscribeRequest(sessionId, "TryUnsubscribeThis");
+            unsubscribeResponse = new UnsubscribeResponse(sessionId, true, "", "UnsubscribedThis");
 
             _exampleList.Add(unsubscribeRequest);
             _exampleList.Add(unsubscribeResponse);

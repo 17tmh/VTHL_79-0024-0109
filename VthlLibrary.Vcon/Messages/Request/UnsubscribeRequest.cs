@@ -13,7 +13,7 @@ namespace VthlLibrary.Vcon.Messages.Request
         public static readonly JsonSchema MessageSchema;
 
         public Header Header { get; private set; }
-        public UInt32 SubscriptionId { get; private set; }
+        public string SubscriptionId { get; private set; }
 
         static UnsubscribeRequest()
         {
@@ -24,7 +24,7 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .Type(SchemaValueType.Object)
                 .Properties(
                 ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
-                ("SubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
+                ("SubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.String))
                 )
                 .Required("Header", "SubscriptionId")
                 .AdditionalProperties(false);
@@ -36,16 +36,16 @@ namespace VthlLibrary.Vcon.Messages.Request
         }
 
         [JsonConstructor]
-        public UnsubscribeRequest(Header header, UInt32 subscriptionId)
+        public UnsubscribeRequest(Header header, string subscriptionId)
         {
             Header = header;
             SubscriptionId = subscriptionId;
         }
 
-        public UnsubscribeRequest(string sessionId, UInt32 subscriptionId)
+        public UnsubscribeRequest(string sessionId, string subscriptionId)
             : this(new Header(MessageName, MessageDirection, sessionId), subscriptionId) { }
 
-        public UnsubscribeRequest(UInt32 subscriptionId)
+        public UnsubscribeRequest(string subscriptionId)
             : this(new Header(MessageName, MessageDirection), subscriptionId) { }
 
         public string GetRountingKeyForSending()

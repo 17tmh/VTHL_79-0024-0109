@@ -87,7 +87,7 @@ namespace VconClient.Providers
 
         public UnsubscribeRequest GetUnsubscribeRequest()
         {
-            return new UnsubscribeRequest(1);
+            return new UnsubscribeRequest("DefaultSessionId_1");
         }
 
         public MeasurementRequest GetMeasurementRequest()

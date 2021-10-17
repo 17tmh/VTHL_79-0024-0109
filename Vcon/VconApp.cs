@@ -115,7 +115,14 @@ namespace Vcon
                     {
                         ObjectRequestVconEvent objectRequestVconEvent = new ObjectRequestVconEvent(DateTime.Now.ToFileTime(), objectRequest);
                         _eventQueue.Add(objectRequestVconEvent.TimeKey, objectRequestVconEvent);
-                        //_udpTransferList.Add(DateTime.Now.ToFileTime(), new Subscription(objectRequest.ObjectAccess, 0, objectRequest.Header.SessionId));
+                    }
+                }
+                else if (ea.VconMessage is BitRequest bitRequest)
+                {
+                    lock (_lockingObject)
+                    {
+                        BitRequestVconEvent bitRequestVconEvent = new BitRequestVconEvent(DateTime.Now.ToFileTime(), bitRequest);
+                        _eventQueue.Add(bitRequestVconEvent.TimeKey, bitRequestVconEvent);
                     }
                 }
                 else if (ea.VconMessage is ObjectSubscribeRequest objectSubscribeRequest)
@@ -134,72 +141,68 @@ namespace Vcon
                         SubscribeResponse subscribeResponse = new SubscribeResponse(subscriptionManager.SessionId, true, "", objectSubscription.SubscriptionId);
                         _rmqConnectionProvider.Send(subscribeResponse);
                     }
-                    //Subscription subscription = new Subscription(objectSubscribeRequest.ObjectSubcribeAccess.ObjectAccess, objectSubscribeRequest.ObjectSubcribeAccess.Period, objectSubscribeRequest.Header.SessionId);
-                    //bool result;
-
-                    //lock (_lockingObject)
-                    //{
-                    //    if (_periodicDataList.ContainsKey(subscription.SessionId) == false)
-                    //    {
-                    //        _periodicDataList.Add(subscription.SessionId, new List<ObjectAcessAndSubscription>());
-                    //        _timers.Add(subscription.SessionId, new Timer(callback: new TimerCallback(SendPeriodicData), subscription.SessionId, 1000, 1000));
-                    //    }
-
-                    //    result = _subscriptionsList.TryAddSubscription(subscription);
-
-                    //    if (result)
-                    //    {
-                    //        _udpTransferList.Add(DateTime.Now.AddMilliseconds(subscription.Period).ToFileTime(), subscription);
-                    //    }
-                    //}
-
-                    //SubscribeResponse subscribeResponse = new SubscribeResponse(objectSubscribeRequest.Header.SessionId, result, "", subscription.Id);
-                    //_rmqConnectionProvider.Send(subscribeResponse);
-                }
-                else if (ea.VconMessage is BitRequest bitRequest)
-                {
-                    lock (_lockingObject)
-                    {
-                        BitRequestVconEvent bitRequestVconEvent = new BitRequestVconEvent(DateTime.Now.ToFileTime(), bitRequest);
-                        _eventQueue.Add(bitRequestVconEvent.TimeKey, bitRequestVconEvent);
-                        //Int64 timestampBefore = DateTime.Now.ToFileTime();
-                        //BitAccess responseBitAccess = _udpTransferHandler.PerformBitAccess(bitRequest.BitAccess);
-                        //Int64 timestampAfter = DateTime.Now.ToFileTime();
-
-                        //BitResponse bitResponse = new BitResponse(bitRequest.Header.SessionId, new BitData(responseBitAccess, (timestampBefore + timestampAfter) / 2));
-
-                        //_rmqConnectionProvider.Send(bitResponse);
-
-                    }
                 }
                 else if (ea.VconMessage is UnsubscribeRequest unsubscribeRequest)
                 {
-                    UnsubscribeResponse unsubscribeResponse;
-
                     lock (_lockingObject)
                     {
-                        if (_subscriptionsList.IsValidPair(unsubscribeRequest.Header.SessionId, unsubscribeRequest.SubscriptionId))
+                        if (_subscriptionHandler.TryGetValue(unsubscribeRequest.Header.SessionId, out SubscriptionManager subscriptionManager) == false)
                         {
-                            _subscriptionsList.TryRemoveSubscriptionById(unsubscribeRequest.SubscriptionId);
-                            unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, true, "", unsubscribeRequest.SubscriptionId);
-
-                            if (_subscriptionsList.SessionIdUsed(unsubscribeRequest.Header.SessionId) == false)
-                            {
-                                _timers[unsubscribeRequest.Header.SessionId].Dispose();
-                                _timers.Remove(unsubscribeRequest.Header.SessionId);
-                                _periodicDataList.Remove(unsubscribeRequest.Header.SessionId);
-                            }
-
+                            _rmqConnectionProvider.Send(new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, false, "No subcription found for this sessionId.", ""));
                         }
                         else
                         {
-                            unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, false, "Error", unsubscribeRequest.SubscriptionId);
-                        }
+                            if(subscriptionManager.TryGetObjectSubscription(unsubscribeRequest.SubscriptionId, out ObjectSubscription objectSubscription))
+                            {
+                                _eventQueue.Remove(objectSubscription.NextObjectSubscriptionVconEvent.TimeKey);
+                                _rmqConnectionProvider.Send(new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, true, "", objectSubscription.SubscriptionId));
+                                subscriptionManager.RemoveObjectSubscription(objectSubscription.SubscriptionId);
+                            }
+                            else if(subscriptionManager.TryGetBitSubscription(unsubscribeRequest.SubscriptionId, out BitSubscription bitSubscription))
+                            {
 
+                            }
+                            else
+                            {
+                                _rmqConnectionProvider.Send(new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, false, "No subcription found for this subscriptionId.", ""));
+                            }
+
+                            if(subscriptionManager.NothingToManageAnyMore())
+                            {
+                                subscriptionManager.SetLastRoundSignal();
+                                _subscriptionHandler.Remove(subscriptionManager.SessionId);
+                            }
+                        }
                     }
 
-                    _rmqConnectionProvider.Send(unsubscribeResponse);
-                }
+
+
+                        //UnsubscribeResponse unsubscribeResponse;
+
+                        //lock (_lockingObject)
+                        //{
+                        //    if (_subscriptionsList.IsValidPair(unsubscribeRequest.Header.SessionId, unsubscribeRequest.SubscriptionId))
+                        //    {
+                        //        _subscriptionsList.TryRemoveSubscriptionById(unsubscribeRequest.SubscriptionId);
+                        //        unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, true, "", unsubscribeRequest.SubscriptionId);
+
+                        //        if (_subscriptionsList.SessionIdUsed(unsubscribeRequest.Header.SessionId) == false)
+                        //        {
+                        //            _timers[unsubscribeRequest.Header.SessionId].Dispose();
+                        //            _timers.Remove(unsubscribeRequest.Header.SessionId);
+                        //            _periodicDataList.Remove(unsubscribeRequest.Header.SessionId);
+                        //        }
+
+                        //    }
+                        //    else
+                        //    {
+                        //        unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, false, "Error", unsubscribeRequest.SubscriptionId);
+                        //    }
+
+                        //}
+
+                        //_rmqConnectionProvider.Send(unsubscribeResponse);
+                    }
             };
 
             _rmqConnectionProvider.NoRouteErrorEvent += (sender, ea) =>
@@ -291,8 +294,11 @@ namespace Vcon
                             _rmqConnectionProvider.Send(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.GetSubscriptionDataAsyncMessage());
                             sendSubscriptionDataAsyncVconEvent.SubscriptionManager.ClearSubscriptionDataLists();
 
-                            sendSubscriptionDataAsyncVconEvent.SubscriptionManager.UpdateNextSendSubscriptionDataAsyncVconEvent();
-                            _eventQueue.Add(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent.TimeKey, sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent);
+                            if(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.LastRoundSignal == false)
+                            {
+                                sendSubscriptionDataAsyncVconEvent.SubscriptionManager.UpdateNextSendSubscriptionDataAsyncVconEvent();
+                                _eventQueue.Add(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent.TimeKey, sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent);
+                            }
                         }
 
 

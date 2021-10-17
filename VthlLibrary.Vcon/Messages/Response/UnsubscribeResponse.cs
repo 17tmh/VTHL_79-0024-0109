@@ -15,7 +15,7 @@ namespace VthlLibrary.Vcon.Messages.Response
         public Header Header { get; private set; }
         public bool Successful { get; private set; }
         public string ErrorMessage { get; private set; }
-        public UInt32 OldSubscriptionId { get; private set; }
+        public string SubscriptionId { get; private set; }
 
         static UnsubscribeResponse()
         {
@@ -28,9 +28,9 @@ namespace VthlLibrary.Vcon.Messages.Response
                 ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
                 ("Successful", new JsonSchemaBuilder().Type(SchemaValueType.Boolean)),
                 ("ErrorMessage", new JsonSchemaBuilder().Type(SchemaValueType.String)),
-                ("OldSubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
+                ("SubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.String))
                 )
-                .Required("Header", "Successful", "ErrorMessage", "OldSubscriptionId")
+                .Required("Header", "Successful", "ErrorMessage", "SubscriptionId")
                 .AdditionalProperties(false);
         }
 
@@ -40,19 +40,19 @@ namespace VthlLibrary.Vcon.Messages.Response
         }
 
         [JsonConstructor]
-        public UnsubscribeResponse(Header header, bool successful, string errorMessage, UInt32 oldSubscriptionId)
+        public UnsubscribeResponse(Header header, bool successful, string errorMessage, string subscriptionId)
         {
             Header = header;
             Successful = successful;
             ErrorMessage = errorMessage;
-            OldSubscriptionId = oldSubscriptionId;
+            SubscriptionId = subscriptionId;
         }
 
-        public UnsubscribeResponse(string sessionId, bool successful, string errorMessage, UInt32 oldSubscriptionId)
-            : this(new Header(MessageName, MessageDirection, sessionId), successful, errorMessage, oldSubscriptionId) { }
+        public UnsubscribeResponse(string sessionId, bool successful, string errorMessage, string subscriptionId)
+            : this(new Header(MessageName, MessageDirection, sessionId), successful, errorMessage, subscriptionId) { }
 
-        public UnsubscribeResponse(bool successful, string errorMessage, UInt32 oldSubscriptionId)
-            : this(new Header(MessageName, MessageDirection), successful, errorMessage, oldSubscriptionId) { }
+        public UnsubscribeResponse(bool successful, string errorMessage, string subscriptionId)
+            : this(new Header(MessageName, MessageDirection), successful, errorMessage, subscriptionId) { }
 
         public string GetRountingKeyForSending()
         {
