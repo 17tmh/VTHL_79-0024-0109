@@ -48,19 +48,23 @@ namespace Vcon.VconEvents
             return objectSubscription;
         }
 
+        public BitSubscription AddBitSubscription(BitSubscribeRequest bitSubscribeRequest)
+        {
+            _counter++;
+            string subscriptionId = $"{SessionId}_{_counter}";
+            BitSubscription bitSubscription = new BitSubscription(subscriptionId, bitSubscribeRequest.BitSubscribeAccess.Period, this, bitSubscribeRequest.BitSubscribeAccess.BitAccess);
+            _bitSubscriptions.Add(bitSubscription.SubscriptionId, bitSubscription);
+            return bitSubscription;
+        }
+
         public void RemoveObjectSubscription(string subscriptionId)
         {
             _objectSubscriptions.Remove(subscriptionId);
         }
 
-        public BitSubscription AddBitSubscription(BitSubscribeRequest bitSubscribeRequest)
+        public void RemoveBitSubscription(string subscriptionId)
         {
-            _counter++;
-            string subscriptionId = $"{SessionId}_{_counter}";
-            throw new NotImplementedException();
-            //ObjectSubscription objectSubscription = new ObjectSubscription(subscriptionId, objectSubscribeRequest.ObjectSubcribeAccess.Period, this, objectSubscribeRequest.ObjectSubcribeAccess.ObjectAccess);
-            //_objectSubscriptions.Add(objectSubscription.SubscriptionId, objectSubscription);
-            //return objectSubscription;
+            _bitSubscriptions.Remove(subscriptionId);
         }
 
         public bool TryGetObjectSubscription(string subscriptionId, out ObjectSubscription objectSubscription)
@@ -71,11 +75,6 @@ namespace Vcon.VconEvents
         public bool TryGetBitSubscription(string subscriptionId, out BitSubscription bitSubscription)
         {
             return _bitSubscriptions.TryGetValue(subscriptionId, out bitSubscription);
-        }
-
-        public void RemoveBitSubscription(string subscriptionId)
-        {
-            _bitSubscriptions.Remove(subscriptionId);
         }
 
         public bool NothingToManageAnyMore()

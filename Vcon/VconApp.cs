@@ -142,6 +142,23 @@ namespace Vcon
                         _rmqConnectionProvider.Send(subscribeResponse);
                     }
                 }
+                else if (ea.VconMessage is BitSubscribeRequest bitSubscribeRequest)
+                {
+                    lock (_lockingObject)
+                    {
+                        if (_subscriptionHandler.TryGetValue(bitSubscribeRequest.Header.SessionId, out SubscriptionManager subscriptionManager) == false)
+                        {
+                            subscriptionManager = new SubscriptionManager(bitSubscribeRequest.Header.SessionId);
+                            _subscriptionHandler.Add(subscriptionManager.SessionId, subscriptionManager);
+                            _eventQueue.Add(subscriptionManager.NextSendSubscriptionDataAsyncVconEvent.TimeKey, subscriptionManager.NextSendSubscriptionDataAsyncVconEvent);
+                        }
+                        BitSubscription bitSubscription = subscriptionManager.AddBitSubscription(bitSubscribeRequest);
+                        _eventQueue.Add(bitSubscription.NextBitSubscriptionVconEvent.TimeKey, bitSubscription.NextBitSubscriptionVconEvent);
+
+                        SubscribeResponse subscribeResponse = new SubscribeResponse(subscriptionManager.SessionId, true, "", bitSubscription.SubscriptionId);
+                        _rmqConnectionProvider.Send(subscribeResponse);
+                    }
+                }
                 else if (ea.VconMessage is UnsubscribeRequest unsubscribeRequest)
                 {
                     lock (_lockingObject)
@@ -152,57 +169,31 @@ namespace Vcon
                         }
                         else
                         {
-                            if(subscriptionManager.TryGetObjectSubscription(unsubscribeRequest.SubscriptionId, out ObjectSubscription objectSubscription))
+                            if (subscriptionManager.TryGetObjectSubscription(unsubscribeRequest.SubscriptionId, out ObjectSubscription objectSubscription))
                             {
                                 _eventQueue.Remove(objectSubscription.NextObjectSubscriptionVconEvent.TimeKey);
-                                _rmqConnectionProvider.Send(new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, true, "", objectSubscription.SubscriptionId));
+                                _rmqConnectionProvider.Send(new UnsubscribeResponse(subscriptionManager.SessionId, true, "", objectSubscription.SubscriptionId));
                                 subscriptionManager.RemoveObjectSubscription(objectSubscription.SubscriptionId);
                             }
-                            else if(subscriptionManager.TryGetBitSubscription(unsubscribeRequest.SubscriptionId, out BitSubscription bitSubscription))
+                            else if (subscriptionManager.TryGetBitSubscription(unsubscribeRequest.SubscriptionId, out BitSubscription bitSubscription))
                             {
-
+                                _eventQueue.Remove(bitSubscription.NextBitSubscriptionVconEvent.TimeKey);
+                                _rmqConnectionProvider.Send(new UnsubscribeResponse(subscriptionManager.SessionId, true, "", bitSubscription.SubscriptionId));
+                                subscriptionManager.RemoveBitSubscription(bitSubscription.SubscriptionId);
                             }
                             else
                             {
                                 _rmqConnectionProvider.Send(new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, false, "No subcription found for this subscriptionId.", ""));
                             }
 
-                            if(subscriptionManager.NothingToManageAnyMore())
+                            if (subscriptionManager.NothingToManageAnyMore())
                             {
                                 subscriptionManager.SetLastRoundSignal();
                                 _subscriptionHandler.Remove(subscriptionManager.SessionId);
                             }
                         }
                     }
-
-
-
-                        //UnsubscribeResponse unsubscribeResponse;
-
-                        //lock (_lockingObject)
-                        //{
-                        //    if (_subscriptionsList.IsValidPair(unsubscribeRequest.Header.SessionId, unsubscribeRequest.SubscriptionId))
-                        //    {
-                        //        _subscriptionsList.TryRemoveSubscriptionById(unsubscribeRequest.SubscriptionId);
-                        //        unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, true, "", unsubscribeRequest.SubscriptionId);
-
-                        //        if (_subscriptionsList.SessionIdUsed(unsubscribeRequest.Header.SessionId) == false)
-                        //        {
-                        //            _timers[unsubscribeRequest.Header.SessionId].Dispose();
-                        //            _timers.Remove(unsubscribeRequest.Header.SessionId);
-                        //            _periodicDataList.Remove(unsubscribeRequest.Header.SessionId);
-                        //        }
-
-                        //    }
-                        //    else
-                        //    {
-                        //        unsubscribeResponse = new UnsubscribeResponse(unsubscribeRequest.Header.SessionId, false, "Error", unsubscribeRequest.SubscriptionId);
-                        //    }
-
-                        //}
-
-                        //_rmqConnectionProvider.Send(unsubscribeResponse);
-                    }
+                }
             };
 
             _rmqConnectionProvider.NoRouteErrorEvent += (sender, ea) =>
@@ -289,12 +280,31 @@ namespace Vcon
                             ojbectSubscriptionVconEvent.MyCreator.UpdateNextObjectSubscriptionVconEvent();
                             _eventQueue.Add(ojbectSubscriptionVconEvent.MyCreator.NextObjectSubscriptionVconEvent.TimeKey, ojbectSubscriptionVconEvent.MyCreator.NextObjectSubscriptionVconEvent);
                         }
+                        else if (vconEvent is BitSubscriptionVconEvent bitSubscriptionVconEvent)
+                        {
+                            Int64 timestampBefore = DateTime.Now.ToFileTime();
+                            BitAccess responseBitAcess = _udpTransferHandler.PerformBitAccess(bitSubscriptionVconEvent.MyCreator.BitAccess);
+                            Int64 timestampAfter = DateTime.Now.ToFileTime();
+                            Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
+
+                            bitSubscriptionVconEvent.MyCreator.MyManager.AddBitDataPlusSubscriptionId(new BitDataPlusSubscriptionId(responseBitAcess, timestampEstimated, bitSubscriptionVconEvent.MyCreator.SubscriptionId));
+
+                            //BitResponse bitResponse = new BitResponse(bitRequestVconEvent.BitRequest.Header.SessionId, new BitData(responseBitAccess, timestampEstimated));
+                            //_rmqConnectionProvider.Send(bitResponse);
+
+                            //if (responseObjectAccess is not null)
+                            //{
+                            //    ojbectSubscriptionVconEvent.MyCreator.MyManager.AddObjectDataPlusSubscriptionId(new ObjectDataPlusSubscriptionId(responseObjectAccess, timestampEstimated, ojbectSubscriptionVconEvent.MyCreator.SubscriptionId));
+                            //}
+                            bitSubscriptionVconEvent.MyCreator.UpdateNextBitSubscriptionVconEvent();
+                            _eventQueue.Add(bitSubscriptionVconEvent.MyCreator.NextBitSubscriptionVconEvent.TimeKey, bitSubscriptionVconEvent.MyCreator.NextBitSubscriptionVconEvent);
+                        }
                         else if (vconEvent is SendSubscriptionDataAsyncVconEvent sendSubscriptionDataAsyncVconEvent)
                         {
                             _rmqConnectionProvider.Send(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.GetSubscriptionDataAsyncMessage());
                             sendSubscriptionDataAsyncVconEvent.SubscriptionManager.ClearSubscriptionDataLists();
 
-                            if(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.LastRoundSignal == false)
+                            if (sendSubscriptionDataAsyncVconEvent.SubscriptionManager.LastRoundSignal == false)
                             {
                                 sendSubscriptionDataAsyncVconEvent.SubscriptionManager.UpdateNextSendSubscriptionDataAsyncVconEvent();
                                 _eventQueue.Add(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent.TimeKey, sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent);
