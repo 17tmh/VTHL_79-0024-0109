@@ -9,9 +9,9 @@ using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.VconEventArgs;
 using System.Diagnostics;
 
-namespace VconClient.Providers
+namespace VconListener.Providers
 {
-    public class VconListenerRmqProvider : IDisposable
+    public class VconListenerRmqProvider : IDisposable, IVconListenerRmqProvider
     {
         public string HostName { get; private set; }
         public string UserName { get; private set; }
