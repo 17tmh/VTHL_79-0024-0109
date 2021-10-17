@@ -92,6 +92,8 @@ namespace Vcon
 
             _rmqConnectionProvider.VconMessageReceived += (_, ea) =>
             {
+                Log.Information($"RMQ: {ea.VconMessage.Header.Type} received.");
+
                 if (ea.VconMessage is ControlAndStatusRequest controlAndStatusRequest)
                 {
                     string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
