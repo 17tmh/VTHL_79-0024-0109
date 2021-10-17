@@ -114,7 +114,7 @@ namespace VthlLibrary.Vcon.NUnitTests
             _exampleList.Add(objectSubscribeRequest);
             _exampleList.Add(bitSubscribeRequest);
 
-            subscribeResponse = new SubscribeResponse(sessionId, true,  "", 17);
+            subscribeResponse = new SubscribeResponse(sessionId, true,  "", "NewSubscription_01");
 
             _exampleList.Add(subscribeResponse);
 
@@ -141,13 +141,13 @@ namespace VthlLibrary.Vcon.NUnitTests
 
             _exampleList.Add(measurementDataAsync);
 
-            ObjectDataPlusSubscriptionId objectDataPlusSubscriptionId1 = new ObjectDataPlusSubscriptionId(responseObjectAccess1, DateTime.Now.ToFileTime(), 1);
-            ObjectDataPlusSubscriptionId objectDataPlusSubscriptionId2 = new ObjectDataPlusSubscriptionId(responseObjectAccess2, DateTime.Now.ToFileTime(), 2);
-            ObjectDataPlusSubscriptionId objectDataPlusSubscriptionId3 = new ObjectDataPlusSubscriptionId(responseObjectAccess3, DateTime.Now.ToFileTime(), 3);
+            ObjectDataPlusSubscriptionId objectDataPlusSubscriptionId1 = new ObjectDataPlusSubscriptionId(responseObjectAccess1, DateTime.Now.ToFileTime(), "subscription_01");
+            ObjectDataPlusSubscriptionId objectDataPlusSubscriptionId2 = new ObjectDataPlusSubscriptionId(responseObjectAccess2, DateTime.Now.ToFileTime(), "subscription_02");
+            ObjectDataPlusSubscriptionId objectDataPlusSubscriptionId3 = new ObjectDataPlusSubscriptionId(responseObjectAccess3, DateTime.Now.ToFileTime(), "subscription_03");
 
-            BitDataPlusSubscriptionId bitDataPlusSubscriptionId1 = new BitDataPlusSubscriptionId(responseBitAccess1, DateTime.Now.ToFileTime(), 10);
-            BitDataPlusSubscriptionId bitDataPlusSubscriptionId2 = new BitDataPlusSubscriptionId(responseBitAccess2, DateTime.Now.ToFileTime(), 11);
-            BitDataPlusSubscriptionId bitDataPlusSubscriptionId3 = new BitDataPlusSubscriptionId(responseBitAccess3, DateTime.Now.ToFileTime(), 12);
+            BitDataPlusSubscriptionId bitDataPlusSubscriptionId1 = new BitDataPlusSubscriptionId(responseBitAccess1, DateTime.Now.ToFileTime(), "subscription_10");
+            BitDataPlusSubscriptionId bitDataPlusSubscriptionId2 = new BitDataPlusSubscriptionId(responseBitAccess2, DateTime.Now.ToFileTime(), "subscription_11");
+            BitDataPlusSubscriptionId bitDataPlusSubscriptionId3 = new BitDataPlusSubscriptionId(responseBitAccess3, DateTime.Now.ToFileTime(), "subscription_12");
 
             subscriptionDataAsync = new SubscriptionDataAsync(sessionId,
                 new List<ObjectDataPlusSubscriptionId>() { objectDataPlusSubscriptionId1, objectDataPlusSubscriptionId2, objectDataPlusSubscriptionId3 },

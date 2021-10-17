@@ -15,7 +15,7 @@ namespace VthlLibrary.Vcon.Messages.Response
         public Header Header { get; private set; }
         public bool Successful { get; private set; }
         public string ErrorMessage { get; private set; }
-        public UInt32 NewSubscriptionId { get; private set; } //work with string here!
+        public string SubscriptionId { get; private set; }
 
         static SubscribeResponse()
         {
@@ -28,9 +28,9 @@ namespace VthlLibrary.Vcon.Messages.Response
                 ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
                 ("Successful", new JsonSchemaBuilder().Type(SchemaValueType.Boolean)),
                 ("ErrorMessage", new JsonSchemaBuilder().Type(SchemaValueType.String)),
-                ("NewSubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
+                ("SubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.String))
                 )
-                .Required("Header", "Successful", "ErrorMessage", "NewSubscriptionId")
+                .Required("Header", "Successful", "ErrorMessage", "SubscriptionId")
                 .AdditionalProperties(false);
         }
 
@@ -40,19 +40,19 @@ namespace VthlLibrary.Vcon.Messages.Response
         }
 
         [JsonConstructor]
-        public SubscribeResponse(Header header, bool successful, string errorMessage, uint newSubscriptionId)
+        public SubscribeResponse(Header header, bool successful, string errorMessage, string subscriptionId)
         {
             Header = header;
             Successful = successful;
             ErrorMessage = errorMessage;
-            NewSubscriptionId = newSubscriptionId;
-        }
+            SubscriptionId = subscriptionId;
+        }                    
 
-        public SubscribeResponse(string sessionId, bool successful, string errorMessage, uint newSubscriptionId)
-            : this(new Header(MessageName, MessageDirection, sessionId), successful, errorMessage, newSubscriptionId) { }
+        public SubscribeResponse(string sessionId, bool successful, string errorMessage, string subscriptionId)
+            : this(new Header(MessageName, MessageDirection, sessionId), successful, errorMessage, subscriptionId) { }
 
-        public SubscribeResponse(bool successful, string errorMessage, uint newSubscriptionId)
-            : this(new Header(MessageName, MessageDirection), successful, errorMessage, newSubscriptionId) { }
+        public SubscribeResponse(bool successful, string errorMessage, string subscriptionId)
+            : this(new Header(MessageName, MessageDirection), successful, errorMessage, subscriptionId) { }
 
         public string GetRountingKeyForSending()
         {

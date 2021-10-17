@@ -10,12 +10,12 @@ namespace VthlLibrary.Vcon.Messages.Nested
 {
     public class BitDataPlusSubscriptionId
     {
-        public BitAccess BitAccess { get; set; }
-        public Int64 Timestamp { get; set; }
-        public UInt32 SubscriptionId { get; set; }
+        public BitAccess BitAccess { get; private set; }
+        public Int64 Timestamp { get; private set; }
+        public string SubscriptionId { get; private set; }
 
         [JsonConstructor]
-        public BitDataPlusSubscriptionId(BitAccess bitAccess, Int64 timestamp, UInt32 subscriptionId)
+        public BitDataPlusSubscriptionId(BitAccess bitAccess, Int64 timestamp, string subscriptionId)
         {
             BitAccess = bitAccess;
             Timestamp = timestamp;
@@ -29,7 +29,7 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 .Properties(
                 ("BitAccess", BitAccess.GetParameterizedSchema(direction)),
                 ("Timestamp", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(Int64.MinValue).Maximum(Int64.MaxValue)),
-                ("SubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
+                ("SubscriptionId", new JsonSchemaBuilder().Type(SchemaValueType.String))
                 )
                 .Required("BitAccess", "Timestamp", "SubscriptionId")
                 .AdditionalProperties(false);

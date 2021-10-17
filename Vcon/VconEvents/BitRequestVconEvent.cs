@@ -9,8 +9,8 @@ namespace Vcon.VconEvents
 {
     public class BitRequestVconEvent : IVconEvent
     {
-        public Int64 TimeKey { get; private set; }
-        public BitRequest BitRequest { get; private set; }
+        public Int64 TimeKey { get; }
+        public BitRequest BitRequest { get; }
 
         public BitRequestVconEvent(long time, BitRequest bitRequest)
         {

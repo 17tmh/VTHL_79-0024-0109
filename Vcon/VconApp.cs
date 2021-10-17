@@ -27,7 +27,9 @@ namespace Vcon
         IUdpTransferHandler _udpTransferHandler;
         IVconRmqProvider _rmqConnectionProvider;
 
-        SortedList<Int64, IVconEvent> _eventList;
+        SortedList<Int64, IVconEvent> _eventQueue;
+        Dictionary<string, SubscriptionManager> _subscriptionHandler;
+
 
         ISubscriptionsList _subscriptionsList;
         SortedList<Int64, Subscription> _udpTransferList;
@@ -38,9 +40,12 @@ namespace Vcon
         public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler)
         {
             _rmqConnectionProvider = rmqConnectionProvider;
-            _udpTransferHandler = udpTransferHandler;
+            _eventQueue = new SortedList<Int64, IVconEvent>();
+            _subscriptionHandler = new Dictionary<string, SubscriptionManager>();
 
-            _eventList = new SortedList<Int64, IVconEvent>();
+
+
+            _udpTransferHandler = udpTransferHandler;
 
             _subscriptionsList = new SubscriptionsList();
             _udpTransferList = new SortedList<Int64, Subscription>();
@@ -108,41 +113,55 @@ namespace Vcon
                 {
                     lock (_lockingObject)
                     {
-                        Int64 now = DateTime.Now.ToFileTime();
-                        _eventList.Add(now, new ObjectRequestVconEvent(now, objectRequest));
+                        ObjectRequestVconEvent objectRequestVconEvent = new ObjectRequestVconEvent(DateTime.Now.ToFileTime(), objectRequest);
+                        _eventQueue.Add(objectRequestVconEvent.TimeKey, objectRequestVconEvent);
                         //_udpTransferList.Add(DateTime.Now.ToFileTime(), new Subscription(objectRequest.ObjectAccess, 0, objectRequest.Header.SessionId));
                     }
                 }
                 else if (ea.VconMessage is ObjectSubscribeRequest objectSubscribeRequest)
                 {
-                    Subscription subscription = new Subscription(objectSubscribeRequest.ObjectSubcribeAccess.ObjectAccess, objectSubscribeRequest.ObjectSubcribeAccess.Period, objectSubscribeRequest.Header.SessionId);
-                    bool result;
-
                     lock (_lockingObject)
                     {
-                        if (_periodicDataList.ContainsKey(subscription.SessionId) == false)
+                        if (_subscriptionHandler.TryGetValue(objectSubscribeRequest.Header.SessionId, out SubscriptionManager subscriptionManager) == false)
                         {
-                            _periodicDataList.Add(subscription.SessionId, new List<ObjectAcessAndSubscription>());
-                            _timers.Add(subscription.SessionId, new Timer(callback: new TimerCallback(SendPeriodicData), subscription.SessionId, 1000, 1000));
+                            subscriptionManager = new SubscriptionManager(objectSubscribeRequest.Header.SessionId);
+                            _subscriptionHandler.Add(subscriptionManager.SessionId, subscriptionManager);
+                            _eventQueue.Add(subscriptionManager.NextSendSubscriptionDataAsyncVconEvent.TimeKey, subscriptionManager.NextSendSubscriptionDataAsyncVconEvent);
                         }
+                        ObjectSubscription objectSubscription = subscriptionManager.AddObjectSubscription(objectSubscribeRequest);
+                        _eventQueue.Add(objectSubscription.NextObjectSubscriptionVconEvent.TimeKey, objectSubscription.NextObjectSubscriptionVconEvent);
 
-                        result = _subscriptionsList.TryAddSubscription(subscription);
-
-                        if (result)
-                        {
-                            _udpTransferList.Add(DateTime.Now.AddMilliseconds(subscription.Period).ToFileTime(), subscription);
-                        }
+                        SubscribeResponse subscribeResponse = new SubscribeResponse(subscriptionManager.SessionId, true, "", objectSubscription.SubscriptionId);
+                        _rmqConnectionProvider.Send(subscribeResponse);
                     }
+                    //Subscription subscription = new Subscription(objectSubscribeRequest.ObjectSubcribeAccess.ObjectAccess, objectSubscribeRequest.ObjectSubcribeAccess.Period, objectSubscribeRequest.Header.SessionId);
+                    //bool result;
 
-                    SubscribeResponse subscribeResponse = new SubscribeResponse(objectSubscribeRequest.Header.SessionId, result, "", subscription.Id);
-                    _rmqConnectionProvider.Send(subscribeResponse);
+                    //lock (_lockingObject)
+                    //{
+                    //    if (_periodicDataList.ContainsKey(subscription.SessionId) == false)
+                    //    {
+                    //        _periodicDataList.Add(subscription.SessionId, new List<ObjectAcessAndSubscription>());
+                    //        _timers.Add(subscription.SessionId, new Timer(callback: new TimerCallback(SendPeriodicData), subscription.SessionId, 1000, 1000));
+                    //    }
+
+                    //    result = _subscriptionsList.TryAddSubscription(subscription);
+
+                    //    if (result)
+                    //    {
+                    //        _udpTransferList.Add(DateTime.Now.AddMilliseconds(subscription.Period).ToFileTime(), subscription);
+                    //    }
+                    //}
+
+                    //SubscribeResponse subscribeResponse = new SubscribeResponse(objectSubscribeRequest.Header.SessionId, result, "", subscription.Id);
+                    //_rmqConnectionProvider.Send(subscribeResponse);
                 }
                 else if (ea.VconMessage is BitRequest bitRequest)
                 {
                     lock (_lockingObject)
                     {
-                        Int64 now = DateTime.Now.ToFileTime();
-                        _eventList.Add(now, new BitRequestVconEvent(now, bitRequest));
+                        BitRequestVconEvent bitRequestVconEvent = new BitRequestVconEvent(DateTime.Now.ToFileTime(), bitRequest);
+                        _eventQueue.Add(bitRequestVconEvent.TimeKey, bitRequestVconEvent);
                         //Int64 timestampBefore = DateTime.Now.ToFileTime();
                         //BitAccess responseBitAccess = _udpTransferHandler.PerformBitAccess(bitRequest.BitAccess);
                         //Int64 timestampAfter = DateTime.Now.ToFileTime();
@@ -224,14 +243,14 @@ namespace Vcon
 
         public void Run()
         {
-            while(true)
+            while (true)
             {
-                lock(_lockingObject)
+                lock (_lockingObject)
                 {
-                    if (_eventList.Count > 0 && _eventList.First().Key < DateTime.Now.ToFileTime())
+                    if (_eventQueue.Count > 0 && _eventQueue.First().Key < DateTime.Now.ToFileTime())
                     {
-                        IVconEvent vconEvent = _eventList.First().Value;
-                        _eventList.Remove(vconEvent.TimeKey);
+                        IVconEvent vconEvent = _eventQueue.First().Value;
+                        _eventQueue.Remove(vconEvent.TimeKey);
 
                         if (vconEvent is ObjectRequestVconEvent objectRequestVconEvent)
                         {
@@ -239,13 +258,13 @@ namespace Vcon
                             ObjectAccess responseObjectAccess = _udpTransferHandler.PerformObjectAccess(objectRequestVconEvent.ObjectRequest.ObjectAccess);
                             Int64 timestampAfter = DateTime.Now.ToFileTime();
                             Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
-                            if(responseObjectAccess is not null)
+                            if (responseObjectAccess is not null)
                             {
                                 ObjectResponse objectResponse = new ObjectResponse(objectRequestVconEvent.ObjectRequest.Header.SessionId, new ObjectData(responseObjectAccess, timestampEstimated));
                                 _rmqConnectionProvider.Send(objectResponse);
                             }
                         }
-                        else if(vconEvent is BitRequestVconEvent bitRequestVconEvent)
+                        else if (vconEvent is BitRequestVconEvent bitRequestVconEvent)
                         {
                             Int64 timestampBefore = DateTime.Now.ToFileTime();
                             BitAccess responseBitAccess = _udpTransferHandler.PerformBitAccess(bitRequestVconEvent.BitRequest.BitAccess);
@@ -253,6 +272,27 @@ namespace Vcon
                             Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
                             BitResponse bitResponse = new BitResponse(bitRequestVconEvent.BitRequest.Header.SessionId, new BitData(responseBitAccess, timestampEstimated));
                             _rmqConnectionProvider.Send(bitResponse);
+                        }
+                        else if (vconEvent is OjbectSubscriptionVconEvent ojbectSubscriptionVconEvent)
+                        {
+                            Int64 timestampBefore = DateTime.Now.ToFileTime();
+                            ObjectAccess responseObjectAccess = _udpTransferHandler.PerformObjectAccess(ojbectSubscriptionVconEvent.MyCreator.ObjectAccess);
+                            Int64 timestampAfter = DateTime.Now.ToFileTime();
+                            Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
+                            if (responseObjectAccess is not null)
+                            {
+                                ojbectSubscriptionVconEvent.MyCreator.MyManager.AddObjectDataPlusSubscriptionId(new ObjectDataPlusSubscriptionId(responseObjectAccess, timestampEstimated, ojbectSubscriptionVconEvent.MyCreator.SubscriptionId));
+                            }
+                            ojbectSubscriptionVconEvent.MyCreator.UpdateNextObjectSubscriptionVconEvent();
+                            _eventQueue.Add(ojbectSubscriptionVconEvent.MyCreator.NextObjectSubscriptionVconEvent.TimeKey, ojbectSubscriptionVconEvent.MyCreator.NextObjectSubscriptionVconEvent);
+                        }
+                        else if (vconEvent is SendSubscriptionDataAsyncVconEvent sendSubscriptionDataAsyncVconEvent)
+                        {
+                            _rmqConnectionProvider.Send(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.GetSubscriptionDataAsyncMessage());
+                            sendSubscriptionDataAsyncVconEvent.SubscriptionManager.ClearSubscriptionDataLists();
+
+                            sendSubscriptionDataAsyncVconEvent.SubscriptionManager.UpdateNextSendSubscriptionDataAsyncVconEvent();
+                            _eventQueue.Add(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent.TimeKey, sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent);
                         }
 
 
@@ -283,7 +323,7 @@ namespace Vcon
 
             //                    if (responseObjectAccess is not null)
             //                    {
-                              
+
             //                        if (subscription.Id != 0)
             //                        {
             //                            // Is Subscription
@@ -331,7 +371,7 @@ namespace Vcon
                 {
                     //ObjectAccess vconObjDirFrame = new ObjectAccess(objdirResponseAndSubscription.ObjdirResponse.RequestResponseCode, objdirResponseAndSubscription.ObjdirResponse.Address, objdirResponseAndSubscription.ObjdirResponse.Index, objdirResponseAndSubscription.ObjdirResponse.Data);
                     ObjectData objectData = new ObjectData(objdirResponseAndSubscription.ObjectAccess, objdirResponseAndSubscription.Timestamp);
-                    
+
                     ObjectResponse objectResponse = new ObjectResponse(objdirResponseAndSubscription.Subscription.SessionId, objectData);
                     _rmqConnectionProvider.Send(objectResponse);
                 }
@@ -341,22 +381,22 @@ namespace Vcon
         // Send SubscriptionDataAsync, called by Timer thread
         public void SendPeriodicData(object sessionId)
         {
-            string _sessionId = (string)sessionId;
+            //string _sessionId = (string)sessionId;
 
-            lock (_lockingObject)
-            {
-                List<ObjectDataPlusSubscriptionId> data = new List<ObjectDataPlusSubscriptionId>();
+            //lock (_lockingObject)
+            //{
+            //    List<ObjectDataPlusSubscriptionId> data = new List<ObjectDataPlusSubscriptionId>();
 
-                foreach (var item in _periodicDataList[_sessionId])
-                {
-                    data.Add(new ObjectDataPlusSubscriptionId(item.ObjectAccess, item.Timestamp, item.Subscription.Id));
-                }
+            //    foreach (var item in _periodicDataList[_sessionId])
+            //    {
+            //        data.Add(new ObjectDataPlusSubscriptionId(item.ObjectAccess, item.Timestamp, item.Subscription.Id));
+            //    }
 
-                _periodicDataList[_sessionId].Clear();
+            //    _periodicDataList[_sessionId].Clear();
 
-                SubscriptionDataAsync subscriptionDataAsync = new SubscriptionDataAsync(_sessionId, data, new List<BitDataPlusSubscriptionId>());
-                _rmqConnectionProvider.Send(subscriptionDataAsync);
-            }
+            //    SubscriptionDataAsync subscriptionDataAsync = new SubscriptionDataAsync(_sessionId, data, new List<BitDataPlusSubscriptionId>());
+            //    _rmqConnectionProvider.Send(subscriptionDataAsync);
+            //}
         }
 
 
