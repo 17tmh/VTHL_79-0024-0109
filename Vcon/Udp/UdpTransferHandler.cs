@@ -1,5 +1,6 @@
 ﻿using Serilog;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using VthlLibrary.Hs4;
@@ -103,9 +104,65 @@ namespace Vcon.Udp
 
         public BitAccess PerformBitAccess(BitAccess inputBitAccess)
         {
-            throw new NotImplementedException();
-        }
+            try
+            {
+                ObjDirRequest firstObjDirRequest = new ObjDirRequest(ObjDirRequest.RequestCode.Read, inputBitAccess.Address, inputBitAccess.Index, 0);
+                Log.Information($"UDP: {firstObjDirRequest?.ToUserView()}");
+                ObjDirResponse firstObjDirResponse = SendAndReceive(firstObjDirRequest);
+                Log.Information($"UDP: {firstObjDirResponse?.ToUserView(firstObjDirRequest)}");
 
+                if (firstObjDirResponse is null) return null;
+
+                ObjDirRequest secondObjDirRequest = null;
+                List<byte> readResult = null;
+
+                switch ((ObjDirResponse.ResponseCode)firstObjDirResponse.RequestResponseCode)
+                {
+                    case ObjDirResponse.ResponseCode.SuccessWrite:
+                        throw new Exception();
+                        break;
+                    case ObjDirResponse.ResponseCode.SuccessRead1Byte:
+                        byte byteData = firstObjDirResponse.DataAsByte;
+                        BitwiseOperator.PerformOperations(ref byteData, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set);
+                        secondObjDirRequest = new ObjDirRequest(ObjDirRequest.RequestCode.Write1Byte, inputBitAccess.Address, inputBitAccess.Index, byteData);
+                        readResult = BitwiseOperator.CheckByteForReadNumbers(byteData, inputBitAccess.Read);
+                        break;
+                    case ObjDirResponse.ResponseCode.SuccessRead2Byte:
+                        UInt16 wordData = firstObjDirResponse.DataAsByte;
+                        BitwiseOperator.PerformOperations(ref wordData, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set);
+                        secondObjDirRequest = new ObjDirRequest(ObjDirRequest.RequestCode.Write2Byte, inputBitAccess.Address, inputBitAccess.Index, wordData);
+                        readResult = BitwiseOperator.CheckWordForReadNumbers(wordData, inputBitAccess.Read);
+                        break;
+                    case ObjDirResponse.ResponseCode.SuccessRead4Byte:
+                        UInt16 doubleWordData = firstObjDirResponse.DataAsByte;
+                        BitwiseOperator.PerformOperations(ref doubleWordData, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set);
+                        secondObjDirRequest = new ObjDirRequest(ObjDirRequest.RequestCode.Write4Byte, inputBitAccess.Address, inputBitAccess.Index, doubleWordData);
+                        readResult = BitwiseOperator.CheckDoubleWordForReadNumbers(doubleWordData, inputBitAccess.Read);
+                        break;
+                    case ObjDirResponse.ResponseCode.Error:
+                        break;
+                    default:
+                        break;
+                }
+
+                Log.Information($"UDP: {secondObjDirRequest?.ToUserView()}");
+                ObjDirResponse secondObjDirResponse = SendAndReceive(firstObjDirRequest);
+                Log.Information($"UDP: {secondObjDirResponse?.ToUserView(secondObjDirRequest)}");
+
+                return new BitAccess("", inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, readResult);
+            }
+            catch (InvalidBitnumberException)
+            {
+                return new BitAccess(BitAccess.ErrorBitNumberTooBig, inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, new List<byte>());
+            }
+            catch (SocketException)
+            {
+                SocketExceptionCounter++;
+                Log.Warning($"UDP: SoketException! This happend already {SocketExceptionCounter} time(s). This may be just a timeout or there's a networking problem.");
+                return new BitAccess(BitAccess.ErrorHs4Communication, inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, new List<byte>());
+            }
+
+        }
 
         public void Dispose()
         {
