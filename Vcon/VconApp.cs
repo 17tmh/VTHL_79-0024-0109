@@ -182,7 +182,7 @@ namespace Vcon
                 }
                 else if (ea.VconMessage is MeasurementRequest measurementRequest)
                 {
-                
+
                 }
             };
 
@@ -190,7 +190,7 @@ namespace Vcon
             {
                 lock (_lockingObject)
                 {
-                    if(_subscriptionHandler.TryGetValue(ea.VconMessage.Header.SessionId, out SubscriptionManager subscriptionManager) == true)
+                    if (_subscriptionHandler.TryGetValue(ea.VconMessage.Header.SessionId, out SubscriptionManager subscriptionManager) == true)
                     {
                         Log.Warning($"RMQ: Session \"{ea.VconMessage.Header.SessionId}\" ended with existing subscriptions. Removing subscriptions.");
 
@@ -244,7 +244,7 @@ namespace Vcon
             {
                 lock (_lockingObject)
                 {
-                    if (_eventQueue.Count > 0 && _eventQueue.First().Key < DateTime.Now.ToFileTime())
+                    while (_eventQueue.Count > 0 && _eventQueue.First().Key < DateTime.Now.ToFileTime())
                     {
                         IVconEvent vconEvent = _eventQueue.First().Value;
                         _eventQueue.Remove(vconEvent.TimeKey);
@@ -295,17 +295,16 @@ namespace Vcon
                         }
                         else if (vconEvent is SendSubscriptionDataAsyncVconEvent sendSubscriptionDataAsyncVconEvent)
                         {
-                            //Stopwatch sw = new Stopwatch();
-                            //sw.Start();
-                            //Task.Run(() =>
-                            //{
-                            //    lock (_lockingObject)
-                            //    {
-                                    _rmqConnectionProvider.Send(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.GetSubscriptionDataAsyncMessage());
-                            //    }
-                            //}); 
-                            //sw.Stop();
-                            //Log.Information($"Needed {sw.GetUs()} us.");
+                            // Send cloned object in task!
+                            SubscriptionDataAsync clonedSubscriptionDataAsync = (SubscriptionDataAsync)sendSubscriptionDataAsyncVconEvent.SubscriptionManager.GetSubscriptionDataAsyncMessage().Clone();
+                            Task.Run(() =>
+                            {
+                                lock (_lockingObject)
+                                {
+                                    _rmqConnectionProvider.Send(clonedSubscriptionDataAsync);
+                                }
+                            });
+
                             sendSubscriptionDataAsyncVconEvent.SubscriptionManager.ClearSubscriptionDataLists();
 
                             if (sendSubscriptionDataAsyncVconEvent.SubscriptionManager.LastRoundSignal == false)
@@ -314,9 +313,6 @@ namespace Vcon
                                 _eventQueue.Add(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent.TimeKey, sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent);
                             }
                         }
-
-
-
                     }
                 }
                 Thread.Sleep(1);

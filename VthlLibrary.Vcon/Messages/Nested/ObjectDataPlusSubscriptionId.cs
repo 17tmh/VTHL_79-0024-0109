@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace VthlLibrary.Vcon.Messages.Nested
 {
-    public class ObjectDataPlusSubscriptionId
+    public class ObjectDataPlusSubscriptionId : ICloneable
     {
         public ObjectAccess ObjectAccess { get; private set; }
         public Int64 Timestamp { get; private set; }
@@ -33,6 +33,11 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 )
                 .Required("ObjectAccess", "Timestamp", "SubscriptionId")
                 .AdditionalProperties(false);
+        }
+
+        public object Clone()
+        {
+            return new ObjectDataPlusSubscriptionId((ObjectAccess)ObjectAccess.Clone(), Timestamp, (string)SubscriptionId.Clone());
         }
     }
 }

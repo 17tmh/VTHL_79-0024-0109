@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace VthlLibrary.Vcon.Messages.Nested
 {
-    public class ObjectAccess
+    public class ObjectAccess: ICloneable
     {
         // For   DirectionFromClientToVcon
         public const string IdentifierRead = "Read";
@@ -61,6 +61,11 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 )
                 .Required("IdentifierString", "Address", "Index", "Data")
                 .AdditionalProperties(false);
+        }
+
+        public object Clone()
+        {
+            return new ObjectAccess((string)IdentifierString.Clone(), Address, Index, Data);
         }
     }
 }

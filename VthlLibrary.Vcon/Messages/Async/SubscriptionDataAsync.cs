@@ -7,7 +7,7 @@ using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages.Async
 {
-    public class SubscriptionDataAsync : IVconMessage
+    public class SubscriptionDataAsync : IVconMessage, ICloneable
     {
         public static readonly string MessageName;
         public static readonly string MessageDirection;
@@ -55,6 +55,23 @@ namespace VthlLibrary.Vcon.Messages.Async
         public string GetRountingKeyForSending()
         {
             return $"{VconBase.RoutingKeyPrefixFromVcon}.{Header.SessionId}.{MessageName}";
+        }
+
+        public object Clone()
+        {
+            List<ObjectDataPlusSubscriptionId> newObjectDataPlusSubscriptionIdList = new List<ObjectDataPlusSubscriptionId>();
+            foreach (var item in ObjectDataPlusSubscriptionIdList)
+            {
+                newObjectDataPlusSubscriptionIdList.Add((ObjectDataPlusSubscriptionId)item.Clone());
+            }
+
+            List<BitDataPlusSubscriptionId> newBitDataPlusSubscriptionIdList = new List<BitDataPlusSubscriptionId>();
+            foreach (var item in BitDataPlusSubscriptionIdList)
+            {
+                newBitDataPlusSubscriptionIdList.Add((BitDataPlusSubscriptionId)item.Clone());
+            }
+
+            return new SubscriptionDataAsync((Header)Header.Clone(), newObjectDataPlusSubscriptionIdList, newBitDataPlusSubscriptionIdList);
         }
     }
 }

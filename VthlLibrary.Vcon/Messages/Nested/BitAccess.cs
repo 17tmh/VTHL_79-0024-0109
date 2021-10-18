@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace VthlLibrary.Vcon.Messages.Nested
 {
-    public class BitAccess
+    public class BitAccess : ICloneable
     {
         public const string ErrorBitNumberTooBig = "ErrorBitNumberTooBig";
         public const string ErrorHs4Communication = "ErrorHs4Communication";
@@ -73,6 +73,11 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 )
                 .Required("ErrorMessage", "Address", "Index", "Toggle", "Clear", "Set", "Read")
                 .AdditionalProperties(false);
+        }
+
+        public object Clone()
+        {
+            return new BitAccess((string)ErrorMessage.Clone(), Address, Index, new List<byte>(Toggle), new List<byte>(Clear), new List<byte>(Set), new List<byte>(Read));
         }
     }
 }

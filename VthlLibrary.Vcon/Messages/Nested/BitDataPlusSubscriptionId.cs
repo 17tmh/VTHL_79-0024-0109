@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace VthlLibrary.Vcon.Messages.Nested
 {
-    public class BitDataPlusSubscriptionId
+    public class BitDataPlusSubscriptionId: ICloneable
     {
         public BitAccess BitAccess { get; private set; }
         public Int64 Timestamp { get; private set; }
@@ -33,6 +33,11 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 )
                 .Required("BitAccess", "Timestamp", "SubscriptionId")
                 .AdditionalProperties(false);
+        }
+
+        public object Clone()
+        {
+            return new BitDataPlusSubscriptionId((BitAccess)BitAccess.Clone(), Timestamp, (string)SubscriptionId.Clone());
         }
     }
 }

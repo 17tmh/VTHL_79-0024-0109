@@ -1,10 +1,10 @@
-﻿using Json.Schema;
-using Json.Schema.Generation;
+﻿using System;
 using System.Text.Json.Serialization;
+using Json.Schema;
 
 namespace VthlLibrary.Vcon.Messages.Nested
 {
-    public class Header
+    public class Header : ICloneable
     {
         public const string ProviderVthl = "VTHL";
         public const string DirectionFromVconToClient = "FromVconToClient";
@@ -61,6 +61,11 @@ namespace VthlLibrary.Vcon.Messages.Nested
         public void SetSessionId(string sessionId)
         {
             SessionId = sessionId;
+        }
+
+        public object Clone()
+        {
+            return new Header((string)Provider.Clone(), (string)Type.Clone(), (string)Direction.Clone(), (string)SessionId.Clone());
         }
     }
 }
