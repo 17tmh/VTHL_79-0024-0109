@@ -260,7 +260,7 @@ namespace Vcon
 
                             if (measurementManager.AllEvents.Count == 0)
                             {
-                                _rmqConnectionProvider.Send(new MeasurementResponse(measurementRequest.Header.SessionId, false, "MeasurementRequest is empty."));
+                                _rmqConnectionProvider.Send(new MeasurementResponse(measurementRequest.Header.SessionId, false, "MeasurementRequest is empty.", ""));
                                 _measurementHandler.Remove(measurementManager.MeasurementId);
                             }
                             else
@@ -270,12 +270,12 @@ namespace Vcon
                                     _eventQueue.Add(item.TimeKey, item);
                                 }
                                 _eventQueue.Add(measurementManager.OverEvent.TimeKey, measurementManager.OverEvent);
-                                _rmqConnectionProvider.Send(new MeasurementResponse(measurementRequest.Header.SessionId, true, ""));
+                                _rmqConnectionProvider.Send(new MeasurementResponse(measurementRequest.Header.SessionId, true, "", measurementRequest.MeasurementId));
                             }
                         }
                         else
                         {
-                            _rmqConnectionProvider.Send(new MeasurementResponse(measurementRequest.Header.SessionId, false, "MeasurementId already running."));
+                            _rmqConnectionProvider.Send(new MeasurementResponse(measurementRequest.Header.SessionId, false, "MeasurementId already running.", ""));
                         }
                     }
                 }

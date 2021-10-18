@@ -18,6 +18,7 @@ namespace VthlLibrary.Vcon.Messages.Response
         public Header Header { get; private set; }
         public bool Successful { get; private set; }
         public string ErrorMessage { get; private set; }
+        public string MeasurementId { get; private set; }
 
         static MeasurementResponse()
         {
@@ -29,9 +30,10 @@ namespace VthlLibrary.Vcon.Messages.Response
                 .Properties(
                 ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
                 ("Successful", new JsonSchemaBuilder().Type(SchemaValueType.Boolean)),
-                ("ErrorMessage", new JsonSchemaBuilder().Type(SchemaValueType.String))
+                ("ErrorMessage", new JsonSchemaBuilder().Type(SchemaValueType.String)),
+                ("MeasurementId", new JsonSchemaBuilder().Type(SchemaValueType.String))
                 )
-                .Required("Header", "Successful", "ErrorMessage")
+                .Required("Header", "Successful", "ErrorMessage", "MeasurementId")
                 .AdditionalProperties(false);
         }
 
@@ -41,18 +43,19 @@ namespace VthlLibrary.Vcon.Messages.Response
         }
 
         [JsonConstructor]
-        public MeasurementResponse(Header header, bool successful, string errorMessage)
+        public MeasurementResponse(Header header, bool successful, string errorMessage, string measurementId)
         {
             Header = header;
             Successful = successful;
             ErrorMessage = errorMessage;
+            MeasurementId = measurementId;
         }
 
-        public MeasurementResponse(string sessionId, bool successful, string errorMessage)
-            : this(new Header(MessageName, MessageDirection, sessionId), successful, errorMessage) { }
+        public MeasurementResponse(string sessionId, bool successful, string errorMessage, string measurementId)
+            : this(new Header(MessageName, MessageDirection, sessionId), successful, errorMessage, measurementId) { }
 
-        public MeasurementResponse(bool successful, string errorMessage)
-            : this(new Header(MessageName, MessageDirection), successful, errorMessage) { }
+        public MeasurementResponse(bool successful, string errorMessage, string measurementId)
+            : this(new Header(MessageName, MessageDirection), successful, errorMessage, measurementId) { }
 
         public string GetRountingKeyForSending()
         {

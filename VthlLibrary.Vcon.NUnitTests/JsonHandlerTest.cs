@@ -140,7 +140,7 @@ namespace VthlLibrary.Vcon.NUnitTests
 
             _exampleList.Add(measurementRequest);
 
-            measurementResponse = new MeasurementResponse(sessionId, true, "nix");
+            measurementResponse = new MeasurementResponse(sessionId, true, "", "test");
 
             _exampleList.Add(measurementResponse);
 
