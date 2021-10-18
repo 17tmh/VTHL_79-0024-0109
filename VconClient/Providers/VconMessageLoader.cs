@@ -51,12 +51,13 @@ namespace VconClient.Providers
 
             if (request is not null)
             {
-                List<Byte> toggle = new List<Byte>() {0};
+                List<Byte> toggle = new List<Byte>() { 0 };
                 List<Byte> clear = new List<Byte>() { };
                 List<Byte> set = new List<Byte>() { };
-                List<Byte> read = new List<Byte>() {0};
+                List<Byte> read = new List<Byte>() { 0 };
+                List<Byte> readResult = new List<Byte>() { };
 
-                BitAccess bitAccess = new BitAccess("", request.Address, request.Index, toggle, clear, set, read);
+                BitAccess bitAccess = new BitAccess("", request.Address, request.Index, toggle, clear, set, read, readResult);
                 return new BitRequest(bitAccess);
             }
             else
@@ -75,8 +76,9 @@ namespace VconClient.Providers
                 List<Byte> clear = new List<Byte>() { };
                 List<Byte> set = new List<Byte>() { };
                 List<Byte> read = new List<Byte>() { 0 };
+                List<Byte> readResult = new List<Byte>() { };
 
-                BitAccess bitAccess = new BitAccess("", request.Address, request.Index, toggle, clear, set, read);
+                BitAccess bitAccess = new BitAccess("", request.Address, request.Index, toggle, clear, set, read, readResult);
                 return new BitSubscribeRequest(new BitSubscribeAccess(bitAccess, 500));
             }
             else

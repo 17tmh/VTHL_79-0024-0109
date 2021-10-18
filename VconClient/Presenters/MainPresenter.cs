@@ -191,27 +191,25 @@ namespace VconClient.Presenters
                 sb.AppendLine(ea.VconMessage.SerializeToJson(true));
                 sb.AppendLine("=======================");
 
-                Type messageType = ea.VconMessage.GetType();
-                if (messageType == typeof(ControlAndStatusResponse) ||
-                   messageType == typeof(SubscribeResponse) ||
-                   messageType == typeof(UnsubscribeResponse) ||
-                   messageType == typeof(MeasurementResponse)
-                )
+                IVconMessage vconMessage = ea.VconMessage;
+
+                if(vconMessage is ControlAndStatusResponse ||
+                   vconMessage is SubscribeResponse ||
+                   vconMessage is UnsubscribeResponse ||
+                   vconMessage is MeasurementResponse)
                 {
                     _mainView.ReceiveBoxAppend(sb.ToString());
                 }
-                else if (messageType == typeof(ObjectResponse))
+                else if(vconMessage is ObjectResponse objectResponse)
                 {
-                    ObjectResponse objectResponse = (ObjectResponse)ea.VconMessage;
                     sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(objectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {objectResponse.ObjectData.ObjectAccess.Data}");
                     sb.AppendLine("=======================");
                     _mainView.ReceiveDataBoxAppend(sb.ToString());
                 }
-                else if (messageType == typeof(BitResponse))
+                else if (vconMessage is BitResponse bitResponse)
                 {
-                    BitResponse bitResponse = (BitResponse)ea.VconMessage;
-                    sb.Append($"Timestamp: {DateTime.FromFileTimeUtc(bitResponse.BitData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: Read = [");
-                    foreach (var value in bitResponse.BitData.BitAccess.Read)
+                    sb.Append($"Timestamp: {DateTime.FromFileTimeUtc(bitResponse.BitData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / ReadResult = [");
+                    foreach (var value in bitResponse.BitData.BitAccess.ReadResult)
                     {
                         sb.Append($" {value}");
                     }
@@ -219,9 +217,8 @@ namespace VconClient.Presenters
                     sb.AppendLine("=======================");
                     _mainView.ReceiveDataBoxAppend(sb.ToString());
                 }
-                else if (messageType == typeof(SubscriptionDataAsync))
+                else if (vconMessage is SubscriptionDataAsync subscriptionDataAsync)
                 {
-                    SubscriptionDataAsync subscriptionDataAsync = (SubscriptionDataAsync)ea.VconMessage;
                     foreach (var item in subscriptionDataAsync.ObjectDataPlusSubscriptionIdList)
                     {
                         sb.AppendLine($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {item.ObjectAccess.Data}");
@@ -229,8 +226,8 @@ namespace VconClient.Presenters
 
                     foreach (var item in subscriptionDataAsync.BitDataPlusSubscriptionIdList)
                     {
-                        sb.Append($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: Read = [");
-                        foreach (var value in item.BitAccess.Read)
+                        sb.Append($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / ReadResult = [");
+                        foreach (var value in item.BitAccess.ReadResult)
                         {
                             sb.Append($" {value}");
                         }
@@ -239,7 +236,7 @@ namespace VconClient.Presenters
                     sb.AppendLine("=======================");
                     _mainView.ReceiveDataBoxAppend(sb.ToString());
                 }
-                else if (messageType == typeof(MeasurementDataAsync))
+                else if (vconMessage is MeasurementDataAsync measurementDataAsync)
                 {
                     throw new NotImplementedException();
                 }
@@ -247,6 +244,63 @@ namespace VconClient.Presenters
                 {
                     throw new Exception();
                 }
+
+                //Type messageType = ea.VconMessage.GetType();
+                //if (messageType == typeof(ControlAndStatusResponse) ||
+                //   messageType == typeof(SubscribeResponse) ||
+                //   messageType == typeof(UnsubscribeResponse) ||
+                //   messageType == typeof(MeasurementResponse)
+                //)
+                //{
+                //    _mainView.ReceiveBoxAppend(sb.ToString());
+                //}
+                //else if (messageType == typeof(ObjectResponse))
+                //{
+                //    ObjectResponse objectResponse = (ObjectResponse)ea.VconMessage;
+                //    sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(objectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {objectResponse.ObjectData.ObjectAccess.Data}");
+                //    sb.AppendLine("=======================");
+                //    _mainView.ReceiveDataBoxAppend(sb.ToString());
+                //}
+                //else if (messageType == typeof(BitResponse))
+                //{
+                //    BitResponse bitResponse = (BitResponse)ea.VconMessage;
+                //    sb.Append($"Timestamp: {DateTime.FromFileTimeUtc(bitResponse.BitData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / ReadResult = [");
+                //    foreach (var value in bitResponse.BitData.BitAccess.ReadResult)
+                //    {
+                //        sb.Append($" {value}");
+                //    }
+                //    sb.AppendLine(" ]");
+                //    sb.AppendLine("=======================");
+                //    _mainView.ReceiveDataBoxAppend(sb.ToString());
+                //}
+                //else if (messageType == typeof(SubscriptionDataAsync))
+                //{
+                //    SubscriptionDataAsync subscriptionDataAsync = (SubscriptionDataAsync)ea.VconMessage;
+                //    foreach (var item in subscriptionDataAsync.ObjectDataPlusSubscriptionIdList)
+                //    {
+                //        sb.AppendLine($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {item.ObjectAccess.Data}");
+                //    }
+
+                //    foreach (var item in subscriptionDataAsync.BitDataPlusSubscriptionIdList)
+                //    {
+                //        sb.Append($"SubscriptionId: {item.SubscriptionId} / Timestamp: {DateTime.FromFileTimeUtc(item.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / ReadResult = [");
+                //        foreach (var value in item.BitAccess.ReadResult)
+                //        {
+                //            sb.Append($" {value}");
+                //        }
+                //        sb.AppendLine(" ]");
+                //    }
+                //    sb.AppendLine("=======================");
+                //    _mainView.ReceiveDataBoxAppend(sb.ToString());
+                //}
+                //else if (messageType == typeof(MeasurementDataAsync))
+                //{
+                //    throw new NotImplementedException();
+                //}
+                //else
+                //{
+                //    throw new Exception();
+                //}
             };
 
             _vconClientRmqProvider.ChannelOrConnectionException += (sender, ea) =>

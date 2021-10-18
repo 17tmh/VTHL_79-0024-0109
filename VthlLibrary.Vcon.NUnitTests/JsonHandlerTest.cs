@@ -70,19 +70,23 @@ namespace VthlLibrary.Vcon.NUnitTests
                 new List<Byte>() { 1, 2, 3 },
                 new List<Byte>() { 1, 2, 3 },
                 new List<Byte>() { 1, 2, 3 },
-                new List<Byte>() { 1, 2, 3 });
+                new List<Byte>() { 1, 2, 3 },
+                new List<Byte>() { 1 });
             BitAccess requestBitAccess2 = new BitAccess("", 0x1234, 2,
                 new List<Byte>() { 4,5,6,7},
                 new List<Byte>() { 8,9 },
                 new List<Byte>() { },
-                new List<Byte>() { 31 });
+                new List<Byte>() { 31 },
+                new List<Byte>());
             BitAccess requestBitAccess3 = new BitAccess("", 0x1234, 3,
                 new List<Byte>() {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 },
                 new List<Byte>() { 20,21 },
                 new List<Byte>() { 6 },
-                new List<Byte>() { 13,31 });
+                new List<Byte>() { 13,31 },
+                new List<Byte>());
 
             BitAccess responseBitAccess1 = new BitAccess("", 0x1234, 1,
+                new List<Byte>() { 1, 2, 3 },
                 new List<Byte>() { 1, 2, 3 },
                 new List<Byte>() { 1, 2, 3 },
                 new List<Byte>() { 1, 2, 3 },
@@ -91,12 +95,14 @@ namespace VthlLibrary.Vcon.NUnitTests
                 new List<Byte>() { 1, 2, 3 },
                 new List<Byte>() { 1, 2, 3 },
                 new List<Byte>() { 1, 2, 3 },
-                new List<Byte>() { 0, 1, 1 });
+                new List<Byte>() { 1, 2, 3 },
+                new List<Byte>() { 0, 1, 0 });
             BitAccess responseBitAccess3 = new BitAccess(BitAccess.ErrorBitNumberTooBig, 0x1234, 1,
                 new List<Byte>() { 1, 2, 3 },
                 new List<Byte>() { 1, 2, 3 },
                 new List<Byte>() { 1, 2, 3 },
-                new List<Byte>() { 1, 1, 0, 1, 1, 1, 1 });
+                new List<Byte>() { 1, 2, 3 },
+                new List<Byte>() { 0, 1, 0 });
 
             BitData bitData1 = new BitData(responseBitAccess1, DateTime.Now.ToFileTime());
             BitData bitData2 = new BitData(responseBitAccess2, DateTime.Now.ToFileTime());

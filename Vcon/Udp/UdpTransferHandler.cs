@@ -146,17 +146,17 @@ namespace Vcon.Udp
                 ObjDirResponse secondObjDirResponse = SendAndReceive(secondObjDirRequest);
                 Log.Information($"UDP: {secondObjDirResponse?.ToUserView(secondObjDirRequest)}");
 
-                return new BitAccess("", inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, readResult);
+                return new BitAccess("", inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, inputBitAccess.Read, readResult);
             }
             catch (InvalidBitnumberException)
             {
-                return new BitAccess(BitAccess.ErrorBitNumberTooBig, inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, new List<byte>());
+                return new BitAccess(BitAccess.ErrorBitNumberTooBig, inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, inputBitAccess.Read, new List<byte>());
             }
             catch (SocketException)
             {
                 SocketExceptionCounter++;
                 Log.Warning($"UDP: SoketException! This happend already {SocketExceptionCounter} time(s). This may be just a timeout or there's a networking problem.");
-                return new BitAccess(BitAccess.ErrorHs4Communication, inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, new List<byte>());
+                return new BitAccess(BitAccess.ErrorHs4Communication, inputBitAccess.Address, inputBitAccess.Index, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set, inputBitAccess.Read, new List<byte>());
             }
         }
 
