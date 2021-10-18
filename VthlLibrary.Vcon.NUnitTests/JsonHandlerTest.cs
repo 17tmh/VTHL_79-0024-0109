@@ -40,10 +40,13 @@ namespace VthlLibrary.Vcon.NUnitTests
             _exampleList = new List<IVconMessage>();
 
             string sessionId = "TestSession";
-            string version = "TestVersion";
 
-            controlAndStatusRequest = new ControlAndStatusRequest(sessionId, true, true, 1000);
-            controlAndStatusResponse = new ControlAndStatusResponse(sessionId, version, new List<UInt32>() { 1, 2, 3, 4 });
+            controlAndStatusRequest = new ControlAndStatusRequest(sessionId, "1.2.3", true, 500);
+            controlAndStatusResponse = new ControlAndStatusResponse(sessionId, "3.4.5", 1000, new List<string>() { "a", "b", "c" },
+                                                                                              new List<string>() { "a", "b" },
+                                                                                              new List<string>() { "sdfsdf" },
+                                                                                              new List<string>() { "fsdfsdf" },
+                                                                                              new List<string>() { "asdfasdf" });
 
             _exampleList.Add(controlAndStatusRequest);
             _exampleList.Add(controlAndStatusResponse);

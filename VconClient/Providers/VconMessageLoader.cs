@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using VthlLibrary.Hs4;
@@ -14,7 +15,8 @@ namespace VconClient.Providers
     {
         public ControlAndStatusRequest GetControlAndStatusRequest()
         {
-            return new ControlAndStatusRequest(true, true, 1234);
+            string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
+            return new ControlAndStatusRequest(version, false, 500);
         }
 
         public ObjectRequest GetObjectRequest(string stringInput)

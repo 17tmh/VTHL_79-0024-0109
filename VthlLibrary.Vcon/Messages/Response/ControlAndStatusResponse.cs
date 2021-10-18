@@ -15,8 +15,16 @@ namespace VthlLibrary.Vcon.Messages.Response
         public static readonly JsonSchema MessageSchema;
 
         public Header Header { get; private set; }
-        public string Version { get; private set; }
-        public List<uint> SubscriptionList { get; private set; }
+        // Status of VCON
+        public string VconVersion { get; private set; }
+        public UInt32 SubscriptionDataAsyncPeriode { get; private set; }
+        public List<string> AllSubscriptionIds { get; private set; }
+        public List<string> YourSubscriptionIds { get; private set; }
+        public List<string> AllMeasurementIds { get; private set; }
+        public List<string> YourMeasurementIds { get; private set; }
+        public List<string> PublicMeasurementIds { get; private set; }
+        // Control for Client
+        // right now: none
 
         static ControlAndStatusResponse()
         {
@@ -27,10 +35,15 @@ namespace VthlLibrary.Vcon.Messages.Response
                 .Type(SchemaValueType.Object)
                 .Properties(
                 ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
-                ("Version", new JsonSchemaBuilder().Type(SchemaValueType.String)),
-                ("SubscriptionList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer)).UniqueItems(true))
+                ("VconVersion", new JsonSchemaBuilder().Type(SchemaValueType.String)),
+                ("SubscriptionDataAsyncPeriode", new JsonSchemaBuilder().Type(SchemaValueType.Integer)),
+                ("AllSubscriptionIds", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.String))),
+                ("YourSubscriptionIds", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.String))),
+                ("AllMeasurementIds", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.String))),
+                ("YourMeasurementIds", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.String))),
+                ("PublicMeasurementIds", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.String)))
                 )
-                .Required("Header", "Version", "SubscriptionList")
+                .Required("Header", "VconVersion", "SubscriptionDataAsyncPeriode", "AllSubscriptionIds", "YourSubscriptionIds", "AllMeasurementIds", "YourMeasurementIds", "PublicMeasurementIds")
                 .AdditionalProperties(false);
         }
 
@@ -40,18 +53,23 @@ namespace VthlLibrary.Vcon.Messages.Response
         }
 
         [JsonConstructor]
-        public ControlAndStatusResponse(Header header, string version, List<uint> subscriptionList)
+        public ControlAndStatusResponse(Header header, string vconVersion, UInt32 subscriptionDataAsyncPeriode, List<string> allSubscriptionIds, List<string> yourSubscriptionIds, List<string> allMeasurementIds, List<string> yourMeasurementIds, List<string> publicMeasurementIds)
         {
             Header = header;
-            Version = version;
-            SubscriptionList = subscriptionList;
+            VconVersion = vconVersion;
+            SubscriptionDataAsyncPeriode = subscriptionDataAsyncPeriode;
+            AllSubscriptionIds = allSubscriptionIds;
+            YourSubscriptionIds = yourSubscriptionIds;
+            AllMeasurementIds = allMeasurementIds;
+            YourMeasurementIds = yourMeasurementIds;
+            PublicMeasurementIds = publicMeasurementIds;
         }
 
-        public ControlAndStatusResponse(string sessionId, string version, List<uint> subscriptionList)
-            : this(new Header(MessageName, MessageDirection, sessionId), version, subscriptionList) { }
+        public ControlAndStatusResponse(string sessionId, string vconVersion, UInt32 subscriptionDataAsyncPeriode, List<string> allSubscriptionIds, List<string> yourSubscriptionIds, List<string> allMeasurementIds, List<string> yourMeasurementIds, List<string> publicMeasurementIds)
+            : this(new Header(MessageName, MessageDirection, sessionId), vconVersion, subscriptionDataAsyncPeriode, allSubscriptionIds, yourSubscriptionIds, allMeasurementIds, yourMeasurementIds, publicMeasurementIds) { }
 
-        public ControlAndStatusResponse(string version, List<uint> subscriptionList)
-            : this(new Header(MessageName, MessageDirection), version, subscriptionList) { }
+        public ControlAndStatusResponse(string vconVersion, UInt32 subscriptionDataAsyncPeriode, List<string> allSubscriptionIds, List<string> yourSubscriptionIds, List<string> allMeasurementIds, List<string> yourMeasurementIds, List<string> publicMeasurementIds)
+            : this(new Header(MessageName, MessageDirection), vconVersion, subscriptionDataAsyncPeriode, allSubscriptionIds, yourSubscriptionIds, allMeasurementIds, yourMeasurementIds, publicMeasurementIds) { }
 
         public string GetRountingKeyForSending()
         {
