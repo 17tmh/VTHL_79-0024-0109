@@ -7,7 +7,7 @@ using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.Messages.Nested;
 using VthlLibrary.Vcon.Messages.Request;
 
-namespace Vcon.VconEvents
+namespace Vcon.Subscriptions
 {
     public class SubscriptionManager
     {

@@ -13,7 +13,7 @@ namespace VthlLibrary.Vcon.Messages.Request
         public static readonly JsonSchema MessageSchema;
 
         public Header Header { get; private set; }
-        public string MeasurementName { get; private set; }
+        public string MeasurementId { get; private set; }
         public bool PublicResponse { get; private set; }
         public List<ObjectMeasurementAccess> ObjectMeasurementAccessList { get; private set; }
         public List<BitMeasurementAccess> BitMeasurementAccessList { get; private set; }
@@ -27,12 +27,12 @@ namespace VthlLibrary.Vcon.Messages.Request
                 .Type(SchemaValueType.Object)
                 .Properties(
                 ("Header", Header.GetParameterizedSchema(MessageName, MessageDirection)),
-                ("MeasurementName", new JsonSchemaBuilder().Type(SchemaValueType.String)),
+                ("MeasurementId", new JsonSchemaBuilder().Type(SchemaValueType.String)),
                 ("PublicResponse", new JsonSchemaBuilder().Type(SchemaValueType.Boolean)),
                 ("ObjectMeasurementAccessList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(ObjectMeasurementAccess.GetParameterizedSchema(MessageDirection))),
                 ("BitMeasurementAccessList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(BitMeasurementAccess.GetParameterizedSchema(MessageDirection)))
                 )
-                .Required("Header", "MeasurementName", "PublicResponse", "ObjectMeasurementAccessList", "BitMeasurementAccessList")
+                .Required("Header", "MeasurementId", "PublicResponse", "ObjectMeasurementAccessList", "BitMeasurementAccessList")
                 .AdditionalProperties(false);
         }
 
@@ -42,21 +42,21 @@ namespace VthlLibrary.Vcon.Messages.Request
         }
 
         [JsonConstructor]
-        public MeasurementRequest(Header header, string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
+        public MeasurementRequest(Header header, string measurementId, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
         {
             Header = header;
-            MeasurementName = measurementName;
+            MeasurementId = measurementId;
             PublicResponse = publicResponse;
             ObjectMeasurementAccessList = objectMeasurementAccessList;
             BitMeasurementAccessList = bitMeasurementAccessList;
         }
 
-        public MeasurementRequest(string sessionId, string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
-            : this(new Header(MessageName, MessageDirection, sessionId), measurementName, publicResponse, objectMeasurementAccessList, bitMeasurementAccessList) { }
+        public MeasurementRequest(string sessionId, string measurementId, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
+            : this(new Header(MessageName, MessageDirection, sessionId), measurementId, publicResponse, objectMeasurementAccessList, bitMeasurementAccessList) { }
 
 
-        public MeasurementRequest(string measurementName, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
-            : this(new Header(MessageName, MessageDirection), measurementName, publicResponse, objectMeasurementAccessList, bitMeasurementAccessList) { }
+        public MeasurementRequest(string measurementId, bool publicResponse, List<ObjectMeasurementAccess> objectMeasurementAccessList, List<BitMeasurementAccess> bitMeasurementAccessList)
+            : this(new Header(MessageName, MessageDirection), measurementId, publicResponse, objectMeasurementAccessList, bitMeasurementAccessList) { }
 
         public string GetRountingKeyForSending()
         {

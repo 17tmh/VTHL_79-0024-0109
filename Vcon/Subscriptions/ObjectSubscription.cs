@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using VthlLibrary.Vcon.Messages.Nested;
 
-namespace Vcon.VconEvents
+namespace Vcon.Subscriptions
 {
     public class ObjectSubscription
     {

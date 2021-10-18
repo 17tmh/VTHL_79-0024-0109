@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using VthlLibrary.Vcon.Messages.Request;
 
-namespace Vcon.VconEvents
+namespace Vcon.ObjectRequestBitRequest
 {
     public class ObjectRequestVconEvent : IVconEvent
     {

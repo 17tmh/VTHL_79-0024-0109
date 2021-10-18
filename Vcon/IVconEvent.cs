@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Vcon.VconEvents
+namespace Vcon
 {
     public interface IVconEvent
     {

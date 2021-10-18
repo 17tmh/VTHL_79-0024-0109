@@ -16,8 +16,10 @@ using Vcon.Udp;
 using Vcon.Rmq;
 using Vcon.Properties;
 using RabbitMQ.Client.Exceptions;
-using Vcon.VconEvents;
 using System.Diagnostics;
+using Vcon.Measurement;
+using Vcon.Subscriptions;
+using Vcon.ObjectRequestBitRequest;
 
 namespace Vcon
 {
@@ -30,6 +32,7 @@ namespace Vcon
 
         private SortedList<Int64, IVconEvent> _eventQueue;
         private Dictionary<string, SubscriptionManager> _subscriptionHandler;
+        private Dictionary<string, MeasurementManager> _measurementHandler;
 
         public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler)
         {
@@ -38,6 +41,7 @@ namespace Vcon
 
             _eventQueue = new SortedList<Int64, IVconEvent>();
             _subscriptionHandler = new Dictionary<string, SubscriptionManager>();
+            _measurementHandler = new Dictionary<string, MeasurementManager>();
         }
 
         public void Init()
