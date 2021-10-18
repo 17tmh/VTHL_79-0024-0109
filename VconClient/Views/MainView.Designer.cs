@@ -125,6 +125,7 @@ namespace VconClient.Views
             this.sendBox.Location = new System.Drawing.Point(12, 70);
             this.sendBox.Multiline = true;
             this.sendBox.Name = "sendBox";
+            this.sendBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.sendBox.Size = new System.Drawing.Size(238, 516);
             this.sendBox.TabIndex = 8;
             // 

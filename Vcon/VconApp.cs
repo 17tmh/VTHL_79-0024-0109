@@ -186,7 +186,33 @@ namespace Vcon
                 }
                 else if (ea.VconMessage is MeasurementRequest measurementRequest)
                 {
+                    lock (_lockingObject)
+                    {
+                        if (_measurementHandler.TryGetValue(measurementRequest.MeasurementId, out MeasurementManager measurementManager) == false)
+                        {
+                            measurementManager = new MeasurementManager(measurementRequest);
+                            _measurementHandler.Add(measurementManager.MeasurementId, measurementManager);
 
+                            if (measurementManager.AllEvents.Count == 0)
+                            {
+                                _rmqConnectionProvider.Send(new MeasurementResponse(measurementRequest.Header.SessionId, false, "MeasurementRequest is empty."));
+                                _measurementHandler.Remove(measurementManager.MeasurementId);
+                            }
+                            else
+                            {
+                                foreach (var item in measurementManager.AllEvents)
+                                {
+                                    _eventQueue.Add(item.TimeKey, item);
+                                }
+                                _eventQueue.Add(measurementManager.OverEvent.TimeKey, measurementManager.OverEvent);
+                                _rmqConnectionProvider.Send(new MeasurementResponse(measurementRequest.Header.SessionId, true, ""));
+                            }
+                        }
+                        else
+                        {
+                            _rmqConnectionProvider.Send(new MeasurementResponse(measurementRequest.Header.SessionId, false, "MeasurementId already running."));
+                        }
+                    }
                 }
             };
 
@@ -317,11 +343,70 @@ namespace Vcon
                                 _eventQueue.Add(sendSubscriptionDataAsyncVconEvent.MyManager.NextSendSubscriptionDataAsyncVconEvent.TimeKey, sendSubscriptionDataAsyncVconEvent.MyManager.NextSendSubscriptionDataAsyncVconEvent);
                             }
                         }
+                        else if (vconEvent is MeasurementSingleObjectAccessVconEvent measurementSingleObjectAccessVconEvent)
+                        {
+                            Int64 timestampBefore = DateTime.Now.ToFileTime();
+                            ObjectAccess responseObjectAccess = _udpTransferHandler.PerformObjectAccess(measurementSingleObjectAccessVconEvent.MySingleObjectAccess.ObjectAccess);
+                            Int64 timestampAfter = DateTime.Now.ToFileTime();
+                            Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
+                            if (responseObjectAccess is not null)
+                            {
+                                measurementSingleObjectAccessVconEvent.MySingleObjectAccess.MyManager.AddObjectData(new ObjectData(responseObjectAccess, timestampEstimated));
+                            }
+                        }
+                        else if (vconEvent is MeasurementSingleBitAccessVconEvent measurementSingleBitAccessVconEvent)
+                        {
+                            Int64 timestampBefore = DateTime.Now.ToFileTime();
+                            BitAccess responseBitAccess = _udpTransferHandler.PerformBitAccess(measurementSingleBitAccessVconEvent.MySingleBitAccess.BitAccess);
+                            Int64 timestampAfter = DateTime.Now.ToFileTime();
+                            Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
+
+                            measurementSingleBitAccessVconEvent.MySingleBitAccess.MyManager.AddBitData(new BitData(responseBitAccess, timestampEstimated));
+                        }
+                        else if (vconEvent is MeasurementObjectSubscriptionVconEvent measurementObjectSubscriptionVconEvent)
+                        {
+                            Int64 timestampBefore = DateTime.Now.ToFileTime();
+                            ObjectAccess responseObjectAccess = _udpTransferHandler.PerformObjectAccess(measurementObjectSubscriptionVconEvent.MySubscription.ObjectAccess);
+                            Int64 timestampAfter = DateTime.Now.ToFileTime();
+                            Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
+                            if (responseObjectAccess is not null)
+                            {
+                                measurementObjectSubscriptionVconEvent.MySubscription.MyManager.AddObjectData(new ObjectData(responseObjectAccess, timestampEstimated));
+                            }
+                            measurementObjectSubscriptionVconEvent.MySubscription.UpdateNextEvent();
+                            _eventQueue.Add(measurementObjectSubscriptionVconEvent.MySubscription.NextEvent.TimeKey, measurementObjectSubscriptionVconEvent.MySubscription.NextEvent);
+                        }
+                        else if (vconEvent is MeasurementBitSubscriptionVconEvent measurementBitSubscriptionVconEvent)
+                        {
+                            Int64 timestampBefore = DateTime.Now.ToFileTime();
+                            BitAccess responseBitAccess = _udpTransferHandler.PerformBitAccess(measurementBitSubscriptionVconEvent.MySubscription.BitAccess);
+                            Int64 timestampAfter = DateTime.Now.ToFileTime();
+                            Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
+
+                            measurementBitSubscriptionVconEvent.MySubscription.MyManager.AddBitData(new BitData(responseBitAccess, timestampEstimated));
+
+                            measurementBitSubscriptionVconEvent.MySubscription.UpdateNextEvent();
+                            _eventQueue.Add(measurementBitSubscriptionVconEvent.MySubscription.NextEvent.TimeKey, measurementBitSubscriptionVconEvent.MySubscription.NextEvent);
+                        }
+                        else if (vconEvent is MeasurementRemoveObjectSubscriptionVconEvent measurementRemoveObjectSubscriptionVconEvent)
+                        {
+                            _eventQueue.Remove(measurementRemoveObjectSubscriptionVconEvent.MySubscription.NextEvent.TimeKey);
+                        }
+                        else if (vconEvent is MeasurementRemoveBitSubscriptionVconEvent measurementRemoveBitSubscriptionVconEvent)
+                        {
+                            _eventQueue.Remove(measurementRemoveBitSubscriptionVconEvent.MySubscription.NextEvent.TimeKey);
+                        }
+                        else if (vconEvent is MeasurementOverVconEvent measurementOverVconEvent)
+                        {
+                            _rmqConnectionProvider.Send(measurementOverVconEvent.MyManager.GetMeasurementDataAsyncMessage());
+                            _measurementHandler.Remove(measurementOverVconEvent.MyManager.MeasurementId);
+                        }
                     }
                 }
                 Thread.Sleep(1);
             }
         }
+
 
         public void Dispose()
         {

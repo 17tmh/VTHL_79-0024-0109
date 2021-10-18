@@ -97,7 +97,23 @@ namespace VconClient.Providers
             List<ObjectMeasurementAccess> objectMeasurementAccessList = new List<ObjectMeasurementAccess>();
             List<BitMeasurementAccess> bitMeasurementAccessList = new List<BitMeasurementAccess>();
 
-            return new MeasurementRequest("MyMeasurement", true, objectMeasurementAccessList, bitMeasurementAccessList);
+            ObjectAccess objectAccess = new ObjectAccess(ObjectAccess.IdentifierRead, 0x2000, 0, 0);
+            ObjectMeasurementAccess objectMeasurementAccess1 = new ObjectMeasurementAccess(objectAccess, 100, 2000, 50);
+
+            objectMeasurementAccessList.Add(objectMeasurementAccess1);
+
+            BitAccess bitAccess = new BitAccess("", 0x2000, 0,
+                new List<Byte>() { 0 },
+                new List<Byte>(),
+                new List<Byte>(),
+                new List<Byte>() { 0, 1, 2 },
+                new List<Byte>()
+                );
+            BitMeasurementAccess bitMeasurementAccess = new BitMeasurementAccess(bitAccess, 1000, 1000, 100);
+
+            bitMeasurementAccessList.Add(bitMeasurementAccess);
+
+            return new MeasurementRequest("MyMeasurement", false, objectMeasurementAccessList, bitMeasurementAccessList);
         }
     }
 }

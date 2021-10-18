@@ -19,7 +19,7 @@ namespace VthlLibrary.Vcon.Messages.Async
         public static readonly JsonSchema MessageSchema;
 
         public Header Header { get; private set; }
-        public string MeasurementName { get; private set; }
+        public string MeasurementId { get; private set; }
         public List<ObjectData> ObjectDataList { get; private set; }
         public List<BitData> BitDataList { get; private set; }
 
@@ -31,11 +31,11 @@ namespace VthlLibrary.Vcon.Messages.Async
                 .Type(SchemaValueType.Object)
                 .Properties(
                 ("Header", Header.GetParameterizedSchema(MessageName, Header.DirectionFromVconToClient, Header.DirectionFromVconToListener)),
-                ("MeasurementName", new JsonSchemaBuilder().Type(SchemaValueType.String)),
+                ("MeasurementId", new JsonSchemaBuilder().Type(SchemaValueType.String)),
                 ("ObjectDataList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(ObjectData.GetParameterizedSchema(Header.DirectionFromVconToClient))),       // same result with: Header.DirectionFromVconToListener
                 ("BitDataList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(BitData.GetParameterizedSchema(Header.DirectionFromVconToClient))) // same result with: Header.DirectionFromVconToListener
                 )
-                .Required("Header", "MeasurementName", "ObjectDataList", "BitDataList")
+                .Required("Header", "MeasurementId", "ObjectDataList", "BitDataList")
                 .AdditionalProperties(false);
         }
 
@@ -50,19 +50,19 @@ namespace VthlLibrary.Vcon.Messages.Async
         }
 
         [JsonConstructor]
-        public MeasurementDataAsync(Header header, string measurementName, List<ObjectData> objectDataList, List<BitData> bitDataList)
+        public MeasurementDataAsync(Header header, string measurementId, List<ObjectData> objectDataList, List<BitData> bitDataList)
         {
             Header = header;
-            MeasurementName = measurementName;
+            MeasurementId = measurementId;
             ObjectDataList = objectDataList;
             BitDataList = bitDataList;
         }
 
-        public MeasurementDataAsync(string messageDirection, string sessionId, string measurementName, List<ObjectData> objectDataList, List<BitData> bitDataList)
-            : this(new Header(MessageName, messageDirection, sessionId), measurementName, objectDataList, bitDataList) { }
+        public MeasurementDataAsync(string messageDirection, string sessionId, string measurementId, List<ObjectData> objectDataList, List<BitData> bitDataList)
+            : this(new Header(MessageName, messageDirection, sessionId), measurementId, objectDataList, bitDataList) { }
 
-        public MeasurementDataAsync(string messageDirection, string measurementName, List<ObjectData> objectDataList, List<BitData> bitDataList)
-            : this(new Header(MessageName, messageDirection), measurementName, objectDataList, bitDataList) { }
+        public MeasurementDataAsync(string messageDirection, string measurementId, List<ObjectData> objectDataList, List<BitData> bitDataList)
+            : this(new Header(MessageName, messageDirection), measurementId, objectDataList, bitDataList) { }
 
         public string GetRountingKeyForSending()
         {
@@ -72,7 +72,7 @@ namespace VthlLibrary.Vcon.Messages.Async
             }
             else if (Header.Direction == Header.DirectionFromVconToListener)
             {
-                return $"{VconBase.RoutingKeyPrefixFromVcon}.{VconBase.RoutingKeyToListener}.{MeasurementName}.{MessageName}";
+                return $"{VconBase.RoutingKeyPrefixFromVcon}.{VconBase.RoutingKeyToListener}.{MeasurementId}.{MessageName}";
             }
             else
             {
