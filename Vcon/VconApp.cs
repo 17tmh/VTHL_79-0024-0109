@@ -464,6 +464,10 @@ namespace Vcon
                         else if (vconEvent is MeasurementOverVconEvent measurementOverVconEvent)
                         {
                             _rmqConnectionProvider.Send(measurementOverVconEvent.MyManager.GetMeasurementDataAsyncMessage());
+                            if(measurementOverVconEvent.MyManager.PublicResponse == true)
+                            {
+                                _rmqConnectionProvider.Send(measurementOverVconEvent.MyManager.GetPublicMeasurementDataAsyncMessage(), false);
+                            }
                             _measurementHandler.Remove(measurementOverVconEvent.MyManager.MeasurementId);
                         }
                     }

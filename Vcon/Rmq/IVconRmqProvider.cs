@@ -16,9 +16,10 @@ namespace Vcon.Rmq
         event EventHandler<VconMessageEventArgs> VconMessageSent;
         event EventHandler<VconMessageEventArgs> NoRouteErrorEvent;
         event EventHandler<ShutdownEventArgs> ShutdownEvent;
+        event EventHandler<CallbackExceptionEventArgs> ChannelOrConnectionException;
 
         void Connect();
         void Disconnect();
-        void Send(IVconMessage vconMessage);
+        void Send(IVconMessage vconMessage, bool mandatory = true);
     }
 }

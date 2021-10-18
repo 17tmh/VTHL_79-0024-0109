@@ -18,8 +18,8 @@ namespace Vcon.Rmq
         public event EventHandler<VconMessageEventArgs> VconMessageReceived;
         public event EventHandler<VconMessageEventArgs> VconMessageSent;
         public event EventHandler<VconMessageEventArgs> NoRouteErrorEvent;
-
         public event EventHandler<ShutdownEventArgs> ShutdownEvent;
+        public event EventHandler<CallbackExceptionEventArgs> ChannelOrConnectionException;
 
         private IJsonToObjectConverter _jsonToObjectConverter;
 
@@ -91,14 +91,20 @@ namespace Vcon.Rmq
                 if (ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
                 {
                     Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
-                    if (ea.ReplyText == "NO_ROUTE")
+                    if (ea.ReplyCode == VconBase.AmqpReplyCodeNoRoute)
                     {
                         NoRouteErrorEvent?.Invoke(sender, new VconMessageEventArgs(vconMessage));
-                        return;
+                    }
+                    else
+                    {
+                        throw new Exception("BasicReturn event with unhandled ReplyCode.");
                     }
                 }
-                throw new Exception();
             };
+
+            _channel.CallbackException += (sender, ea) => ChannelOrConnectionException?.Invoke(sender, ea);
+
+            _connection.CallbackException += (sender, ea) => ChannelOrConnectionException?.Invoke(sender, ea);
 
             _connection.ConnectionShutdown += (sender, ea) =>
             {
@@ -106,10 +112,10 @@ namespace Vcon.Rmq
             };
         }
 
-        public void Send(IVconMessage vconMessage)
+        public void Send(IVconMessage vconMessage, bool mandatory = true)
         {
             string compactJson = vconMessage.SerializeToJson();
-            _channel.BasicPublish(VconBase.VconExchange, vconMessage.GetRountingKeyForSending(), mandatory: true, basicProperties: null, Encoding.UTF8.GetBytes(compactJson));
+            _channel.BasicPublish(VconBase.VconExchange, vconMessage.GetRountingKeyForSending(), mandatory, basicProperties: null, Encoding.UTF8.GetBytes(compactJson));
             VconMessageSent?.Invoke(this, new VconMessageEventArgs(vconMessage));
         }
 

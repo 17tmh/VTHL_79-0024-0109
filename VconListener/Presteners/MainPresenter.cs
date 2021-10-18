@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using VconListener.Providers;
 using VthlLibrary.Vcon;
+using VthlLibrary.Vcon.Messages.Async;
 
 namespace VconListener.Presteners
 {
@@ -57,8 +58,23 @@ namespace VconListener.Presteners
             _mainView.DisonnectButtonClicked += (_, _) =>
             {
                 _vconListenerRmqProvider.Disconnect();
-                _mainView.SetConnectDisconnectButtonsEnable(true, false);
+                _mainView.SetButtonsEnable(true, false, false);
                 _mainView.StatusTextBoxAppendLine("RMQ: Disconnected.");
+            };
+
+            _mainView.AddButtonClicked += (_, ea) =>
+            {
+                if(ea.StringInput == "")
+                {
+                    _mainView.StatusTextBoxAppendLine($"Invalid input.");
+                }
+                else
+                {
+                    string routingKey = MeasurementDataAsync.GetRountingKeyForQueueBindingByListener(ea.StringInput);
+                    _vconListenerRmqProvider.AddBinding(routingKey);
+                    _mainView.StatusTextBoxAppendLine($"Added binding for routing key:");
+                    _mainView.StatusTextBoxAppendLine($"{routingKey}");
+                }
             };
 
             _vconListenerRmqProvider.VconMessageReceived += (_, ea) =>
@@ -77,16 +93,16 @@ namespace VconListener.Presteners
             {
                 try
                 {
-                    _mainView.SetConnectDisconnectButtonsEnable(false, false);
+                    _mainView.SetButtonsEnable(false, false, false);
                     _vconListenerRmqProvider.Connect(ea.HostName, ea.UserName, ea.Password, ea.SessionOrListenerId);
                     _mainView.StatusTextBoxAppendLine($"RMQ: Connection established. Declared queue \"{_vconListenerRmqProvider.QueueName}\" with bindings.");
-                    _mainView.SetConnectDisconnectButtonsEnable(false, true);
+                    _mainView.SetButtonsEnable(false, true, true);
                 }
                 catch (BrokerUnreachableException ex)
                 {
                     _mainView.StatusTextBoxAppendLine($"RMQ: Error occurred while connecting:");
                     _mainView.StatusTextBoxAppendLine(ex.Message);
-                    _mainView.SetConnectDisconnectButtonsEnable(true, false);
+                    _mainView.SetButtonsEnable(true, false, false);
                     _vconListenerRmqProvider.Disconnect();
                 }
                 finally

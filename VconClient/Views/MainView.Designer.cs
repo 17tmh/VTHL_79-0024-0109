@@ -53,7 +53,7 @@ namespace VconClient.Views
             // 
             // receiveBox
             // 
-            this.receiveBox.Location = new System.Drawing.Point(449, 71);
+            this.receiveBox.Location = new System.Drawing.Point(497, 71);
             this.receiveBox.Multiline = true;
             this.receiveBox.Name = "receiveBox";
             this.receiveBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
@@ -92,7 +92,7 @@ namespace VconClient.Views
             // 
             // clearReceiveBoxButton
             // 
-            this.clearReceiveBoxButton.Location = new System.Drawing.Point(256, 99);
+            this.clearReceiveBoxButton.Location = new System.Drawing.Point(304, 100);
             this.clearReceiveBoxButton.Name = "clearReceiveBoxButton";
             this.clearReceiveBoxButton.Size = new System.Drawing.Size(187, 23);
             this.clearReceiveBoxButton.TabIndex = 5;
@@ -112,7 +112,7 @@ namespace VconClient.Views
             // sendButton
             // 
             this.sendButton.Font = new System.Drawing.Font("Segoe UI", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
-            this.sendButton.Location = new System.Drawing.Point(256, 232);
+            this.sendButton.Location = new System.Drawing.Point(304, 233);
             this.sendButton.Name = "sendButton";
             this.sendButton.Size = new System.Drawing.Size(187, 57);
             this.sendButton.TabIndex = 7;
@@ -126,12 +126,12 @@ namespace VconClient.Views
             this.sendBox.Multiline = true;
             this.sendBox.Name = "sendBox";
             this.sendBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.sendBox.Size = new System.Drawing.Size(238, 516);
+            this.sendBox.Size = new System.Drawing.Size(286, 516);
             this.sendBox.TabIndex = 8;
             // 
             // loadControlAndStatusRequestButton
             // 
-            this.loadControlAndStatusRequestButton.Location = new System.Drawing.Point(256, 418);
+            this.loadControlAndStatusRequestButton.Location = new System.Drawing.Point(304, 419);
             this.loadControlAndStatusRequestButton.Name = "loadControlAndStatusRequestButton";
             this.loadControlAndStatusRequestButton.Size = new System.Drawing.Size(187, 23);
             this.loadControlAndStatusRequestButton.TabIndex = 9;
@@ -143,7 +143,7 @@ namespace VconClient.Views
             // 
             this.inputTextBox.Location = new System.Drawing.Point(12, 592);
             this.inputTextBox.Name = "inputTextBox";
-            this.inputTextBox.Size = new System.Drawing.Size(238, 23);
+            this.inputTextBox.Size = new System.Drawing.Size(286, 23);
             this.inputTextBox.TabIndex = 10;
             this.inputTextBox.Text = "wrw 0x2000 0 1";
             // 
@@ -158,7 +158,7 @@ namespace VconClient.Views
             // 
             // clearSendBoxButton
             // 
-            this.clearSendBoxButton.Location = new System.Drawing.Point(256, 70);
+            this.clearSendBoxButton.Location = new System.Drawing.Point(304, 71);
             this.clearSendBoxButton.Name = "clearSendBoxButton";
             this.clearSendBoxButton.Size = new System.Drawing.Size(187, 23);
             this.clearSendBoxButton.TabIndex = 13;
@@ -168,7 +168,7 @@ namespace VconClient.Views
             // 
             // loadObjectSubscribeButton
             // 
-            this.loadObjectSubscribeButton.Location = new System.Drawing.Point(256, 476);
+            this.loadObjectSubscribeButton.Location = new System.Drawing.Point(304, 477);
             this.loadObjectSubscribeButton.Name = "loadObjectSubscribeButton";
             this.loadObjectSubscribeButton.Size = new System.Drawing.Size(187, 23);
             this.loadObjectSubscribeButton.TabIndex = 14;
@@ -178,7 +178,7 @@ namespace VconClient.Views
             // 
             // loadUnsubscribeRequestButton
             // 
-            this.loadUnsubscribeRequestButton.Location = new System.Drawing.Point(256, 563);
+            this.loadUnsubscribeRequestButton.Location = new System.Drawing.Point(304, 564);
             this.loadUnsubscribeRequestButton.Name = "loadUnsubscribeRequestButton";
             this.loadUnsubscribeRequestButton.Size = new System.Drawing.Size(187, 23);
             this.loadUnsubscribeRequestButton.TabIndex = 15;
@@ -188,7 +188,7 @@ namespace VconClient.Views
             // 
             // loadObjectRequestButton
             // 
-            this.loadObjectRequestButton.Location = new System.Drawing.Point(256, 447);
+            this.loadObjectRequestButton.Location = new System.Drawing.Point(304, 448);
             this.loadObjectRequestButton.Name = "loadObjectRequestButton";
             this.loadObjectRequestButton.Size = new System.Drawing.Size(187, 23);
             this.loadObjectRequestButton.TabIndex = 16;
@@ -199,7 +199,7 @@ namespace VconClient.Views
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(256, 393);
+            this.label4.Location = new System.Drawing.Point(304, 394);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(82, 15);
             this.label4.TabIndex = 18;
@@ -207,16 +207,16 @@ namespace VconClient.Views
             // 
             // receiveDataBox
             // 
-            this.receiveDataBox.Location = new System.Drawing.Point(834, 70);
+            this.receiveDataBox.Location = new System.Drawing.Point(882, 70);
             this.receiveDataBox.Multiline = true;
             this.receiveDataBox.Name = "receiveDataBox";
             this.receiveDataBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.receiveDataBox.Size = new System.Drawing.Size(567, 545);
+            this.receiveDataBox.Size = new System.Drawing.Size(519, 545);
             this.receiveDataBox.TabIndex = 19;
             // 
             // loadBitRequestButton
             // 
-            this.loadBitRequestButton.Location = new System.Drawing.Point(256, 505);
+            this.loadBitRequestButton.Location = new System.Drawing.Point(304, 506);
             this.loadBitRequestButton.Name = "loadBitRequestButton";
             this.loadBitRequestButton.Size = new System.Drawing.Size(187, 23);
             this.loadBitRequestButton.TabIndex = 20;
@@ -226,7 +226,7 @@ namespace VconClient.Views
             // 
             // loadBitSubscribeRequestButton
             // 
-            this.loadBitSubscribeRequestButton.Location = new System.Drawing.Point(256, 534);
+            this.loadBitSubscribeRequestButton.Location = new System.Drawing.Point(304, 535);
             this.loadBitSubscribeRequestButton.Name = "loadBitSubscribeRequestButton";
             this.loadBitSubscribeRequestButton.Size = new System.Drawing.Size(187, 23);
             this.loadBitSubscribeRequestButton.TabIndex = 21;
@@ -236,7 +236,7 @@ namespace VconClient.Views
             // 
             // loadMeasurementRequestButton
             // 
-            this.loadMeasurementRequestButton.Location = new System.Drawing.Point(256, 592);
+            this.loadMeasurementRequestButton.Location = new System.Drawing.Point(304, 593);
             this.loadMeasurementRequestButton.Name = "loadMeasurementRequestButton";
             this.loadMeasurementRequestButton.Size = new System.Drawing.Size(187, 23);
             this.loadMeasurementRequestButton.TabIndex = 22;

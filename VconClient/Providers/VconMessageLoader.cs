@@ -115,7 +115,7 @@ namespace VconClient.Providers
 
             bitMeasurementAccessList.Add(bitMeasurementAccess);
 
-            return new MeasurementRequest("MyMeasurement", false, objectMeasurementAccessList, bitMeasurementAccessList);
+            return new MeasurementRequest("MyMeasurement", true, objectMeasurementAccessList, bitMeasurementAccessList);
         }
     }
 }

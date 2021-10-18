@@ -27,7 +27,7 @@ namespace VconListener
         private void MainView_Shown(object sender, EventArgs e)
         {
             Icon = Resources.voith_logo_icon;
-            SetConnectDisconnectButtonsEnable(true, false);
+            SetButtonsEnable(true, false, false);
         }
 
         private void ConnectButton_Click(object sender, EventArgs e)
@@ -103,16 +103,17 @@ namespace VconListener
             }
         }
 
-        public void SetConnectDisconnectButtonsEnable(bool connectButtonEnable, bool disconnectButtonEnable)
+        public void SetButtonsEnable(bool connectButtonEnable, bool disconnectButtonEnable, bool addButtonEnable)
         {
             if (ConnectButton.InvokeRequired)
             {
-                ConnectButton.Invoke(new Action<bool, bool>(SetConnectDisconnectButtonsEnable), connectButtonEnable, disconnectButtonEnable);
+                ConnectButton.Invoke(new Action<bool, bool, bool>(SetButtonsEnable), connectButtonEnable, disconnectButtonEnable, addButtonEnable);
             }
             else
             {
                 ConnectButton.Enabled = connectButtonEnable;
                 DisconnectButton.Enabled = disconnectButtonEnable;
+                AddButton.Enabled = addButtonEnable;
             }
         }
 

@@ -58,7 +58,7 @@ namespace VconListener.Providers
             VconBase.DeclareExchange(_channel);
             VconBase.DeclareQueue(_channel, QueueName);
 
-            _channel.QueueBind(QueueName, VconBase.VconExchange, $"{VconBase.RoutingKeyPrefixFromVcon}.{VconBase.RoutingKeyToListener}.TesMeasurement", null);
+            //_channel.QueueBind(QueueName, VconBase.VconExchange, $"{VconBase.RoutingKeyPrefixFromVcon}.{VconBase.RoutingKeyToListener}.TesMeasurement", null);
             //_channel.QueueBind(QueueName, VconBase.VconExchange, ControlAndStatusResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
             //_channel.QueueBind(QueueName, VconBase.VconExchange, ObjectResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
             //_channel.QueueBind(QueueName, VconBase.VconExchange, BitResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
@@ -110,6 +110,11 @@ namespace VconListener.Providers
             };
 
             _channel.BasicConsume(QueueName, autoAck: true, consumer: _consumer);
+        }
+
+        public void AddBinding(string routingKey)
+        {
+            _channel.QueueBind(QueueName, VconBase.VconExchange, routingKey, null);
         }
 
         //public void Send(string json)

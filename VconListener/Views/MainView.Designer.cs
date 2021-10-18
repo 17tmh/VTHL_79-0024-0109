@@ -71,7 +71,7 @@ namespace VconListener
             // 
             // InfoButton
             // 
-            this.InfoButton.Location = new System.Drawing.Point(693, 5);
+            this.InfoButton.Location = new System.Drawing.Point(873, 5);
             this.InfoButton.Name = "InfoButton";
             this.InfoButton.Size = new System.Drawing.Size(93, 23);
             this.InfoButton.TabIndex = 9;
@@ -84,6 +84,7 @@ namespace VconListener
             this.StatusTextBox.Location = new System.Drawing.Point(12, 63);
             this.StatusTextBox.Multiline = true;
             this.StatusTextBox.Name = "StatusTextBox";
+            this.StatusTextBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.StatusTextBox.Size = new System.Drawing.Size(380, 577);
             this.StatusTextBox.TabIndex = 10;
             // 
@@ -93,6 +94,7 @@ namespace VconListener
             this.addTextBox.Name = "addTextBox";
             this.addTextBox.Size = new System.Drawing.Size(380, 23);
             this.addTextBox.TabIndex = 11;
+            this.addTextBox.Text = "MyMeasurement";
             // 
             // AddButton
             // 
@@ -109,12 +111,13 @@ namespace VconListener
             this.ReceiveTextBox.Location = new System.Drawing.Point(398, 62);
             this.ReceiveTextBox.Multiline = true;
             this.ReceiveTextBox.Name = "ReceiveTextBox";
-            this.ReceiveTextBox.Size = new System.Drawing.Size(390, 578);
+            this.ReceiveTextBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.ReceiveTextBox.Size = new System.Drawing.Size(568, 578);
             this.ReceiveTextBox.TabIndex = 13;
             // 
             // ClearButton
             // 
-            this.ClearButton.Location = new System.Drawing.Point(693, 33);
+            this.ClearButton.Location = new System.Drawing.Point(873, 33);
             this.ClearButton.Name = "ClearButton";
             this.ClearButton.Size = new System.Drawing.Size(93, 23);
             this.ClearButton.TabIndex = 14;
@@ -126,7 +129,7 @@ namespace VconListener
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(798, 652);
+            this.ClientSize = new System.Drawing.Size(978, 652);
             this.Controls.Add(this.ClearButton);
             this.Controls.Add(this.ReceiveTextBox);
             this.Controls.Add(this.AddButton);

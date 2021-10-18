@@ -15,6 +15,6 @@ namespace VconListener
         void StatusTextBoxAppend(string s);
         void StatusTextBoxAppendLine(string s);
 
-        void SetConnectDisconnectButtonsEnable(bool connectButtonEnable, bool disconnectButtonEnable);
+        void SetButtonsEnable(bool connectButtonEnable, bool disconnectButtonEnable, bool addButtonEnable);
     }
 }

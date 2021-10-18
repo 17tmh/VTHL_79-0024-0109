@@ -19,6 +19,9 @@ namespace VconListener.Providers
 
         void Connect(string hostname, string username, string password, string listenerId);
         void Disconnect();
+
+        void AddBinding(string routingKey);
+
         void Dispose();
     }
 }
