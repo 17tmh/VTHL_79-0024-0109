@@ -463,11 +463,27 @@ namespace Vcon
                         }
                         else if (vconEvent is MeasurementOverVconEvent measurementOverVconEvent)
                         {
-                            _rmqConnectionProvider.Send(measurementOverVconEvent.MyManager.GetMeasurementDataAsyncMessage());
-                            if(measurementOverVconEvent.MyManager.PublicResponse == true)
+                            MeasurementDataAsync clonedMeasurementDataAsync = (MeasurementDataAsync)measurementOverVconEvent.MyManager.GetMeasurementDataAsyncMessage().Clone();
+                            Task.Run(() =>
                             {
-                                _rmqConnectionProvider.Send(measurementOverVconEvent.MyManager.GetPublicMeasurementDataAsyncMessage(), false);
+                                lock (_lockingObject)
+                                {
+                                    _rmqConnectionProvider.Send(clonedMeasurementDataAsync);
+                                }
+                            });
+
+                            if (measurementOverVconEvent.MyManager.PublicResponse == true)
+                            {
+                                MeasurementDataAsync clonedMeasurementDataAsyncpublic = (MeasurementDataAsync)measurementOverVconEvent.MyManager.GetPublicMeasurementDataAsyncMessage().Clone();
+                                Task.Run(() =>
+                                {
+                                    lock (_lockingObject)
+                                    {
+                                        _rmqConnectionProvider.Send(clonedMeasurementDataAsyncpublic, false);
+                                    }
+                                });
                             }
+
                             _measurementHandler.Remove(measurementOverVconEvent.MyManager.MeasurementId);
                         }
                     }
