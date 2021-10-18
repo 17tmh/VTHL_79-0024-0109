@@ -118,7 +118,6 @@ namespace Vcon.Udp
                 {
                     case ObjDirResponse.ResponseCode.SuccessWrite:
                         throw new Exception();
-                        break;
                     case ObjDirResponse.ResponseCode.SuccessRead1Byte:
                         byte byteData = firstObjDirResponse.DataAsByte;
                         BitwiseOperator.PerformOperations(ref byteData, inputBitAccess.Toggle, inputBitAccess.Clear, inputBitAccess.Set);

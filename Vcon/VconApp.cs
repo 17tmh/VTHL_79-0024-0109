@@ -181,7 +181,9 @@ namespace Vcon
                     }
                 }
                 else if (ea.VconMessage is MeasurementRequest measurementRequest)
-                { }
+                {
+                
+                }
             };
 
             _rmqConnectionProvider.NoRouteErrorEvent += (sender, ea) =>
@@ -293,7 +295,17 @@ namespace Vcon
                         }
                         else if (vconEvent is SendSubscriptionDataAsyncVconEvent sendSubscriptionDataAsyncVconEvent)
                         {
-                            _rmqConnectionProvider.Send(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.GetSubscriptionDataAsyncMessage());
+                            //Stopwatch sw = new Stopwatch();
+                            //sw.Start();
+                            //Task.Run(() =>
+                            //{
+                            //    lock (_lockingObject)
+                            //    {
+                                    _rmqConnectionProvider.Send(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.GetSubscriptionDataAsyncMessage());
+                            //    }
+                            //}); 
+                            //sw.Stop();
+                            //Log.Information($"Needed {sw.GetUs()} us.");
                             sendSubscriptionDataAsyncVconEvent.SubscriptionManager.ClearSubscriptionDataLists();
 
                             if (sendSubscriptionDataAsyncVconEvent.SubscriptionManager.LastRoundSignal == false)
