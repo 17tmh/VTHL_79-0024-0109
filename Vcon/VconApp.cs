@@ -277,30 +277,30 @@ namespace Vcon
                         else if (vconEvent is OjbectSubscriptionVconEvent ojbectSubscriptionVconEvent)
                         {
                             Int64 timestampBefore = DateTime.Now.ToFileTime();
-                            ObjectAccess responseObjectAccess = _udpTransferHandler.PerformObjectAccess(ojbectSubscriptionVconEvent.MyCreator.ObjectAccess);
+                            ObjectAccess responseObjectAccess = _udpTransferHandler.PerformObjectAccess(ojbectSubscriptionVconEvent.MySubscription.ObjectAccess);
                             Int64 timestampAfter = DateTime.Now.ToFileTime();
                             Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
                             if (responseObjectAccess is not null)
                             {
-                                ojbectSubscriptionVconEvent.MyCreator.MyManager.AddObjectDataPlusSubscriptionId(new ObjectDataPlusSubscriptionId(responseObjectAccess, timestampEstimated, ojbectSubscriptionVconEvent.MyCreator.SubscriptionId));
+                                ojbectSubscriptionVconEvent.MySubscription.MyManager.AddObjectDataPlusSubscriptionId(new ObjectDataPlusSubscriptionId(responseObjectAccess, timestampEstimated, ojbectSubscriptionVconEvent.MySubscription.SubscriptionId));
                             }
-                            ojbectSubscriptionVconEvent.MyCreator.UpdateNextObjectSubscriptionVconEvent();
-                            _eventQueue.Add(ojbectSubscriptionVconEvent.MyCreator.NextObjectSubscriptionVconEvent.TimeKey, ojbectSubscriptionVconEvent.MyCreator.NextObjectSubscriptionVconEvent);
+                            ojbectSubscriptionVconEvent.MySubscription.UpdateNextObjectSubscriptionVconEvent();
+                            _eventQueue.Add(ojbectSubscriptionVconEvent.MySubscription.NextObjectSubscriptionVconEvent.TimeKey, ojbectSubscriptionVconEvent.MySubscription.NextObjectSubscriptionVconEvent);
                         }
                         else if (vconEvent is BitSubscriptionVconEvent bitSubscriptionVconEvent)
                         {
                             Int64 timestampBefore = DateTime.Now.ToFileTime();
-                            BitAccess responseBitAcess = _udpTransferHandler.PerformBitAccess(bitSubscriptionVconEvent.MyCreator.BitAccess);
+                            BitAccess responseBitAcess = _udpTransferHandler.PerformBitAccess(bitSubscriptionVconEvent.MySubscription.BitAccess);
                             Int64 timestampAfter = DateTime.Now.ToFileTime();
                             Int64 timestampEstimated = (timestampBefore + timestampAfter) / 2;
-                            bitSubscriptionVconEvent.MyCreator.MyManager.AddBitDataPlusSubscriptionId(new BitDataPlusSubscriptionId(responseBitAcess, timestampEstimated, bitSubscriptionVconEvent.MyCreator.SubscriptionId));
-                            bitSubscriptionVconEvent.MyCreator.UpdateNextBitSubscriptionVconEvent();
-                            _eventQueue.Add(bitSubscriptionVconEvent.MyCreator.NextBitSubscriptionVconEvent.TimeKey, bitSubscriptionVconEvent.MyCreator.NextBitSubscriptionVconEvent);
+                            bitSubscriptionVconEvent.MySubscription.MyManager.AddBitDataPlusSubscriptionId(new BitDataPlusSubscriptionId(responseBitAcess, timestampEstimated, bitSubscriptionVconEvent.MySubscription.SubscriptionId));
+                            bitSubscriptionVconEvent.MySubscription.UpdateNextBitSubscriptionVconEvent();
+                            _eventQueue.Add(bitSubscriptionVconEvent.MySubscription.NextBitSubscriptionVconEvent.TimeKey, bitSubscriptionVconEvent.MySubscription.NextBitSubscriptionVconEvent);
                         }
                         else if (vconEvent is SendSubscriptionDataAsyncVconEvent sendSubscriptionDataAsyncVconEvent)
                         {
                             // Send cloned object in task!
-                            SubscriptionDataAsync clonedSubscriptionDataAsync = (SubscriptionDataAsync)sendSubscriptionDataAsyncVconEvent.SubscriptionManager.GetSubscriptionDataAsyncMessage().Clone();
+                            SubscriptionDataAsync clonedSubscriptionDataAsync = (SubscriptionDataAsync)sendSubscriptionDataAsyncVconEvent.MyManager.GetSubscriptionDataAsyncMessage().Clone();
                             Task.Run(() =>
                             {
                                 lock (_lockingObject)
@@ -309,12 +309,12 @@ namespace Vcon
                                 }
                             });
 
-                            sendSubscriptionDataAsyncVconEvent.SubscriptionManager.ClearSubscriptionDataLists();
+                            sendSubscriptionDataAsyncVconEvent.MyManager.ClearSubscriptionDataLists();
 
-                            if (sendSubscriptionDataAsyncVconEvent.SubscriptionManager.LastRoundSignal == false)
+                            if (sendSubscriptionDataAsyncVconEvent.MyManager.LastRoundSignal == false)
                             {
-                                sendSubscriptionDataAsyncVconEvent.SubscriptionManager.UpdateNextSendSubscriptionDataAsyncVconEvent();
-                                _eventQueue.Add(sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent.TimeKey, sendSubscriptionDataAsyncVconEvent.SubscriptionManager.NextSendSubscriptionDataAsyncVconEvent);
+                                sendSubscriptionDataAsyncVconEvent.MyManager.UpdateNextSendSubscriptionDataAsyncVconEvent();
+                                _eventQueue.Add(sendSubscriptionDataAsyncVconEvent.MyManager.NextSendSubscriptionDataAsyncVconEvent.TimeKey, sendSubscriptionDataAsyncVconEvent.MyManager.NextSendSubscriptionDataAsyncVconEvent);
                             }
                         }
                     }

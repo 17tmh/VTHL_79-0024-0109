@@ -16,7 +16,7 @@ namespace Vcon.Subscriptions
         public ObjectAccess ObjectAccess { get; }
         public OjbectSubscriptionVconEvent NextObjectSubscriptionVconEvent { get; private set; }
 
-        public ObjectSubscription(string subscriptionId, uint period, SubscriptionManager myManager, ObjectAccess objectAccess)
+        public ObjectSubscription(string subscriptionId, UInt32 period, SubscriptionManager myManager, ObjectAccess objectAccess)
         {
             SubscriptionId = subscriptionId;
             Period = period;

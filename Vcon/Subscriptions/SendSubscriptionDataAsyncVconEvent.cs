@@ -9,12 +9,12 @@ namespace Vcon.Subscriptions
     public class SendSubscriptionDataAsyncVconEvent : IVconEvent
     {
         public Int64 TimeKey { get; }
-        public SubscriptionManager SubscriptionManager { get; }
+        public SubscriptionManager MyManager { get; }
 
-        public SendSubscriptionDataAsyncVconEvent(Int64 timeKey, SubscriptionManager subscriptionManager)
+        public SendSubscriptionDataAsyncVconEvent(Int64 timeKey, SubscriptionManager myManager)
         {
             TimeKey = timeKey;
-            SubscriptionManager = subscriptionManager;
+            MyManager = myManager;
         }
     }
 }

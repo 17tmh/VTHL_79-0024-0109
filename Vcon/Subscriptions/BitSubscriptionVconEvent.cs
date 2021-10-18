@@ -9,12 +9,12 @@ namespace Vcon.Subscriptions
     public class BitSubscriptionVconEvent : IVconEvent
     {
         public Int64 TimeKey { get; }
-        public BitSubscription MyCreator { get; }
+        public BitSubscription MySubscription { get; }
 
-        public BitSubscriptionVconEvent(long timeKey, BitSubscription myCreator)
+        public BitSubscriptionVconEvent(Int64 timeKey, BitSubscription mySubscription)
         {
             TimeKey = timeKey;
-            MyCreator = myCreator;
+            MySubscription = mySubscription;
         }
     }
 }

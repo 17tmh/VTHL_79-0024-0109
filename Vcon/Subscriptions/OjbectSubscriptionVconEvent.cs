@@ -10,12 +10,12 @@ namespace Vcon.Subscriptions
     public class OjbectSubscriptionVconEvent : IVconEvent
     {
         public Int64 TimeKey { get; }
-        public ObjectSubscription MyCreator { get; }
+        public ObjectSubscription MySubscription { get; }
 
-        public OjbectSubscriptionVconEvent(long timeKey, ObjectSubscription myCreator)
+        public OjbectSubscriptionVconEvent(Int64 timeKey, ObjectSubscription mySubscription)
         {
             TimeKey = timeKey;
-            MyCreator = myCreator;
+            MySubscription = mySubscription;
         }
     }
 }
