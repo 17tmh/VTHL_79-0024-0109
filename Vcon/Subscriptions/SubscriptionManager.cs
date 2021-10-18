@@ -11,8 +11,10 @@ namespace Vcon.Subscriptions
 {
     public class SubscriptionManager
     {
+        public const UInt32 DefaultSubscriptionDataAsyncPeriod = 1000;
+
         public string SessionId { get; }
-        public UInt32 SubscriptionDataAsyncPeriod { get; private set; } // in ms
+        public UInt32 SubscriptionDataAsyncPeriod { get; set; } // in ms
         public SendSubscriptionDataAsyncVconEvent NextSendSubscriptionDataAsyncVconEvent { get; private set; }
 
         public bool LastRoundSignal { get; private set; }
@@ -27,7 +29,7 @@ namespace Vcon.Subscriptions
         public SubscriptionManager(string sessionId)
         {
             SessionId = sessionId;
-            SubscriptionDataAsyncPeriod = 1000; // 1000ms is default value
+            SubscriptionDataAsyncPeriod = DefaultSubscriptionDataAsyncPeriod; // 1000ms is default value
             NextSendSubscriptionDataAsyncVconEvent = new SendSubscriptionDataAsyncVconEvent(DateTime.Now.AddMilliseconds(SubscriptionDataAsyncPeriod).ToFileTime(), this);
 
             LastRoundSignal = false;

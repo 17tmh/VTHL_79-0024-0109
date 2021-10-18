@@ -44,6 +44,55 @@ namespace Vcon
             _measurementHandler = new Dictionary<string, MeasurementManager>();
         }
 
+        private List<string> GetAllSubscriptionIds()
+        {
+            List<string> tempList = new List<string>();
+            foreach (var item1 in _subscriptionHandler)
+            {
+                foreach (var item2 in item1.Value.GetAllSubscriptionsIds())
+                {
+                    tempList.Add(item2);
+                }
+            }
+            return tempList;
+        }
+
+        private List<string> GetAllMeasurementIds()
+        {
+            List<string> tempList = new List<string>();
+            foreach (var item in _measurementHandler)
+            {
+                tempList.Add(item.Value.MeasurementId);
+            }
+            return tempList;
+        }
+
+        private List<string> GetYourMeasurementIds(string sessionId)
+        {
+            List<string> tempList = new List<string>();
+            foreach (var item in _measurementHandler)
+            {
+                if (item.Value.SessionId == sessionId)
+                {
+                    tempList.Add(item.Value.MeasurementId);
+                }
+            }
+            return tempList;
+        }
+
+        private List<string> GetPublicMeasurementIds()
+        {
+            List<string> tempList = new List<string>();
+            foreach (var item in _measurementHandler)
+            {
+                if (item.Value.PublicResponse == true)
+                {
+                    tempList.Add(item.Value.MeasurementId);
+                }
+            }
+            return tempList;
+        }
+
         public void Init()
         {
             PrintWelcomeMessage();
@@ -95,9 +144,25 @@ namespace Vcon
 
                 if (ea.VconMessage is ControlAndStatusRequest controlAndStatusRequest)
                 {
-                    //string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
-                    //ControlAndStatusResponse controlAndStatusResponse = new ControlAndStatusResponse(controlAndStatusRequest.Header.SessionId, version, _subscriptionsList.GetSubscriptionIds());
-                    //_rmqConnectionProvider.Send(controlAndStatusResponse);
+                    lock (_lockingObject)
+                    {
+                        string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
+                        UInt32 subscriptionDataAsyncPeriode = SubscriptionManager.DefaultSubscriptionDataAsyncPeriod;
+                        List<string> yourSubscriptionIds = new List<string>();
+
+                        if (_subscriptionHandler.TryGetValue(controlAndStatusRequest.Header.SessionId, out SubscriptionManager subscriptionManager) == true)
+                        {
+                            if(controlAndStatusRequest.SetSubscriptionDataAsyncPeriode)
+                            {
+                                subscriptionManager.SubscriptionDataAsyncPeriod = controlAndStatusRequest.NewSubscriptionDataAsyncPeriode;
+                            }
+
+                            subscriptionDataAsyncPeriode = subscriptionManager.SubscriptionDataAsyncPeriod;
+                            yourSubscriptionIds = subscriptionManager.GetAllSubscriptionsIds();
+                        }
+
+                        _rmqConnectionProvider.Send(new ControlAndStatusResponse(controlAndStatusRequest.Header.SessionId, version, subscriptionDataAsyncPeriode, GetAllSubscriptionIds(), yourSubscriptionIds, GetAllMeasurementIds(), GetYourMeasurementIds(controlAndStatusRequest.Header.SessionId), GetPublicMeasurementIds()));
+                    }
                 }
                 else if (ea.VconMessage is ObjectRequest objectRequest)
                 {
