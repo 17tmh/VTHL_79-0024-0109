@@ -20,6 +20,7 @@ using System.Diagnostics;
 using Vcon.Measurement;
 using Vcon.Subscriptions;
 using Vcon.ObjectRequestBitRequest;
+using System.IO;
 
 namespace Vcon
 {
@@ -483,6 +484,10 @@ namespace Vcon
                                     }
                                 });
                             }
+
+                            MeasurementDataAsync clonedMeasurementDataAsync2 = (MeasurementDataAsync)clonedMeasurementDataAsync.Clone();
+                            string fileName = $"/VconMeasurements/VconMeasurement_{measurementOverVconEvent.MyManager.MeasurementId}_{DateTime.Now.ToFileTime()}.json";
+                            File.WriteAllTextAsync(fileName, clonedMeasurementDataAsync2.SerializeToJson(true));
 
                             _measurementHandler.Remove(measurementOverVconEvent.MyManager.MeasurementId);
                         }
