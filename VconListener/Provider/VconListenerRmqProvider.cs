@@ -58,35 +58,6 @@ namespace VconListener.Providers
             VconBase.DeclareExchange(_channel);
             VconBase.DeclareQueue(_channel, QueueName);
 
-            //_channel.QueueBind(QueueName, VconBase.VconExchange, $"{VconBase.RoutingKeyPrefixFromVcon}.{VconBase.RoutingKeyToListener}.TesMeasurement", null);
-            //_channel.QueueBind(QueueName, VconBase.VconExchange, ControlAndStatusResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
-            //_channel.QueueBind(QueueName, VconBase.VconExchange, ObjectResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
-            //_channel.QueueBind(QueueName, VconBase.VconExchange, BitResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
-            //_channel.QueueBind(QueueName, VconBase.VconExchange, SubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
-            //_channel.QueueBind(QueueName, VconBase.VconExchange, MeasurementResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
-            //_channel.QueueBind(QueueName, VconBase.VconExchange, UnsubscribeResponse.GetRountingKeyForQueueBindingByClient(SessionId), null);
-            //_channel.QueueBind(QueueName, VconBase.VconExchange, SubscriptionDataAsync.GetRountingKeyForQueueBindingByClient(SessionId), null);
-            //_channel.QueueBind(QueueName, VconBase.VconExchange, MeasurementDataAsync.GetRountingKeyForQueueBindingByClient(SessionId), null);
-
-            //_channel.ConfirmSelect();
-            //_channel.BasicReturn += (sender, ea) =>
-            //{
-            //    string json = Encoding.UTF8.GetString(ea.Body.ToArray());
-
-            //    if (ParsingResult.ValidVconMessage == _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage))
-            //    {
-            //        Debug.Assert(vconMessage.GetRountingKeyForSending() == ea.RoutingKey);
-            //        if (ea.ReplyCode == VconBase.AmqpReplyCodeNoRoute)
-            //        {
-            //            NoRouteEvent?.Invoke(sender, new VconMessageEventArgs(vconMessage));
-            //        }
-            //        else
-            //        {
-            //            throw new Exception("BasicReturn event with unhandled ReplyCode.");
-            //        }
-            //    }
-            //};
-
             _channel.CallbackException += (sender, ea) => ChannelOrConnectionException?.Invoke(sender, ea);
 
             _connection.CallbackException += (sender, ea) => ChannelOrConnectionException?.Invoke(sender, ea);
@@ -116,21 +87,6 @@ namespace VconListener.Providers
         {
             _channel.QueueBind(QueueName, VconBase.VconExchange, routingKey, null);
         }
-
-        //public void Send(string json)
-        //{
-        //    ParsingResult parsingResult = _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage);
-
-        //    if (parsingResult == ParsingResult.ValidVconMessage)
-        //    {
-        //        Debug.Assert(vconMessage.Header.Type == vconMessage.GetType().Name);
-        //        vconMessage.Header.SetSessionId(SessionId);
-        //        string compactJson = vconMessage.SerializeToJson();
-        //        _channel.BasicPublish(VconBase.VconExchange, vconMessage.GetRountingKeyForSending(), mandatory: true, basicProperties: null, Encoding.UTF8.GetBytes(compactJson));
-        //    }
-
-        //    VconMessageSent?.Invoke(this, new VconMessageSentEventArgs(parsingResult, vconMessage));
-        //}
 
         public void Disconnect()
         {

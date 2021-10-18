@@ -9,7 +9,7 @@ using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages.Async
 {
-    public class MeasurementDataAsync : IVconMessage
+    public class MeasurementDataAsync : IVconMessage, ICloneable
     {
         public static readonly string MessageName;
         // MessageDirection is either
@@ -80,6 +80,21 @@ namespace VthlLibrary.Vcon.Messages.Async
             }
         }
 
+        public object Clone()
+        {
+            List<ObjectData> newObjectDataList = new List<ObjectData>();
+            foreach (var item in ObjectDataList)
+            {
+                newObjectDataList.Add((ObjectData)item.Clone());
+            }
 
+            List<BitData> newBitDataList = new List<BitData>();
+            foreach (var item in BitDataList)
+            {
+                newBitDataList.Add((BitData)item.Clone());
+            }
+
+            return new MeasurementDataAsync((Header)Header.Clone(), (string)MeasurementId.Clone(), newObjectDataList, newBitDataList);
+        }
     }
 }
