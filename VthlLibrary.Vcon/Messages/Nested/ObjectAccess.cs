@@ -1,5 +1,4 @@
 ﻿using Json.Schema;
-using Json.Schema.Generation;
 using System;
 using System.Text.Json.Serialization;
 
