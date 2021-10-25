@@ -8,17 +8,17 @@ namespace VthlLibrary.Vcon.Messages.Nested
     public class BitMeasurementAccess
     {
         public BitAccess BitAccess { get; private set; }
-        public UInt32 Start { get; private set; }
-        public UInt32 Duration { get; private set; }
-        public UInt32 Period { get; private set; }
+        public UInt32 StartInMs { get; private set; }
+        public UInt32 DurationInMs { get; private set; }
+        public UInt32 PeriodInMs { get; private set; }
 
         [JsonConstructor]
-        public BitMeasurementAccess(BitAccess bitAccess, UInt32 start, UInt32 duration, UInt32 period)
+        public BitMeasurementAccess(BitAccess bitAccess, UInt32 startInMs, UInt32 durationInMs, UInt32 periodInMs)
         {
             BitAccess = bitAccess;
-            Start = start;
-            Duration = duration;
-            Period = period;
+            StartInMs = startInMs;
+            DurationInMs = durationInMs;
+            PeriodInMs = periodInMs;
         }
 
         public static JsonSchema GetParameterizedSchema(string direction)
@@ -27,12 +27,15 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 .Type(SchemaValueType.Object)
                 .Properties(
                 ("BitAccess", BitAccess.GetParameterizedSchema(direction)),
-                ("Start", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue)),
-                ("Duration", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue)),
-                ("Period", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
+                ("StartInMs", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue)),
+                ("DurationInMs", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue)),
+                ("PeriodInMs", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
                 )
-                .Required("BitAccess", "Start", "Duration", "Period")
-                .AdditionalProperties(false);
+                .Required("BitAccess", "StartInMs", "DurationInMs", "PeriodInMs")
+                .AdditionalProperties(false)
+                // If Duration is not 0, then Period must be at least VconBase.MinSubscriptionPeriod
+                .If(new JsonSchemaBuilder().Properties(("DurationInMs", new JsonSchemaBuilder().Minimum(1))))
+                .Then(new JsonSchemaBuilder().Properties(("PeriodInMs", new JsonSchemaBuilder().Minimum(VconBase.MinPeriodInMs))));
         }
     }
 }

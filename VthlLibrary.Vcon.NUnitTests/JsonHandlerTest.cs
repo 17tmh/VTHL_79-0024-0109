@@ -128,7 +128,7 @@ namespace VthlLibrary.Vcon.NUnitTests
 
             _exampleList.Add(subscribeResponse);
 
-            ObjectMeasurementAccess objectMeasurementAccess1 = new ObjectMeasurementAccess(requestObjectAccess1, 100, 1000, 50);
+            ObjectMeasurementAccess objectMeasurementAccess1 = new ObjectMeasurementAccess(requestObjectAccess1, startInMs: 0, durationInMs: 0, periodInMs: 0);
             ObjectMeasurementAccess objectMeasurementAccess2 = new ObjectMeasurementAccess(requestObjectAccess2, 10, 123, 4);
             ObjectMeasurementAccess objectMeasurementAccess3 = new ObjectMeasurementAccess(requestObjectAccess3, 98, 10, 5423);
             BitMeasurementAccess bitMeasurementAccess1 = new BitMeasurementAccess(requestBitAccess1, 1, 2, 3);
@@ -136,8 +136,9 @@ namespace VthlLibrary.Vcon.NUnitTests
             BitMeasurementAccess bitMeasurementAccess3 = new BitMeasurementAccess(requestBitAccess3, 7, 8, 9);
 
             measurementRequest = new MeasurementRequest(sessionId, "MyMeasurement", false,
-                new List<ObjectMeasurementAccess>() { objectMeasurementAccess1, objectMeasurementAccess2, objectMeasurementAccess3 },
-                new List<BitMeasurementAccess>() { bitMeasurementAccess1, bitMeasurementAccess2, bitMeasurementAccess3 });
+                new List<ObjectMeasurementAccess>() { objectMeasurementAccess1, objectMeasurementAccess2 , objectMeasurementAccess3 },
+                new List<BitMeasurementAccess>() { bitMeasurementAccess1, bitMeasurementAccess2, bitMeasurementAccess3 }
+                );
 
             _exampleList.Add(measurementRequest);
 

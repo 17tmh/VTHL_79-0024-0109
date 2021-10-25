@@ -35,7 +35,7 @@ namespace Vcon
         private Dictionary<string, SubscriptionManager> _subscriptionHandler;
         private Dictionary<string, MeasurementManager> _measurementHandler;
 
-        private UInt32 _delayInMicroseconds;
+        private UInt32 _delayInMs;
 
         public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler)
         {
@@ -164,7 +164,7 @@ namespace Vcon
                             yourSubscriptionIds = subscriptionManager.GetAllSubscriptionsIds();
                         }
 
-                        _rmqConnectionProvider.Send(new ControlAndStatusResponse(controlAndStatusRequest.Header.SessionId, version, subscriptionDataAsyncPeriode, GetAllSubscriptionIds(), yourSubscriptionIds, GetAllMeasurementIds(), GetYourMeasurementIds(controlAndStatusRequest.Header.SessionId), GetPublicMeasurementIds(), _delayInMicroseconds));
+                        _rmqConnectionProvider.Send(new ControlAndStatusResponse(controlAndStatusRequest.Header.SessionId, version, subscriptionDataAsyncPeriode, GetAllSubscriptionIds(), yourSubscriptionIds, GetAllMeasurementIds(), GetYourMeasurementIds(controlAndStatusRequest.Header.SessionId), GetPublicMeasurementIds(), _delayInMs));
                     }
                 }
                 else if (ea.VconMessage is ObjectRequest objectRequest)
@@ -340,13 +340,20 @@ namespace Vcon
         {
             while (true)
             {
-                while (_eventQueue.Count > 0 && _eventQueue.First().Key < DateTime.Now.ToFileTime())
+                // Work with Monitor because a simple lock(){} ist not enough here
+                // Check out the lines at the end of the while loop
+                try
                 {
-                    lock (_lockingObject)
+                    Monitor.Enter(_lockingObject);
+
+                    while (_eventQueue.Count > 0 && _eventQueue.First().Key < DateTime.Now.ToFileTime())
                     {
+                        // First examination: _delayInMs < 30ms seems to be okay
+                        // Above that there is a situation where VCON can no longer serve all requests.
+                        // _delayInMs then increases continuously.
                         TimeSpan delayAsTimeSpan = DateTime.Now - DateTime.FromFileTime(_eventQueue.First().Key);
-                        _delayInMicroseconds = (UInt32)(delayAsTimeSpan.TotalMilliseconds * 1000);
-                        
+                        _delayInMs = (UInt32)delayAsTimeSpan.TotalMilliseconds;
+
                         IVconEvent vconEvent = _eventQueue.First().Value;
                         _eventQueue.Remove(vconEvent.TimeKey);
 
@@ -492,12 +499,21 @@ namespace Vcon
 
                             MeasurementDataAsync clonedMeasurementDataAsync2 = (MeasurementDataAsync)clonedMeasurementDataAsync.Clone();
                             string fileName = $"/VconMeasurements/VconMeasurement_{measurementOverVconEvent.MyManager.MeasurementId}_{DateTime.Now.ToFileTime()}.json";
-                            File.WriteAllTextAsync(fileName, clonedMeasurementDataAsync2.SerializeToJson(true));
+                            //File.WriteAllTextAsync(fileName, clonedMeasurementDataAsync2.SerializeToJson(true));
 
                             _measurementHandler.Remove(measurementOverVconEvent.MyManager.MeasurementId);
                         }
+
+                        // Give other threads the opportunity to get the _lockingObject in case that the events are too dense to get out of the while-loop.
+                        Monitor.Exit(_lockingObject);
+                        Monitor.Enter(_lockingObject);
                     }
                 }
+                finally
+                {
+                    Monitor.Exit(_lockingObject);
+                }
+
                 Thread.Sleep(1);
             }
         }

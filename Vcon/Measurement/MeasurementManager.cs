@@ -68,27 +68,27 @@ namespace Vcon.Measurement
 
             foreach (var item in measurementRequest.ObjectMeasurementAccessList)
             {
-                UpdateStartPlusDurationMaximum(item.Start + item.Duration);
-                if (item.Period == 0 || item.Duration == 0)
+                UpdateStartPlusDurationMaximum(item.StartInMs + item.DurationInMs);
+                if (item.PeriodInMs == 0 || item.DurationInMs == 0)
                 {
-                    _objectAccesses.Add(new MeasurementSingleObjectAccess(this, item.ObjectAccess, item.Start));
+                    _objectAccesses.Add(new MeasurementSingleObjectAccess(this, item.ObjectAccess, item.StartInMs));
                 }
                 else
                 {
-                    _objectSubscriptions.Add(new MeasurementObjectSubscription(this, item.ObjectAccess, item.Start, item.Duration, item.Period));
+                    _objectSubscriptions.Add(new MeasurementObjectSubscription(this, item.ObjectAccess, item.StartInMs, item.DurationInMs, item.PeriodInMs));
                 }
             }
 
             foreach (var item in measurementRequest.BitMeasurementAccessList)
             {
-                UpdateStartPlusDurationMaximum(item.Start + item.Duration);
-                if (item.Period == 0 || item.Duration == 0)
+                UpdateStartPlusDurationMaximum(item.StartInMs + item.DurationInMs);
+                if (item.PeriodInMs == 0 || item.DurationInMs == 0)
                 {
-                    _bitAccesses.Add(new MeasurementSingleBitAccess(this, item.BitAccess, item.Start));
+                    _bitAccesses.Add(new MeasurementSingleBitAccess(this, item.BitAccess, item.StartInMs));
                 }
                 else
                 {
-                    _bitSubscriptions.Add(new MeasurementBitSubscription(this, item.BitAccess, item.Start, item.Duration, item.Period));
+                    _bitSubscriptions.Add(new MeasurementBitSubscription(this, item.BitAccess, item.StartInMs, item.DurationInMs, item.PeriodInMs));
                 }
             }
 

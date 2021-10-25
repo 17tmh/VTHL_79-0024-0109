@@ -22,7 +22,7 @@ namespace VthlLibrary.Vcon.Messages.Response
         public List<string> AllMeasurementIds { get; private set; }
         public List<string> YourMeasurementIds { get; private set; }
         public List<string> PublicMeasurementIds { get; private set; }
-        public UInt32 Delay { get; private set; }
+        public UInt32 DelayInMs { get; private set; }
         // Control for Client
         // right now: none
 
@@ -42,9 +42,9 @@ namespace VthlLibrary.Vcon.Messages.Response
                 ("AllMeasurementIds", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.String))),
                 ("YourMeasurementIds", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.String))),
                 ("PublicMeasurementIds", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(new JsonSchemaBuilder().Type(SchemaValueType.String))),
-                ("Delay", new JsonSchemaBuilder().Type(SchemaValueType.Integer))
+                ("DelayInMs", new JsonSchemaBuilder().Type(SchemaValueType.Integer))
                 )
-                .Required("Header", "VconVersion", "SubscriptionDataAsyncPeriode", "AllSubscriptionIds", "YourSubscriptionIds", "AllMeasurementIds", "YourMeasurementIds", "PublicMeasurementIds", "Delay")
+                .Required("Header", "VconVersion", "SubscriptionDataAsyncPeriode", "AllSubscriptionIds", "YourSubscriptionIds", "AllMeasurementIds", "YourMeasurementIds", "PublicMeasurementIds", "DelayInMs")
                 .AdditionalProperties(false);
         }
 
@@ -54,7 +54,7 @@ namespace VthlLibrary.Vcon.Messages.Response
         }
 
         [JsonConstructor]
-        public ControlAndStatusResponse(Header header, string vconVersion, UInt32 subscriptionDataAsyncPeriode, List<string> allSubscriptionIds, List<string> yourSubscriptionIds, List<string> allMeasurementIds, List<string> yourMeasurementIds, List<string> publicMeasurementIds, UInt32 delay)
+        public ControlAndStatusResponse(Header header, string vconVersion, UInt32 subscriptionDataAsyncPeriode, List<string> allSubscriptionIds, List<string> yourSubscriptionIds, List<string> allMeasurementIds, List<string> yourMeasurementIds, List<string> publicMeasurementIds, UInt32 delayInMs)
         {
             Header = header;
             VconVersion = vconVersion;
@@ -64,14 +64,14 @@ namespace VthlLibrary.Vcon.Messages.Response
             AllMeasurementIds = allMeasurementIds;
             YourMeasurementIds = yourMeasurementIds;
             PublicMeasurementIds = publicMeasurementIds;
-            Delay = delay;
+            DelayInMs = delayInMs;
         }
 
-        public ControlAndStatusResponse(string sessionId, string vconVersion, UInt32 subscriptionDataAsyncPeriode, List<string> allSubscriptionIds, List<string> yourSubscriptionIds, List<string> allMeasurementIds, List<string> yourMeasurementIds, List<string> publicMeasurementIds, UInt32 delay)
-            : this(new Header(MessageName, MessageDirection, sessionId), vconVersion, subscriptionDataAsyncPeriode, allSubscriptionIds, yourSubscriptionIds, allMeasurementIds, yourMeasurementIds, publicMeasurementIds, delay) { }
+        public ControlAndStatusResponse(string sessionId, string vconVersion, UInt32 subscriptionDataAsyncPeriode, List<string> allSubscriptionIds, List<string> yourSubscriptionIds, List<string> allMeasurementIds, List<string> yourMeasurementIds, List<string> publicMeasurementIds, UInt32 delayInMs)
+            : this(new Header(MessageName, MessageDirection, sessionId), vconVersion, subscriptionDataAsyncPeriode, allSubscriptionIds, yourSubscriptionIds, allMeasurementIds, yourMeasurementIds, publicMeasurementIds, delayInMs) { }
 
-        public ControlAndStatusResponse(string vconVersion, UInt32 subscriptionDataAsyncPeriode, List<string> allSubscriptionIds, List<string> yourSubscriptionIds, List<string> allMeasurementIds, List<string> yourMeasurementIds, List<string> publicMeasurementIds, UInt32 delay)
-            : this(new Header(MessageName, MessageDirection), vconVersion, subscriptionDataAsyncPeriode, allSubscriptionIds, yourSubscriptionIds, allMeasurementIds, yourMeasurementIds, publicMeasurementIds, delay) { }
+        public ControlAndStatusResponse(string vconVersion, UInt32 subscriptionDataAsyncPeriode, List<string> allSubscriptionIds, List<string> yourSubscriptionIds, List<string> allMeasurementIds, List<string> yourMeasurementIds, List<string> publicMeasurementIds, UInt32 delayInMs)
+            : this(new Header(MessageName, MessageDirection), vconVersion, subscriptionDataAsyncPeriode, allSubscriptionIds, yourSubscriptionIds, allMeasurementIds, yourMeasurementIds, publicMeasurementIds, delayInMs) { }
 
         public string GetRountingKeyForSending()
         {

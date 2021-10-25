@@ -10,12 +10,12 @@ namespace VthlLibrary.Vcon.Messages.Nested
     public class BitSubscribeAccess
     {
         public BitAccess BitAccess { get; private set; }
-        public UInt32 Period { get; private set; }
+        public UInt32 PeriodInMs { get; private set; }
 
-        public BitSubscribeAccess(BitAccess bitAccess, UInt32 period)
+        public BitSubscribeAccess(BitAccess bitAccess, UInt32 periodInMs)
         {
             BitAccess = bitAccess;
-            Period = period;
+            PeriodInMs = periodInMs;
         }
 
         public static JsonSchema GetParameterizedSchema(string direction)
@@ -24,9 +24,9 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 .Type(SchemaValueType.Object)
                 .Properties(
                 ("BitAccess", BitAccess.GetParameterizedSchema(direction)),
-                ("Period", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(VconBase.MinSubscriptionPeriod).Maximum(UInt32.MaxValue))
+                ("PeriodInMs", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(VconBase.MinPeriodInMs).Maximum(UInt32.MaxValue))
                 )
-                .Required("BitAccess", "Period")
+                .Required("BitAccess", "PeriodInMs")
                 .AdditionalProperties(false);
         }
     }

@@ -45,7 +45,7 @@ namespace Vcon.Subscriptions
         {
             _counter++;
             string subscriptionId = $"{SessionId}_{_counter}";
-            ObjectSubscription objectSubscription = new ObjectSubscription(subscriptionId, objectSubscribeRequest.ObjectSubcribeAccess.Period, this, objectSubscribeRequest.ObjectSubcribeAccess.ObjectAccess);
+            ObjectSubscription objectSubscription = new ObjectSubscription(subscriptionId, objectSubscribeRequest.ObjectSubcribeAccess.PeriodInMs, this, objectSubscribeRequest.ObjectSubcribeAccess.ObjectAccess);
             _objectSubscriptions.Add(objectSubscription.SubscriptionId, objectSubscription);
             return objectSubscription;
         }
@@ -54,7 +54,7 @@ namespace Vcon.Subscriptions
         {
             _counter++;
             string subscriptionId = $"{SessionId}_{_counter}";
-            BitSubscription bitSubscription = new BitSubscription(subscriptionId, bitSubscribeRequest.BitSubscribeAccess.Period, this, bitSubscribeRequest.BitSubscribeAccess.BitAccess);
+            BitSubscription bitSubscription = new BitSubscription(subscriptionId, bitSubscribeRequest.BitSubscribeAccess.PeriodInMs, this, bitSubscribeRequest.BitSubscribeAccess.BitAccess);
             _bitSubscriptions.Add(bitSubscription.SubscriptionId, bitSubscription);
             return bitSubscription;
         }

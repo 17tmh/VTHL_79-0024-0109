@@ -11,13 +11,13 @@ namespace VthlLibrary.Vcon.Messages.Nested
     public class ObjectSubcribeAccess
     {
         public ObjectAccess ObjectAccess { get; private set; }
-        public UInt32 Period { get; private set; }
+        public UInt32 PeriodInMs { get; private set; }
 
         [JsonConstructor]
-        public ObjectSubcribeAccess(ObjectAccess objectAccess, UInt32 period)
+        public ObjectSubcribeAccess(ObjectAccess objectAccess, UInt32 periodInMs)
         {
             ObjectAccess = objectAccess;
-            Period = period;
+            PeriodInMs = periodInMs;
         }
 
         public static JsonSchema GetParameterizedSchema(string direction)
@@ -26,9 +26,9 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 .Type(SchemaValueType.Object)
                 .Properties(
                 ("ObjectAccess", ObjectAccess.GetParameterizedSchema(direction)),
-                ("Period", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(VconBase.MinSubscriptionPeriod).Maximum(UInt32.MaxValue))
+                ("PeriodInMs", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(VconBase.MinPeriodInMs).Maximum(UInt32.MaxValue))
                 )
-                .Required("ObjectAccess", "Period")
+                .Required("ObjectAccess", "PeriodInMs")
                 .AdditionalProperties(false);
         }
     }
