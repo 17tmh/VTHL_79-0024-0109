@@ -46,7 +46,8 @@ namespace VthlLibrary.Vcon.NUnitTests
                                                                                               new List<string>() { "a", "b" },
                                                                                               new List<string>() { "sdfsdf" },
                                                                                               new List<string>() { "fsdfsdf" },
-                                                                                              new List<string>() { "asdfasdf" });
+                                                                                              new List<string>() { "asdfasdf" },
+                                                                                              1);
 
             _exampleList.Add(controlAndStatusRequest);
             _exampleList.Add(controlAndStatusResponse);

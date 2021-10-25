@@ -5,6 +5,8 @@ namespace VthlLibrary.Vcon
 {
     public static class VconBase
     {
+        public const UInt32 MinSubscriptionPeriod = 1;
+
         public const string VconVirtualHost = "Voith.VHost";
         public const string VconExchange = "Vcon.Direct";
 

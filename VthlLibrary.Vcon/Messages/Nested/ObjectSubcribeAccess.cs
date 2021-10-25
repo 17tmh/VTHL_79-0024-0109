@@ -26,7 +26,7 @@ namespace VthlLibrary.Vcon.Messages.Nested
                 .Type(SchemaValueType.Object)
                 .Properties(
                 ("ObjectAccess", ObjectAccess.GetParameterizedSchema(direction)),
-                ("Period", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(UInt32.MinValue).Maximum(UInt32.MaxValue))
+                ("Period", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(VconBase.MinSubscriptionPeriod).Maximum(UInt32.MaxValue))
                 )
                 .Required("ObjectAccess", "Period")
                 .AdditionalProperties(false);

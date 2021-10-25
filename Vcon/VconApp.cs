@@ -35,6 +35,8 @@ namespace Vcon
         private Dictionary<string, SubscriptionManager> _subscriptionHandler;
         private Dictionary<string, MeasurementManager> _measurementHandler;
 
+        private UInt32 _delayInMicroseconds;
+
         public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler)
         {
             _rmqConnectionProvider = rmqConnectionProvider;
@@ -153,7 +155,7 @@ namespace Vcon
 
                         if (_subscriptionHandler.TryGetValue(controlAndStatusRequest.Header.SessionId, out SubscriptionManager subscriptionManager) == true)
                         {
-                            if(controlAndStatusRequest.SetSubscriptionDataAsyncPeriode)
+                            if (controlAndStatusRequest.SetSubscriptionDataAsyncPeriode)
                             {
                                 subscriptionManager.SubscriptionDataAsyncPeriod = controlAndStatusRequest.NewSubscriptionDataAsyncPeriode;
                             }
@@ -162,7 +164,7 @@ namespace Vcon
                             yourSubscriptionIds = subscriptionManager.GetAllSubscriptionsIds();
                         }
 
-                        _rmqConnectionProvider.Send(new ControlAndStatusResponse(controlAndStatusRequest.Header.SessionId, version, subscriptionDataAsyncPeriode, GetAllSubscriptionIds(), yourSubscriptionIds, GetAllMeasurementIds(), GetYourMeasurementIds(controlAndStatusRequest.Header.SessionId), GetPublicMeasurementIds()));
+                        _rmqConnectionProvider.Send(new ControlAndStatusResponse(controlAndStatusRequest.Header.SessionId, version, subscriptionDataAsyncPeriode, GetAllSubscriptionIds(), yourSubscriptionIds, GetAllMeasurementIds(), GetYourMeasurementIds(controlAndStatusRequest.Header.SessionId), GetPublicMeasurementIds(), _delayInMicroseconds));
                     }
                 }
                 else if (ea.VconMessage is ObjectRequest objectRequest)
@@ -338,10 +340,13 @@ namespace Vcon
         {
             while (true)
             {
-                lock (_lockingObject)
+                while (_eventQueue.Count > 0 && _eventQueue.First().Key < DateTime.Now.ToFileTime())
                 {
-                    while (_eventQueue.Count > 0 && _eventQueue.First().Key < DateTime.Now.ToFileTime())
+                    lock (_lockingObject)
                     {
+                        TimeSpan delayAsTimeSpan = DateTime.Now - DateTime.FromFileTime(_eventQueue.First().Key);
+                        _delayInMicroseconds = (UInt32)(delayAsTimeSpan.TotalMilliseconds * 1000);
+                        
                         IVconEvent vconEvent = _eventQueue.First().Value;
                         _eventQueue.Remove(vconEvent.TimeKey);
 
