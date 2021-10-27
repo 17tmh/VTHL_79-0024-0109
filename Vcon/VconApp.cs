@@ -499,7 +499,7 @@ namespace Vcon
 
                             MeasurementDataAsync clonedMeasurementDataAsync2 = (MeasurementDataAsync)clonedMeasurementDataAsync.Clone();
                             string fileName = $"/VconMeasurements/VconMeasurement_{measurementOverVconEvent.MyManager.MeasurementId}_{DateTime.Now.ToFileTime()}.json";
-                            //File.WriteAllTextAsync(fileName, clonedMeasurementDataAsync2.SerializeToJson(true));
+                            File.WriteAllTextAsync(fileName, clonedMeasurementDataAsync2.SerializeToJson(true));
 
                             _measurementHandler.Remove(measurementOverVconEvent.MyManager.MeasurementId);
                         }

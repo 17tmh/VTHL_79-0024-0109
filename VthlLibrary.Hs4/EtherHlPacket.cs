@@ -170,11 +170,11 @@ namespace VthlLibrary.Hs4
                             frame = EchoFrame.TryBuildFromByteArray(byteArray);
                             break;
                         }
-                    case MessageType.Block256BytesResponse:
-                        {
-                            frame = Block256Bytes.TryBuildFromByteArray(byteArray);
-                            break;
-                        }
+                    //case MessageType.Block256BytesResponse:
+                    //    {
+                    //        frame = Block256Bytes.TryBuildFromByteArray(byteArray);
+                    //        break;
+                    //    }
                     default:
                         {
                             frame = null;
@@ -222,10 +222,10 @@ namespace VthlLibrary.Hs4
                     {
                         return ObjDirCanFrame.Length;
                     }
-                case MessageType.Block256BytesResponse:
-                    {
-                        return Block256Bytes.Length;
-                    }
+                //case MessageType.Block256BytesResponse:
+                //    {
+                //        return Block256Bytes.Length;
+                //    }
                 case MessageType.UnknownByServerResponse:
                     {
                         return 0;

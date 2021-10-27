@@ -52,3 +52,56 @@ Verwendet in:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+# Termin Montag
+- Einschalten:
+  - Connection string?
+    - Username, Passwort: Hart kodiert, wird mitgeteilt
+	- VHost wird bereit gestellt
+	- Hostname: TRUMPF_MESSAGE_BUS_HMI_HOST (Windows Umgebungsvariable, Brandt kümmert sich drum)
+- Ausschalten:
+  - notwendig? (strg-c)
+  
+- Logging:
+  - Bind Mount (langsam)
+  - Docker Volume
+
+- Dockerfile (PID1-Problem)
+
+```
+FROM mcr.microsoft.com/dotnet/aspnet:5.0
+COPY bin/Release/net5.0/publish/ App/
+WORKDIR /App
+ENTRYPOINT ["dotnet", "Vcon.dll"]
+```
+
+- Docker Image import / export?
+
+
+TRUMPF_MESSAGE_BUS_HMI_HOST
+
+Dockerfile + Setup weiterleiten an Herr Hummel damit die drüber schauen können.
+
+
+
+
+
+
+
+
+
+
+
+
+

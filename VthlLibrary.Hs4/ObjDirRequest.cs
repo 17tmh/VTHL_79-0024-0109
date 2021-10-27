@@ -27,9 +27,6 @@ namespace VthlLibrary.Hs4
 
         public bool? IsFloatData { get; private set; }
 
-        public ObjDirRequest(RequestCode requestCode, UInt16 address, byte index, UInt32 requestData)
-            : this(requestCode, address, index, requestData, null) { }
-
         public ObjDirRequest(RequestCode requestCode, UInt16 address, byte index, UInt32 requestData, bool? isFloatData)
         {
             RequestResponseCode = (byte)requestCode;
@@ -38,6 +35,9 @@ namespace VthlLibrary.Hs4
             Data = requestData;
             IsFloatData = isFloatData;
         }
+
+        public ObjDirRequest(RequestCode requestCode, UInt16 address, byte index, UInt32 requestData)
+            : this(requestCode, address, index, requestData, null) { }
 
         public static ObjDirRequest TryBuildFromString(string input)
         {

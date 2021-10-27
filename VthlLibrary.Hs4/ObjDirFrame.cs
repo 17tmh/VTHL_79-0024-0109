@@ -21,12 +21,10 @@ namespace VthlLibrary.Hs4
         public string ToHexView(bool isFloatData)
         {
             StringBuilder returnStr = new StringBuilder();
-
             returnStr.Append($"{RequestResponseCode.ToString("X2")} | ");
             returnStr.Append($"{BitConverter.GetBytes(Address).GetStringRepr()} | ");
             returnStr.Append($"{Index.ToString("X2")} | ");
             returnStr.Append($"{BitConverter.GetBytes(Data).GetStringRepr()} = ");
-
             if (isFloatData)
             {
                 returnStr.Append(DataAsFloat.ToString("0.0######"));
@@ -35,7 +33,6 @@ namespace VthlLibrary.Hs4
             {
                 returnStr.Append(Data.ToString());
             }
-
             return returnStr.ToString();
         }
 
@@ -48,10 +45,7 @@ namespace VthlLibrary.Hs4
                 new byte[] {Index},
                 BitConverter.GetBytes(Data),
             };
-
-            byte[] returnArray = Utilities.Combine(jaggedArray);
-
-            return returnArray;
+            return Utilities.Combine(jaggedArray);
         }
 
     }
