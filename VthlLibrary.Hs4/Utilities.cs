@@ -77,7 +77,7 @@ namespace VthlLibrary.Hs4
         /// Input:  {0x12, 0xAB, 1}
         /// Output: "12 AB 01"
         /// </summary>
-        public static string GetStringRepresentation1(this byte[] byteArray)
+        public static string GetStringRepresentationHex(this byte[] byteArray)
         {
             StringBuilder stringBuilder = new StringBuilder();
             foreach (var element in byteArray)
@@ -87,7 +87,7 @@ namespace VthlLibrary.Hs4
             return stringBuilder.ToString().RemoveTrailingSpaceCharacter();
         }
 
-        public static string GetStringRepresentation2(this byte[] byteArray)
+        public static string GetStringRepresentationDec(this byte[] byteArray)
         {
             StringBuilder stringBuilder = new StringBuilder();
             foreach (var element in byteArray)

@@ -20,22 +20,21 @@ namespace VthlLibrary.Hs4
 
         public string ToHexView(bool isFloatData)
         {
-            StringBuilder returnStr = new StringBuilder();
-            returnStr.Append($"{RequestResponseCode.ToString("X2")} | ");
-            returnStr.Append($"{BitConverter.GetBytes(Address).GetStringRepresentation1()} | ");
-            returnStr.Append($"{Index.ToString("X2")} | ");
-            returnStr.Append($"{BitConverter.GetBytes(Data).GetStringRepresentation1()} = ");
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.Append($"{RequestResponseCode.ToString("X2")} | ");
+            stringBuilder.Append($"{BitConverter.GetBytes(Address).GetStringRepresentationHex()} | ");
+            stringBuilder.Append($"{Index.ToString("X2")} | ");
+            stringBuilder.Append($"{BitConverter.GetBytes(Data).GetStringRepresentationHex()} = ");
             if (isFloatData)
             {
-                returnStr.Append(DataAsFloat.ToString("0.0######"));
+                stringBuilder.Append(DataAsFloat.ToString("0.0######"));
             }
             else
             {
-                returnStr.Append(Data.ToString());
+                stringBuilder.Append(Data.ToString());
             }
-            return returnStr.ToString();
+            return stringBuilder.ToString();
         }
-
 
         public byte[] ToByteArray()
         {

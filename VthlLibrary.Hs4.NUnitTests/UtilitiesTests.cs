@@ -221,34 +221,34 @@ namespace VthlLibrary.Hs4.NUnitTests
         }
 
         [Test]
-        public void GetStringRepresentation1_01()
+        public void GetStringRepresentationHex_01()
         {
             byte[] input = { 0x12, 0xAB, 1 };
-            string output = input.GetStringRepresentation1();
+            string output = input.GetStringRepresentationHex();
             Assert.AreEqual(expected: "12 AB 01", actual: output);
         }
 
         [Test]
-        public void GetStringRepresentation_02()
+        public void GetStringRepresentationHex_02()
         {
             byte[] input = { };
-            string output = input.GetStringRepresentation1();
+            string output = input.GetStringRepresentationHex();
             Assert.AreEqual(expected: "", actual: output);
         }
 
         [Test]
-        public void GetStringRepresentation2_01()
+        public void GetStringRepresentationDec_01()
         {
             byte[] input = { 0x12, 0xAB, 1, 0xFF };
-            string output = input.GetStringRepresentation2();
+            string output = input.GetStringRepresentationDec();
             Assert.AreEqual(expected: "18 171 1 255", actual: output);
         }
 
         [Test]
-        public void GetStringRepresentation2_02()
+        public void GetStringRepresentationDec_02()
         {
             byte[] input = { };
-            string output = input.GetStringRepresentation2();
+            string output = input.GetStringRepresentationDec();
             Assert.AreEqual(expected: "", actual: output);
         }
 
