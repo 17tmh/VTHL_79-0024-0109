@@ -22,9 +22,9 @@ namespace VthlLibrary.Hs4
         {
             StringBuilder returnStr = new StringBuilder();
             returnStr.Append($"{RequestResponseCode.ToString("X2")} | ");
-            returnStr.Append($"{BitConverter.GetBytes(Address).GetStringRepr()} | ");
+            returnStr.Append($"{BitConverter.GetBytes(Address).GetStringRepresentation1()} | ");
             returnStr.Append($"{Index.ToString("X2")} | ");
-            returnStr.Append($"{BitConverter.GetBytes(Data).GetStringRepr()} = ");
+            returnStr.Append($"{BitConverter.GetBytes(Data).GetStringRepresentation1()} = ");
             if (isFloatData)
             {
                 returnStr.Append(DataAsFloat.ToString("0.0######"));
@@ -45,7 +45,7 @@ namespace VthlLibrary.Hs4
                 new byte[] {Index},
                 BitConverter.GetBytes(Data),
             };
-            return Utilities.Combine(jaggedArray);
+            return jaggedArray.ConcatenateAll();
         }
 
     }

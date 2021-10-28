@@ -29,7 +29,7 @@ namespace VthlLibrary.Hs4
                 CanData.ToByteArray()
             };
 
-            byte[] returnArray = Utilities.Combine(arrays);
+            byte[] returnArray = Utilities.ConcatenateAll(arrays);
 
             return returnArray;
         }

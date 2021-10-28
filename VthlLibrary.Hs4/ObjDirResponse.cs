@@ -66,7 +66,7 @@ namespace VthlLibrary.Hs4
 
             string responseString = GetResponseString(request.IsFloatData);
 
-            returnStr.Append($"{responseString, Visualization.ReqResStringFieldWidth} | ");
+            returnStr.Append($"{responseString.AlignRight(Visualization.GetReqResStringFieldWidth())} | ");
             returnStr.Append($"0x{Address.ToString("X4")} | ");
             returnStr.Append($"0x{Index.ToString("X2")} | ");
 

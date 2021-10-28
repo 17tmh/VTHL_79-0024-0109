@@ -11,192 +11,111 @@ namespace VthlLibrary.Hs4
     {
         const string HexPrefix_0x = "0x";
 
-        public static bool RemoveHexPrefix(string input, out string output)
+        public static bool HasHexPrefix(this string s)
         {
-            if (input.StartsWith(HexPrefix_0x))
+            return s.StartsWith(HexPrefix_0x);
+        }
+
+        public static bool TryConvertToUInt32(this string s, out UInt32 result)
+        {
+            if (s.HasHexPrefix())
             {
-                /* Won't throw ArgumentOutOfRangeException if input = "0x" */
-                output = input.Substring(HexPrefix_0x.Length);
-                return true;
+                return UInt32.TryParse(s.Substring(HexPrefix_0x.Length), NumberStyles.HexNumber, null, out result);
             }
             else
             {
-                output = input;
-                return false;
+                return UInt32.TryParse(s, out result);
             }
         }
 
-        public static bool ConvertStringToUint32(string str, out UInt32 output)
+        public static bool TryConvertToUInt16(this string s, out UInt16 result)
         {
-            if (Utilities.RemoveHexPrefix(str, out string temp))
+            if (s.HasHexPrefix())
             {
-                if (UInt32.TryParse(temp, NumberStyles.HexNumber, null, out output))
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+                return UInt16.TryParse(s.Substring(HexPrefix_0x.Length), NumberStyles.HexNumber, null, out result);
             }
             else
             {
-                if (UInt32.TryParse(temp, out output))
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+                return UInt16.TryParse(s, out result);
             }
         }
 
-        public static bool ConvertStringToUint16(string str, out UInt16 output)
+        public static bool TryConvertToByte(this string s, out byte result)
         {
-            if (Utilities.RemoveHexPrefix(str, out string temp))
+            if (s.HasHexPrefix())
             {
-                if (UInt16.TryParse(temp, NumberStyles.HexNumber, null, out output))
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+                return byte.TryParse(s.Substring(HexPrefix_0x.Length), NumberStyles.HexNumber, null, out result);
             }
             else
             {
-                if (UInt16.TryParse(temp, out output))
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+                return byte.TryParse(s, out result);
             }
         }
 
-        public static bool ConvertStringToByte(string str, out byte output)
+        public static byte[] CombineWith(this byte[] first, byte[] second)
         {
-            if (Utilities.RemoveHexPrefix(str, out string temp))
-            {
-                if (byte.TryParse(temp, NumberStyles.HexNumber, null, out output))
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
-            }
-            else
-            {
-                if (byte.TryParse(temp, out output))
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
-            }
+            byte[] result = new byte[first.Length + second.Length];
+            Buffer.BlockCopy(first, 0, result, 0, first.Length);
+            Buffer.BlockCopy(second, 0, result, first.Length, second.Length);
+            return result;
         }
 
-        /// <summary>
-        /// Found here:
-        /// https://www.techiedelight.com/concatenate-byte-arrays-csharp/
-        /// </summary>
-        /// <param name="first"></param>
-        /// <param name="second"></param>
-        /// <returns></returns>
-        public static byte[] Combine(byte[] first, byte[] second)
+        public static byte[] ConcatenateAll(this byte[][] jaggedArray)
         {
-            byte[] bytes = new byte[first.Length + second.Length];
-            Buffer.BlockCopy(first, 0, bytes, 0, first.Length);
-            Buffer.BlockCopy(second, 0, bytes, first.Length, second.Length);
-            return bytes;
-        }
-
-        /// <summary>
-        /// Found here:
-        /// https://www.techiedelight.com/concatenate-byte-arrays-csharp/
-        /// Note: byte[][] is a so called "Jagged Array":
-        /// https://docs.microsoft.com/de-de/dotnet/csharp/programming-guide/arrays/jagged-arrays
-        /// Dependencies:
-        /// using System.Linq;
-        /// </summary>
-        /// <param name="arrays"></param>
-        /// <returns></returns>
-        public static byte[] Combine(byte[][] arrays)
-        {
-            byte[] bytes = new byte[arrays.Sum(a => a.Length)];
-            int offset = 0;
-
-            foreach (byte[] array in arrays)
+            byte[] result = new byte[jaggedArray.Sum(x => x.Length)];
+            int resultOffset = 0;
+            foreach (var array in jaggedArray)
             {
-                Buffer.BlockCopy(array, 0, bytes, offset, array.Length);
-                offset += array.Length;
+                Buffer.BlockCopy(array, 0, result, resultOffset, array.Length);
+                resultOffset += array.Length;
             }
-
-            return bytes;
-        }
-
-        /// <summary>
-        /// Extension Method for byte[].
-        /// Returns a string representation of a byte array.
-        /// 
-        /// Example for formatting:
-        /// Input:  {0x12, 0xAB, 1}
-        /// Output: "12 AB 01"
-        /// </summary>
-        /// <param name="byteArray"></param>
-        /// <returns></returns>
-        public static string GetStringRepr(this byte[] byteArray)
-        {
-            StringBuilder output = new StringBuilder();
-
-            foreach (byte tempByte in byteArray)
-            {
-                output.Append(tempByte.ToString("X2") + " ");
-            }
-
-            /* Remove trailing space character. */
-            if (output.ToString() != String.Empty)
-            {
-                output.Length--;
-            }
-
-            return output.ToString();
-        }
-
-        /// <summary>
-        /// Extension Method for T[].
-        /// Get a subarray of an array between specified indices 
-        /// 
-        /// Found here:
-        /// https://www.techiedelight.com/get-subarray-of-array-csharp/
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="array"></param>
-        /// <param name="offset"></param>
-        /// <param name="length"></param>
-        /// <returns></returns>
-        public static T[] SubArray<T>(this T[] array, int offset, int length)
-        {
-            T[] result = new T[length];
-            Array.Copy(array, offset, result, 0, length);
             return result;
         }
 
         /// <summary>
-        /// Extension Method for List<T>.
-        /// Find out if the list is empty or not.
+        /// Example:
+        /// Input:  {0x12, 0xAB, 1}
+        /// Output: "12 AB 01"
         /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="list"></param>
-        /// <returns></returns>
+        public static string GetStringRepresentation1(this byte[] byteArray)
+        {
+            StringBuilder stringBuilder = new StringBuilder();
+            foreach (var element in byteArray)
+            {
+                stringBuilder.Append(element.ToString("X2") + " ");
+            }
+            return stringBuilder.ToString().RemoveTrailingSpaceCharacter();
+        }
+
+        public static string GetStringRepresentation2(this byte[] byteArray)
+        {
+            StringBuilder stringBuilder = new StringBuilder();
+            foreach (var element in byteArray)
+            {
+                stringBuilder.Append(element.ToString() + " ");
+            }
+            return stringBuilder.ToString().RemoveTrailingSpaceCharacter();
+        }
+
+        public static string RemoveTrailingSpaceCharacter(this string s)
+        {
+            if (s == string.Empty || s[s.Length - 1] != ' ')
+            {
+                return s;
+            }
+            else
+            {
+                return s.Substring(0, s.Length - 1);
+            }
+        }
+
+        public static T[] SubArray<T>(this T[] sourceArray, int offset, int length)
+        {
+            T[] destinationArray = new T[length];
+            Array.Copy(sourceArray, offset, destinationArray, 0, length);
+            return destinationArray;
+        }
+
         public static bool IsEmpty<T>(this List<T> list)
         {
             return list.Count == 0;
@@ -204,27 +123,63 @@ namespace VthlLibrary.Hs4
 
         public static bool HasElementsOfSingleType<T>(this List<T> list)
         {
-            if(list.IsEmpty() == false)
+            if (list.IsEmpty())
             {
-                Type type = list[0].GetType();
-
-                foreach(var item in list)
+                return true;
+            }
+            Type firstElementType = list[0].GetType();
+            foreach (var element in list)
+            {
+                if (firstElementType.Equals(element.GetType()) == false)
                 {
-                    if(type.Equals(item.GetType()) == false)
-                    {
-                        return false;
-                    }
+                    return false;
                 }
             }
-
             return true;
         }
 
-        public static float UsPerTick(this Stopwatch sw)
+        public static string AlignRight(this string s, uint minWidth)
         {
-            // Stopwatch.Frequency = Ticks per second
-            return 1f / (Stopwatch.Frequency * 0.000001f);
+            if (s.Length < minWidth)
+            {
+                return s.AddWhitespaceCharsOnLeftSide((uint)(minWidth - s.Length));
+            }
+            else
+            {
+                return s;
+            }
         }
 
+        public static string AlignLeft(this string s, uint minWidth)
+        {
+            if (s.Length < minWidth)
+            {
+                return s.AddWhitespaceCharsOnRightSide((uint)(minWidth - s.Length));
+            }
+            else
+            {
+                return s;
+            }
+        }
+
+        public static string AddWhitespaceCharsOnLeftSide(this string s, uint numberOfChars)
+        {
+            return GetWhitespaceString(numberOfChars) + s;
+        }
+
+        public static string AddWhitespaceCharsOnRightSide(this string s, uint numberOfChars)
+        {
+            return s + GetWhitespaceString(numberOfChars);
+        }
+
+        public static string GetWhitespaceString(uint length)
+        {
+            StringBuilder stringBuilder = new StringBuilder();
+            for (uint i = 0; i < length; i++)
+            {
+                stringBuilder.Append(" ");
+            }
+            return stringBuilder.ToString();
+        }
     }
 }

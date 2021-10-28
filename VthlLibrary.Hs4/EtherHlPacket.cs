@@ -75,8 +75,7 @@ namespace VthlLibrary.Hs4
 
             arrays[index++] = BitConverter.GetBytes(Crc16);
 
-            byte[] returnArray = Utilities.Combine(arrays);
-            return returnArray;
+            return arrays.ConcatenateAll();
         }
 
         public bool IsConsistent()

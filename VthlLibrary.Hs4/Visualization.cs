@@ -4,9 +4,19 @@ using System.Text;
 
 namespace VthlLibrary.Hs4
 {
-    public class Visualization
+    public static class Visualization
     {
-        public const int ReqResStringFieldWidth = +5;
+        private static uint _reqResStringFieldWidth = 20;
         public const string ExceptionString = "Unexpected error occurred. Please contact Voith.";
+
+        public static void SetReqResStringFieldWidth(uint reqResStringFieldWidth)
+        {
+            _reqResStringFieldWidth = reqResStringFieldWidth;
+        }
+
+        public static uint GetReqResStringFieldWidth()
+        {
+            return _reqResStringFieldWidth;
+        }
     }
 }

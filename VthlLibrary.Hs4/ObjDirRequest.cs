@@ -59,8 +59,8 @@ namespace VthlLibrary.Hs4
             else
             {
                 /* Try to convert address and index */
-                if (Utilities.ConvertStringToUint16(args[1], out address) != true
-                    || Utilities.ConvertStringToByte(args[2], out index) != true)
+                if (Utilities.TryConvertToUInt16(args[1], out address) != true
+                    || Utilities.TryConvertToByte(args[2], out index) != true)
                 {
                     return null;
                 }
@@ -95,7 +95,7 @@ namespace VthlLibrary.Hs4
                         if (args[0] == WriteByte)
                         {
                             requestCode = RequestCode.Write1Byte;
-                            if (Utilities.ConvertStringToByte(args[3], out byte resultByte) != true)
+                            if (Utilities.TryConvertToByte(args[3], out byte resultByte) != true)
                             {
                                 return null;
                             }
@@ -104,7 +104,7 @@ namespace VthlLibrary.Hs4
                         else if (args[0] == WriteWord)
                         {
                             requestCode = RequestCode.Write2Byte;
-                            if (Utilities.ConvertStringToUint16(args[3], out UInt16 resultUInt16) != true)
+                            if (Utilities.TryConvertToUInt16(args[3], out UInt16 resultUInt16) != true)
                             {
                                 return null;
                             }
@@ -113,7 +113,7 @@ namespace VthlLibrary.Hs4
                         else if (args[0] == WriteDoubleWord)
                         {
                             requestCode = RequestCode.Write4Byte;
-                            if (Utilities.ConvertStringToUint32(args[3], out UInt32 resultUInt32) != true)
+                            if (Utilities.TryConvertToUInt32(args[3], out UInt32 resultUInt32) != true)
                             {
                                 return null;
                             }
@@ -154,7 +154,7 @@ namespace VthlLibrary.Hs4
         {
             StringBuilder returnStr = new StringBuilder();
 
-            returnStr.Append($"{GetRequestString(), Visualization.ReqResStringFieldWidth} | ");
+            returnStr.Append($"{GetRequestString().AlignRight(Visualization.GetReqResStringFieldWidth())} | ");
             returnStr.Append($"0x{Address.ToString("X4")} | ");
             returnStr.Append($"0x{Index.ToString("X2")}");
 
