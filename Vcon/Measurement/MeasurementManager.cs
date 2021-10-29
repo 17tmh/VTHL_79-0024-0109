@@ -113,14 +113,14 @@ namespace Vcon.Measurement
             _bitDataList.Add(bitData);
         }
 
-        public MeasurementDataAsync GetMeasurementDataAsyncMessage()
+        public MeasurementDataAsync GetMeasurementDataAsyncMessage(Int64 timestamp)
         {
-            return new MeasurementDataAsync(Header.DirectionFromVconToClient, SessionId, MeasurementId, _objectDataList, _bitDataList);
+            return new MeasurementDataAsync(Header.DirectionFromVconToClient, SessionId, MeasurementId, timestamp, _objectDataList, _bitDataList);
         }
 
-        public MeasurementDataAsync GetPublicMeasurementDataAsyncMessage()
+        public MeasurementDataAsync GetPublicMeasurementDataAsyncMessage(Int64 timestamp)
         {
-            return new MeasurementDataAsync(Header.DirectionFromVconToListener, SessionId, MeasurementId, _objectDataList, _bitDataList);
+            return new MeasurementDataAsync(Header.DirectionFromVconToListener, SessionId, MeasurementId, timestamp, _objectDataList, _bitDataList);
         }
     }
 }

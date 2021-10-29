@@ -20,6 +20,7 @@ namespace VthlLibrary.Vcon.Messages.Async
 
         public Header Header { get; private set; }
         public string MeasurementId { get; private set; }
+        public Int64 Timestamp { get; private set; }
         public List<ObjectData> ObjectDataList { get; private set; }
         public List<BitData> BitDataList { get; private set; }
 
@@ -32,10 +33,11 @@ namespace VthlLibrary.Vcon.Messages.Async
                 .Properties(
                 ("Header", Header.GetParameterizedSchema(MessageName, Header.DirectionFromVconToClient, Header.DirectionFromVconToListener)),
                 ("MeasurementId", new JsonSchemaBuilder().Type(SchemaValueType.String)),
+                ("Timestamp", new JsonSchemaBuilder().Type(SchemaValueType.Integer).Minimum(Int64.MinValue).Maximum(Int64.MaxValue)),
                 ("ObjectDataList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(ObjectData.GetParameterizedSchema(Header.DirectionFromVconToClient))),       // same result with: Header.DirectionFromVconToListener
                 ("BitDataList", new JsonSchemaBuilder().Type(SchemaValueType.Array).Items(BitData.GetParameterizedSchema(Header.DirectionFromVconToClient))) // same result with: Header.DirectionFromVconToListener
                 )
-                .Required("Header", "MeasurementId", "ObjectDataList", "BitDataList")
+                .Required("Header", "MeasurementId", "Timestamp", "ObjectDataList", "BitDataList")
                 .AdditionalProperties(false);
         }
 
@@ -50,19 +52,20 @@ namespace VthlLibrary.Vcon.Messages.Async
         }
 
         [JsonConstructor]
-        public MeasurementDataAsync(Header header, string measurementId, List<ObjectData> objectDataList, List<BitData> bitDataList)
+        public MeasurementDataAsync(Header header, string measurementId, Int64 timestamp, List<ObjectData> objectDataList, List<BitData> bitDataList)
         {
             Header = header;
             MeasurementId = measurementId;
+            Timestamp = timestamp;
             ObjectDataList = objectDataList;
             BitDataList = bitDataList;
         }
 
-        public MeasurementDataAsync(string messageDirection, string sessionId, string measurementId, List<ObjectData> objectDataList, List<BitData> bitDataList)
-            : this(new Header(MessageName, messageDirection, sessionId), measurementId, objectDataList, bitDataList) { }
+        public MeasurementDataAsync(string messageDirection, string sessionId, string measurementId, Int64 timestamp, List<ObjectData> objectDataList, List<BitData> bitDataList)
+            : this(new Header(MessageName, messageDirection, sessionId), measurementId, timestamp, objectDataList, bitDataList) { }
 
-        public MeasurementDataAsync(string messageDirection, string measurementId, List<ObjectData> objectDataList, List<BitData> bitDataList)
-            : this(new Header(MessageName, messageDirection), measurementId, objectDataList, bitDataList) { }
+        public MeasurementDataAsync(string messageDirection, string measurementId, Int64 timestamp, List<ObjectData> objectDataList, List<BitData> bitDataList)
+            : this(new Header(MessageName, messageDirection), measurementId, timestamp, objectDataList, bitDataList) { }
 
         public string GetRountingKeyForSending()
         {
@@ -94,7 +97,7 @@ namespace VthlLibrary.Vcon.Messages.Async
                 newBitDataList.Add((BitData)item.Clone());
             }
 
-            return new MeasurementDataAsync((Header)Header.Clone(), (string)MeasurementId.Clone(), newObjectDataList, newBitDataList);
+            return new MeasurementDataAsync((Header)Header.Clone(), (string)MeasurementId.Clone(), Timestamp, newObjectDataList, newBitDataList);
         }
     }
 }

@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TmfLogging\TmfLogging.csproj" />
     <ProjectReference Include="..\VthlLibrary.Hs4\VthlLibrary.Hs4.csproj" />
     <ProjectReference Include="..\VthlLibrary.Vcon\VthlLibrary.Vcon.csproj" />
   </ItemGroup>

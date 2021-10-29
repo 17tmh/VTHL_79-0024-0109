@@ -146,7 +146,7 @@ namespace VthlLibrary.Vcon.NUnitTests
 
             _exampleList.Add(measurementResponse);
 
-            measurementDataAsync = new MeasurementDataAsync(Header.DirectionFromVconToListener, sessionId, "AnotherMeasurement",
+            measurementDataAsync = new MeasurementDataAsync(Header.DirectionFromVconToListener, sessionId, "AnotherMeasurement", DateTime.Now.ToFileTime(),
              new List<ObjectData>() { objectData1, objectData2, objectData3 },
              new List<BitData>() { bitData1, bitData2, bitData3 });
 

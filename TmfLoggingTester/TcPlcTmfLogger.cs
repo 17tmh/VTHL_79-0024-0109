@@ -42,7 +42,7 @@ namespace TmfLogging
 
         static TcPlcTmfLogger()
         {
-            _tmfLogger = new TcTmfLogger(LOGGER_NAME);
+            _tmfLogger = new TcTmfLogger(LOGGER_NAME, "PLC");
             _tmfLogger.WriteHeader(_header, HEADER_VERSION);
         }
 

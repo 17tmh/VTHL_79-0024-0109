@@ -476,7 +476,9 @@ namespace Vcon
                         }
                         else if (vconEvent is MeasurementOverVconEvent measurementOverVconEvent)
                         {
-                            MeasurementDataAsync clonedMeasurementDataAsync = (MeasurementDataAsync)measurementOverVconEvent.MyManager.GetMeasurementDataAsyncMessage().Clone();
+                            Int64 now = DateTime.Now.ToFileTime();
+
+                            MeasurementDataAsync clonedMeasurementDataAsync = (MeasurementDataAsync)measurementOverVconEvent.MyManager.GetMeasurementDataAsyncMessage(now).Clone();
                             Task.Run(() =>
                             {
                                 lock (_lockingObject)
@@ -487,7 +489,7 @@ namespace Vcon
 
                             if (measurementOverVconEvent.MyManager.PublicResponse == true)
                             {
-                                MeasurementDataAsync clonedMeasurementDataAsyncpublic = (MeasurementDataAsync)measurementOverVconEvent.MyManager.GetPublicMeasurementDataAsyncMessage().Clone();
+                                MeasurementDataAsync clonedMeasurementDataAsyncpublic = (MeasurementDataAsync)measurementOverVconEvent.MyManager.GetPublicMeasurementDataAsyncMessage(now).Clone();
                                 Task.Run(() =>
                                 {
                                     lock (_lockingObject)
@@ -497,9 +499,9 @@ namespace Vcon
                                 });
                             }
 
-                            MeasurementDataAsync clonedMeasurementDataAsync2 = (MeasurementDataAsync)clonedMeasurementDataAsync.Clone();
-                            string fileName = $"/VconMeasurements/VconMeasurement_{measurementOverVconEvent.MyManager.MeasurementId}_{DateTime.Now.ToFileTime()}.json";
-                            File.WriteAllTextAsync(fileName, clonedMeasurementDataAsync2.SerializeToJson(true));
+                            //MeasurementDataAsync clonedMeasurementDataAsync2 = (MeasurementDataAsync)clonedMeasurementDataAsync.Clone();
+                            //string fileName = $"/VconMeasurements/VconMeasurement_{measurementOverVconEvent.MyManager.MeasurementId}_{DateTime.Now.ToFileTime()}.json";
+                            //File.WriteAllTextAsync(fileName, clonedMeasurementDataAsync2.SerializeToJson(true));
 
                             _measurementHandler.Remove(measurementOverVconEvent.MyManager.MeasurementId);
                         }

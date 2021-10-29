@@ -18,6 +18,7 @@ namespace TmfLogging
     {
         #region fields
 
+        private readonly string _componentShortcut;
         private readonly string _loggerName;
         private readonly string _logFileMatchString;
         private readonly FileInfo _originalFileInfo;
@@ -34,16 +35,18 @@ namespace TmfLogging
             _eventLog = tEventLogger;
         }
 
-        public TcTmfLogger(string loggerName)
+        public TcTmfLogger(string loggerName, string componentShortcut)
         {
-            if (string.IsNullOrEmpty(loggerName) || string.IsNullOrWhiteSpace(loggerName))
+            _loggerName = loggerName;
+            _componentShortcut = componentShortcut;
+
+            if (string.IsNullOrEmpty(_loggerName) || string.IsNullOrWhiteSpace(_loggerName))
             {
                 // Bug: _eventLog will always be null here!
-                _eventLog.SendException(new ArgumentException($"{nameof(loggerName)} must not be empty, white space or null."));
+                _eventLog.SendException(new ArgumentException($"{nameof(_loggerName)} must not be empty, white space or null."));
             }
 
-            _loggerName = loggerName;
-            _logFileMatchString = $"{DateTime.Now.ToUniversalTime().Date:yyyyMMdd}_PLC_{loggerName}";
+            _logFileMatchString = $"{DateTime.Now.ToUniversalTime().Date:yyyyMMdd}_{_componentShortcut}_{_loggerName}";
             TmfFileInfo = new FileInfo($"{TcTmfConstants.TMF_LOGGING_DIRECTORY_PATH}\\{_logFileMatchString}.csv");
             _originalFileInfo = TmfFileInfo;
 
@@ -271,7 +274,7 @@ namespace TmfLogging
             {
                 if (fileNameDate.Date != DateTime.Now.Date)
                 {
-                    TmfFileInfo = new FileInfo($"{TmfFileInfo.Directory}\\{DateTime.Now.ToUniversalTime().Date:yyyyMMdd}_PLC_{_loggerName}.csv");
+                    TmfFileInfo = new FileInfo($"{TmfFileInfo.Directory}\\{DateTime.Now.ToUniversalTime().Date:yyyyMMdd}_{_componentShortcut}_{_loggerName}.csv");
                     if (_eventLog != null)
                     {
                         _eventLog.WriteEntry(GetAppName() + " Use a new log file (new date): {TmfFileInfo.FullName}", EventLogLevel.Information);
@@ -324,7 +327,7 @@ namespace TmfLogging
                     _eventLog.WriteEntry(GetAppName() + " Error while parsing filename {TmfFileInfo.FullName}. Could not parse date.", EventLogLevel.Error);
                 }
                 //TcLog.Error(TcGeneralConstant.LOG_CATEGORY, $"Error while parsing filename {TmfFileInfo.FullName}. Could not parse date.");
-                TmfFileInfo = new FileInfo($"{TmfFileInfo.Directory}\\{DateTime.Now.ToUniversalTime().Date:yyyyMMdd}_PLC_{_loggerName}.csv");
+                TmfFileInfo = new FileInfo($"{TmfFileInfo.Directory}\\{DateTime.Now.ToUniversalTime().Date:yyyyMMdd}_{_componentShortcut}_{_loggerName}.csv");
                 if (_eventLog != null)
                 {
                     _eventLog.WriteEntry(GetAppName() + " Use a new log file (file name had no date): {TmfFileInfo.FullName}", EventLogLevel.Error);
