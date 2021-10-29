@@ -19,9 +19,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VthlLibrary.Vcon", "VthlLib
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VthlLibrary.Vcon.NUnitTests", "VthlLibrary.Vcon.NUnitTests\VthlLibrary.Vcon.NUnitTests.csproj", "{28F9EDD4-F47C-4980-A2F6-95FAC7A15ECF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VconListener", "VconListener\VconListener.csproj", "{213D6925-EBDB-4151-A7D1-ED7048E4050A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VconListener", "VconListener\VconListener.csproj", "{213D6925-EBDB-4151-A7D1-ED7048E4050A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VconListener.NUnitTests", "VconListener.NUnitTests\VconListener.NUnitTests.csproj", "{286FB221-18F9-4FDE-8F9C-F2BE50A51AF8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VconListener.NUnitTests", "VconListener.NUnitTests\VconListener.NUnitTests.csproj", "{286FB221-18F9-4FDE-8F9C-F2BE50A51AF8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TmfLogging", "TmfLogging\TmfLogging.csproj", "{FB8098DB-4B07-4008-B7AC-D8A6D459D9AD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TmfLoggingTester", "TmfLoggingTester\TmfLoggingTester.csproj", "{A1ABE608-C1D6-4B47-BE52-49C983B794E4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -69,6 +73,14 @@ Global
 		{286FB221-18F9-4FDE-8F9C-F2BE50A51AF8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{286FB221-18F9-4FDE-8F9C-F2BE50A51AF8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{286FB221-18F9-4FDE-8F9C-F2BE50A51AF8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB8098DB-4B07-4008-B7AC-D8A6D459D9AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB8098DB-4B07-4008-B7AC-D8A6D459D9AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB8098DB-4B07-4008-B7AC-D8A6D459D9AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB8098DB-4B07-4008-B7AC-D8A6D459D9AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1ABE608-C1D6-4B47-BE52-49C983B794E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1ABE608-C1D6-4B47-BE52-49C983B794E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1ABE608-C1D6-4B47-BE52-49C983B794E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1ABE608-C1D6-4B47-BE52-49C983B794E4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
