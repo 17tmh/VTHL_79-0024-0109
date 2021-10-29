@@ -38,6 +38,7 @@ namespace TmfLogging
         {
             if (string.IsNullOrEmpty(loggerName) || string.IsNullOrWhiteSpace(loggerName))
             {
+                // Bug: _eventLog will always be null here!
                 _eventLog.SendException(new ArgumentException($"{nameof(loggerName)} must not be empty, white space or null."));
             }
 
@@ -53,14 +54,14 @@ namespace TmfLogging
                 tmfDirectory.Create();
             }
 
-            InternalLogFileInfo = new FileInfo($"{TcTmfConstants.INTERNAL_TMF_LOGGING_DIRECTORY_PATH}\\{_loggerName}.csv");
+            //InternalLogFileInfo = new FileInfo($"{TcTmfConstants.INTERNAL_TMF_LOGGING_DIRECTORY_PATH}\\{_loggerName}.csv");
 
-            // Create internal directory
-            DirectoryInfo internalDirectory = InternalLogFileInfo.Directory;
-            if (internalDirectory != null && !internalDirectory.Exists)
-            {
-                internalDirectory.Create();
-            }
+            //// Create internal directory
+            //DirectoryInfo internalDirectory = InternalLogFileInfo.Directory;
+            //if (internalDirectory != null && !internalDirectory.Exists)
+            //{
+            //    internalDirectory.Create();
+            //}
         }
 
         #endregion constructors
@@ -68,7 +69,7 @@ namespace TmfLogging
         #region properties
 
         public FileInfo TmfFileInfo { get; private set; }
-        public FileInfo InternalLogFileInfo { get; private set; }
+        //public FileInfo InternalLogFileInfo { get; private set; }
 
         #endregion properties
 
@@ -113,39 +114,39 @@ namespace TmfLogging
                     }
                 }
 
-                if (InternalLogFileInfo != null)
-                {
-                    // Write internal log file
-                    if (TcTmfHeader.GetLastTmfHeader(InternalLogFileInfo.FullName, out TcTmfHeader parsedInternalHeader) && Equals(_header, parsedInternalHeader))
-                    {
-                        if (_eventLog != null)
-                        {
-                            _eventLog.WriteEntry(GetAppName() + " TMF-Header for {InternalLogFileInfo.FullName} is already defined.", EventLogLevel.Information);
-                        }
-                        //TcLog.Info(TcGeneralConstant.LOG_CATEGORY, $"TMF-Header for {InternalLogFileInfo.FullName} is already defined.");
-                    }
-                    else
-                    {
-                        try
-                        {
-                            using (StreamWriter file = new StreamWriter(InternalLogFileInfo.FullName, true, Encoding.ASCII))
-                            {
-                                foreach (string line in _header.ToHeaderLines(_originalFileInfo.FullName, 0, string.IsNullOrEmpty(headerVersion) ? "N/A" : headerVersion))
-                                {
-                                    file.WriteLine(line);
-                                }
-                            }
-                        }
-                        catch (IOException)
-                        {
-                            if (_eventLog != null)
-                            {
-                                _eventLog.WriteEntry(GetAppName() + " File access error for file: '{InternalLogFileInfo.FullName}'.", EventLogLevel.Error);
-                            }
-                            //TcLog.Error(TcGeneralConstant.LOG_CATEGORY, $"File access error for file: '{InternalLogFileInfo.FullName}'.");
-                        }
-                    }
-                }
+                //if (InternalLogFileInfo != null)
+                //{
+                //    // Write internal log file
+                //    if (TcTmfHeader.GetLastTmfHeader(InternalLogFileInfo.FullName, out TcTmfHeader parsedInternalHeader) && Equals(_header, parsedInternalHeader))
+                //    {
+                //        if (_eventLog != null)
+                //        {
+                //            _eventLog.WriteEntry(GetAppName() + " TMF-Header for {InternalLogFileInfo.FullName} is already defined.", EventLogLevel.Information);
+                //        }
+                //        //TcLog.Info(TcGeneralConstant.LOG_CATEGORY, $"TMF-Header for {InternalLogFileInfo.FullName} is already defined.");
+                //    }
+                //    else
+                //    {
+                //        try
+                //        {
+                //            using (StreamWriter file = new StreamWriter(InternalLogFileInfo.FullName, true, Encoding.ASCII))
+                //            {
+                //                foreach (string line in _header.ToHeaderLines(_originalFileInfo.FullName, 0, string.IsNullOrEmpty(headerVersion) ? "N/A" : headerVersion))
+                //                {
+                //                    file.WriteLine(line);
+                //                }
+                //            }
+                //        }
+                //        catch (IOException)
+                //        {
+                //            if (_eventLog != null)
+                //            {
+                //                _eventLog.WriteEntry(GetAppName() + " File access error for file: '{InternalLogFileInfo.FullName}'.", EventLogLevel.Error);
+                //            }
+                //            //TcLog.Error(TcGeneralConstant.LOG_CATEGORY, $"File access error for file: '{InternalLogFileInfo.FullName}'.");
+                //        }
+                //    }
+                //}
             }
         }
 
@@ -199,28 +200,28 @@ namespace TmfLogging
                 //TcLog.Error(TcGeneralConstant.LOG_CATEGORY, $"File access error for file: '{TmfFileInfo.FullName}'.");
             }
 
-            if (InternalLogFileInfo != null)
-            {
-                // Write internal log file
-                try
-                {
-                    using (StreamWriter file = new StreamWriter(InternalLogFileInfo.FullName, true, Encoding.ASCII))
-                    {
-                        foreach (TcTmfVariable variable in correctVariables)
-                        {
-                            file.WriteLine(variable.ToDataEntryLine(timestamp, _header.ValueCount));
-                        }
-                    }
-                }
-                catch (IOException)
-                {
-                    if (_eventLog != null)
-                    {
-                        _eventLog.WriteEntry(GetAppName() + " File access error for file: '{InternalLogFileInfo.FullName}'.", EventLogLevel.Error);
-                    }
-                    //TcLog.Error(TcGeneralConstant.LOG_CATEGORY, $"File access error for file: '{InternalLogFileInfo.FullName}'.");
-                }
-            }
+            //if (InternalLogFileInfo != null)
+            //{
+            //    // Write internal log file
+            //    try
+            //    {
+            //        using (StreamWriter file = new StreamWriter(InternalLogFileInfo.FullName, true, Encoding.ASCII))
+            //        {
+            //            foreach (TcTmfVariable variable in correctVariables)
+            //            {
+            //                file.WriteLine(variable.ToDataEntryLine(timestamp, _header.ValueCount));
+            //            }
+            //        }
+            //    }
+            //    catch (IOException)
+            //    {
+            //        if (_eventLog != null)
+            //        {
+            //            _eventLog.WriteEntry(GetAppName() + " File access error for file: '{InternalLogFileInfo.FullName}'.", EventLogLevel.Error);
+            //        }
+            //        //TcLog.Error(TcGeneralConstant.LOG_CATEGORY, $"File access error for file: '{InternalLogFileInfo.FullName}'.");
+            //    }
+            //}
         }
 
         private void FixHeaderIfRequired(ReadOnlyObservableCollection<TcTmfVariable> variables)
