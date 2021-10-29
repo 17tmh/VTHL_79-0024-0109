@@ -41,8 +41,7 @@ namespace VthlLibrary.Hs4
 
         public static ObjDirRequest TryBuildFromString(string input)
         {
-            char[] separator = { ' ' };
-            string[] args = input.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+            string[] args = GetPartsOfInput(input);
 
             RequestCode requestCode;
             UInt16 address;
@@ -50,9 +49,7 @@ namespace VthlLibrary.Hs4
             UInt32 requestData;
             bool isFloatData = false;
 
-            /* Accept only 3 (READ) or 4 (WRITE) arguments */
-            if ((args.Length != ReadNumOfArgs)
-                && (args.Length != WriteNumOfArgs))
+            if(HasValidNumberOfArgs(args.Length) == false)
             {
                 return null;
             }
@@ -65,90 +62,96 @@ namespace VthlLibrary.Hs4
                     return null;
                 }
             }
-
-            switch (args.Length)
+            if(HasNumberOfArgsForRead(args.Length))
             {
-                /* READ command always with 3 arguments */
-                case ReadNumOfArgs:
-                    {
-                        if (args[0] == Read)
-                        {
-                            requestCode = RequestCode.Read;
-                        }
-                        else if (args[0] == ReadFloat)
-                        {
-                            requestCode = RequestCode.Read;
-                            isFloatData = true;
-                        }
-                        else
-                        {
-                            return null;
-                        }
-
-                        requestData = 0;
-                        break;
-                    }
-
-                /* WRITE command always with 4 arguments */
-                case WriteNumOfArgs:
-                    {
-                        if (args[0] == WriteByte)
-                        {
-                            requestCode = RequestCode.Write1Byte;
-                            if (Utilities.TryConvertToByte(args[3], out byte resultByte) != true)
-                            {
-                                return null;
-                            }
-                            requestData = (UInt32)resultByte;
-                        }
-                        else if (args[0] == WriteWord)
-                        {
-                            requestCode = RequestCode.Write2Byte;
-                            if (Utilities.TryConvertToUInt16(args[3], out UInt16 resultUInt16) != true)
-                            {
-                                return null;
-                            }
-                            requestData = (UInt32)resultUInt16;
-                        }
-                        else if (args[0] == WriteDoubleWord)
-                        {
-                            requestCode = RequestCode.Write4Byte;
-                            if (Utilities.TryConvertToUInt32(args[3], out UInt32 resultUInt32) != true)
-                            {
-                                return null;
-                            }
-                            requestData = resultUInt32;
-                        }
-                        else if (args[0] == WriteFloat)
-                        {
-                            requestCode = RequestCode.Write4Byte;
-                            isFloatData = true;
-                            if (float.TryParse(args[3], out float resultFloat) != true)
-                            {
-                                return null;
-                            }
-                            if (float.IsInfinity(resultFloat) || float.IsNaN(resultFloat))
-                            {
-                                return null;
-                            }
-                            requestData = BitConverter.ToUInt32(BitConverter.GetBytes(resultFloat), 0);
-                        }
-                        else
-                        {
-                            return null;
-                        }
-                        break;
-                    }
-                default:
-                    {
-                        throw new Exception(Visualization.ExceptionString + Environment.NewLine + MethodBase.GetCurrentMethod().ToString());
-                    }
+                if (args[0] == Read)
+                {
+                    requestCode = RequestCode.Read;
+                }
+                else if (args[0] == ReadFloat)
+                {
+                    requestCode = RequestCode.Read;
+                    isFloatData = true;
+                }
+                else
+                {
+                    return null;
+                }
+                requestData = 0;
             }
-
+            else
+            {
+                if (args[0] == WriteByte)
+                {
+                    requestCode = RequestCode.Write1Byte;
+                    if (Utilities.TryConvertToByte(args[3], out byte resultByte) == false)
+                    {
+                        return null;
+                    }
+                    requestData = (UInt32)resultByte;
+                }
+                else if (args[0] == WriteWord)
+                {
+                    requestCode = RequestCode.Write2Byte;
+                    if (Utilities.TryConvertToUInt16(args[3], out UInt16 resultUInt16) == false)
+                    {
+                        return null;
+                    }
+                    requestData = (UInt32)resultUInt16;
+                }
+                else if (args[0] == WriteDoubleWord)
+                {
+                    requestCode = RequestCode.Write4Byte;
+                    if (Utilities.TryConvertToUInt32(args[3], out UInt32 resultUInt32) == false)
+                    {
+                        return null;
+                    }
+                    requestData = resultUInt32;
+                }
+                else if (args[0] == WriteFloat)
+                {
+                    requestCode = RequestCode.Write4Byte;
+                    isFloatData = true;
+                    //if (float.TryParse(args[3], out float resultFloat) != true)
+                    if (Utilities.TryConvertToFloat(args[3], out float resultFloat) == false)
+                    {
+                        return null;
+                    }
+                    if (float.IsInfinity(resultFloat) || float.IsNaN(resultFloat))
+                    {
+                        return null;
+                    }
+                    requestData = BitConverter.ToUInt32(BitConverter.GetBytes(resultFloat), 0);
+                }
+                else
+                {
+                    return null;
+                }
+            }
             /* Building was only successful if this return is reached. */
             return new ObjDirRequest(requestCode, address, index, requestData, isFloatData); ;
         }
 
+        private static string[] GetPartsOfInput(string input)
+        {
+            char[] separator = { ' ' };
+            return input.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        private static bool HasValidNumberOfArgs(int numberOfArgs)
+        {
+            return HasNumberOfArgsForRead(numberOfArgs) || HasNumberOfArgsForWrite(numberOfArgs);
+        }
+
+        private static bool HasNumberOfArgsForRead(int numberOfArgs)
+        {
+            return numberOfArgs == 3;
+        }
+
+        private static bool HasNumberOfArgsForWrite(int numberOfArgs)
+        {
+            return numberOfArgs == 4;
+        }
 
         public string ToUserView()
         {
@@ -231,8 +234,6 @@ namespace VthlLibrary.Hs4
                         {
                             return WriteDoubleWord;
                         }
-
-
                     }
 
                 case RequestCode.Read:

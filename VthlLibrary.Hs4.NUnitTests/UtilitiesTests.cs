@@ -364,6 +364,20 @@ namespace VthlLibrary.Hs4.NUnitTests
         }
 
         [Test]
+        public void TryConvertToUInt32_08()
+        {
+            Assert.IsFalse("0x123456   ".TryConvertToUInt32(out UInt32 result));
+            Assert.AreEqual(expected: 0, result);
+        }
+
+        [Test]
+        public void TryConvertToUInt32_09()
+        {
+            Assert.IsFalse("    0x123456".TryConvertToUInt32(out UInt32 result));
+            Assert.AreEqual(expected: 0, result);
+        }
+
+        [Test]
         public void TryConvertToUInt16_01()
         {
             Assert.IsTrue("12345".TryConvertToUInt16(out UInt16 result));
@@ -422,8 +436,8 @@ namespace VthlLibrary.Hs4.NUnitTests
         [Test]
         public void TryConvertToUInt16_09()
         {
-            Assert.IsTrue("0x12         ".TryConvertToUInt16(out UInt16 result));
-            Assert.AreEqual(expected: 18, result);
+            Assert.IsFalse("0x12         ".TryConvertToUInt16(out UInt16 result));
+            Assert.AreEqual(expected: 0, result);
         }
 
         [Test]
@@ -488,6 +502,47 @@ namespace VthlLibrary.Hs4.NUnitTests
         {
             Assert.IsFalse("0xCD.12".TryConvertToByte(out byte result));
             Assert.AreEqual(expected: 0, result);
+        }
+        [Test]
+        public void TryConvertToFloat_01()
+        {
+            Assert.IsTrue("123.456".TryConvertToFloat(out float result));
+            Assert.AreEqual(expected: (double)123.456, (double)result, delta: 0.0001);
+        }
+
+        [Test]
+        public void TryConvertToFloat_02()
+        {
+            Assert.IsTrue("0".TryConvertToFloat(out float result));
+            Assert.AreEqual(expected: (double)0, (double)result, delta: 0.0000000001);
+        }
+
+        [Test]
+        public void TryConvertToFloat_03()
+        {
+            Assert.IsTrue("1.23456789e-10".TryConvertToFloat(out float result));
+            Assert.AreEqual(expected: (double)1.23456789e-10, (double)result, delta: 1e-15);
+        }
+
+        [Test]
+        public void TryConvertToFloat_04()
+        {
+            Assert.IsTrue("1.23456789e10".TryConvertToFloat(out float result));
+            Assert.AreEqual(expected: (double)1.23456789e10, (double)result, delta: 100);
+        }
+
+        [Test]
+        public void TryConvertToFloat_05()
+        {
+            Assert.IsTrue("-1.23456789e10".TryConvertToFloat(out float result));
+            Assert.AreEqual(expected: (double)-1.23456789e10, (double)result, delta: 100);
+        }
+
+        [Test]
+        public void ToHex_01()
+        {
+            byte input = 0xFF;
+            Assert.AreEqual("FF", input.ToHex());
         }
     }
 }

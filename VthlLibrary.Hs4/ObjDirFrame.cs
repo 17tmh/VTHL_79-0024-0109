@@ -18,25 +18,23 @@ namespace VthlLibrary.Hs4
         public UInt32 DataAsUInt32 { get { return Data; } } // Offer alternative to Data for reasons of consistency.
         public float DataAsFloat { get { return BitConverter.ToSingle(BitConverter.GetBytes(Data), 0); } }
 
-        public string ToHexView(bool isFloatData)
+        public string ToHexView2(bool isFloatData)
         {
-            StringBuilder stringBuilder = new StringBuilder();
-            stringBuilder.Append($"{RequestResponseCode.ToString("X2")} | ");
-            stringBuilder.Append($"{BitConverter.GetBytes(Address).GetStringRepresentationHex()} | ");
-            stringBuilder.Append($"{Index.ToString("X2")} | ");
-            stringBuilder.Append($"{BitConverter.GetBytes(Data).GetStringRepresentationHex()} = ");
+            byte[] array = ToByteArray();
+            string result =  $"{array[0].ToHex()} | {array[1].ToHex()} {array[2].ToHex()} | {array[3].ToHex()} | " +
+                             $"{array[4].ToHex()} {array[5].ToHex()} {array[6].ToHex()} {array[7].ToHex()}";
             if (isFloatData)
             {
-                stringBuilder.Append(DataAsFloat.ToString("0.0######"));
+                result += $" = {DataAsFloat.ToString("0.0######")}";
             }
             else
             {
-                stringBuilder.Append(Data.ToString());
+                result += $" = {Data.ToString()}";
             }
-            return stringBuilder.ToString();
+            return result;
         }
 
-        public byte[] ToByteArray()
+            public byte[] ToByteArray()
         {
             byte[][] jaggedArray = {
                 new byte[] {RequestResponseCode},

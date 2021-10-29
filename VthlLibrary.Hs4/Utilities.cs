@@ -10,6 +10,10 @@ namespace VthlLibrary.Hs4
     static public class Utilities
     {
         const string HexPrefix_0x = "0x";
+        const NumberStyles HexStyle = NumberStyles.AllowHexSpecifier;
+        const NumberStyles UIntStyle = NumberStyles.None;
+        const NumberStyles FloatStyle = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent;
+
 
         public static bool HasHexPrefix(this string s)
         {
@@ -20,11 +24,11 @@ namespace VthlLibrary.Hs4
         {
             if (s.HasHexPrefix())
             {
-                return UInt32.TryParse(s.Substring(HexPrefix_0x.Length), NumberStyles.HexNumber, null, out result);
+                return UInt32.TryParse(s.Substring(HexPrefix_0x.Length), HexStyle, null, out result);
             }
             else
             {
-                return UInt32.TryParse(s, out result);
+                return UInt32.TryParse(s, UIntStyle, null, out result);
             }
         }
 
@@ -32,11 +36,11 @@ namespace VthlLibrary.Hs4
         {
             if (s.HasHexPrefix())
             {
-                return UInt16.TryParse(s.Substring(HexPrefix_0x.Length), NumberStyles.HexNumber, null, out result);
+                return UInt16.TryParse(s.Substring(HexPrefix_0x.Length), HexStyle, null, out result);
             }
             else
             {
-                return UInt16.TryParse(s, out result);
+                return UInt16.TryParse(s, UIntStyle, null, out result);
             }
         }
 
@@ -44,12 +48,17 @@ namespace VthlLibrary.Hs4
         {
             if (s.HasHexPrefix())
             {
-                return byte.TryParse(s.Substring(HexPrefix_0x.Length), NumberStyles.HexNumber, null, out result);
+                return byte.TryParse(s.Substring(HexPrefix_0x.Length), HexStyle, null, out result);
             }
             else
             {
-                return byte.TryParse(s, out result);
+                return byte.TryParse(s, UIntStyle, null, out result);
             }
+        }
+
+        public static bool TryConvertToFloat(this string s, out float result)
+        {
+            return float.TryParse(s, FloatStyle, CultureInfo.InvariantCulture, out result);
         }
 
         public static byte[] CombineWith(this byte[] first, byte[] second)
@@ -72,11 +81,11 @@ namespace VthlLibrary.Hs4
             return result;
         }
 
-        /// <summary>
-        /// Example:
-        /// Input:  {0x12, 0xAB, 1}
-        /// Output: "12 AB 01"
-        /// </summary>
+        public static string ToHex(this byte value)
+        {
+            return value.ToString("X2");
+        }
+
         public static string GetStringRepresentationHex(this byte[] byteArray)
         {
             StringBuilder stringBuilder = new StringBuilder();
