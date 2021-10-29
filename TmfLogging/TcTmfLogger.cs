@@ -30,6 +30,11 @@ namespace TmfLogging
 
         #region constructors
 
+        public string GetFullPath()
+        {
+            return _originalFileInfo.FullName;
+        }
+
         public void EventInit(TiEventLogger tEventLogger)
         {
             _eventLog = tEventLogger;
@@ -47,7 +52,7 @@ namespace TmfLogging
             }
 
             _logFileMatchString = $"{DateTime.Now.ToUniversalTime().Date:yyyyMMdd}_{_componentShortcut}_{_loggerName}";
-            TmfFileInfo = new FileInfo($"{TcTmfConstants.TMF_LOGGING_DIRECTORY_PATH}\\{_logFileMatchString}.csv");
+            TmfFileInfo = new FileInfo($"{TcTmfConstants.TMF_LOGGING_DIRECTORY_PATH}/{_logFileMatchString}.csv");
             _originalFileInfo = TmfFileInfo;
 
             // Create TMF directory

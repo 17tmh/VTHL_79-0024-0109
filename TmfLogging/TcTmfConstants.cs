@@ -32,12 +32,17 @@ namespace TmfLogging
         public const string FILE_FORMAT_VERSION_KEY = "File format version";
         public const string HEADER_VERSION_KEY = "Header version";
         public const string COMPONENT_NAME_KEY = "Component type";
-        public const string COMPONENT_NAME_VALUE = "ConnectionHandler";
+        public static string COMPONENT_NAME_VALUE = "ConnectionHandler";
 
         public static void WriteTmfLoggingFolder(string tLoggingFolder)
         {
             TMF_LOGGING_DIRECTORY_PATH = tLoggingFolder;
-            TMF_LOGGING_DIRECTORY_PATH = TMF_LOGGING_DIRECTORY_PATH.Replace(@"\", @"\\");
+            //TMF_LOGGING_DIRECTORY_PATH = TMF_LOGGING_DIRECTORY_PATH.Replace(@"\", @"\\");
+        }
+
+        public static void WriteTmfComponentName(string componentName)
+        {
+            COMPONENT_NAME_VALUE = componentName;
         }
     }
 }

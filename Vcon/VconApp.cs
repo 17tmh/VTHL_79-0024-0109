@@ -21,6 +21,7 @@ using Vcon.Measurement;
 using Vcon.Subscriptions;
 using Vcon.ObjectRequestBitRequest;
 using System.IO;
+using TmfLogging;
 
 namespace Vcon
 {
@@ -36,6 +37,9 @@ namespace Vcon
         private Dictionary<string, MeasurementManager> _measurementHandler;
 
         private UInt32 _delayInMs;
+
+        //private string _logDir = @"c:\Users\haschkt\VconMeasurements\"; //Windows
+        private string _logDir = @"/VconMeasurements";
 
         public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler)
         {
@@ -98,6 +102,9 @@ namespace Vcon
 
         public void Init()
         {
+            TcTmfConstants.WriteTmfComponentName("VCON");
+            TcTmfConstants.WriteTmfLoggingFolder(_logDir);
+
             PrintWelcomeMessage();
 
             try
@@ -476,9 +483,10 @@ namespace Vcon
                         }
                         else if (vconEvent is MeasurementOverVconEvent measurementOverVconEvent)
                         {
-                            Int64 now = DateTime.Now.ToFileTime();
+                            Int64 endOfMeasurementTime = DateTime.Now.ToFileTime();
 
-                            MeasurementDataAsync clonedMeasurementDataAsync = (MeasurementDataAsync)measurementOverVconEvent.MyManager.GetMeasurementDataAsyncMessage(now).Clone();
+                            MeasurementDataAsync measurementDataAsync = measurementOverVconEvent.MyManager.GetMeasurementDataAsyncMessage(endOfMeasurementTime);
+                            MeasurementDataAsync clonedMeasurementDataAsync = (MeasurementDataAsync)measurementDataAsync.Clone();
                             Task.Run(() =>
                             {
                                 lock (_lockingObject)
@@ -489,7 +497,7 @@ namespace Vcon
 
                             if (measurementOverVconEvent.MyManager.PublicResponse == true)
                             {
-                                MeasurementDataAsync clonedMeasurementDataAsyncpublic = (MeasurementDataAsync)measurementOverVconEvent.MyManager.GetPublicMeasurementDataAsyncMessage(now).Clone();
+                                MeasurementDataAsync clonedMeasurementDataAsyncpublic = (MeasurementDataAsync)measurementOverVconEvent.MyManager.GetPublicMeasurementDataAsyncMessage(endOfMeasurementTime).Clone();
                                 Task.Run(() =>
                                 {
                                     lock (_lockingObject)
@@ -498,10 +506,11 @@ namespace Vcon
                                     }
                                 });
                             }
-
                             //MeasurementDataAsync clonedMeasurementDataAsync2 = (MeasurementDataAsync)clonedMeasurementDataAsync.Clone();
-                            //string fileName = $"/VconMeasurements/VconMeasurement_{measurementOverVconEvent.MyManager.MeasurementId}_{DateTime.Now.ToFileTime()}.json";
-                            //File.WriteAllTextAsync(fileName, clonedMeasurementDataAsync2.SerializeToJson(true));
+                            string fileName = _logDir + $"{measurementOverVconEvent.MyManager.MeasurementId}_{DateTime.Now.ToFileTime()}.txt";
+                            File.WriteAllTextAsync(fileName, DateTime.Now.ToString());
+
+                            VconTmfLogger.WriteTmfFile(measurementDataAsync);
 
                             _measurementHandler.Remove(measurementOverVconEvent.MyManager.MeasurementId);
                         }
