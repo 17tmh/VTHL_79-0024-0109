@@ -75,7 +75,7 @@ namespace Vcon
         public VconTmfLogger(string measurementId, Int64 timestamp)
         {
             DateTime time = DateTime.FromFileTime(timestamp);
-            _tmfLogger = new TcTmfLogger($"{measurementId}-{time.ToString("yyyyMMddHHmmssFFF")}", "VCON");
+            _tmfLogger = new TcTmfLogger($"{measurementId}-{time.ToString("yyyyMMddhhmmssfff")}", "VCON");
             _tmfLogger.WriteHeader(_tmfHeader, HEADER_VERSION);
         }
 
@@ -87,7 +87,7 @@ namespace Vcon
             tmfVariable.Values[MEASUREMENTINFO_DIRECTION] = direction;
             tmfVariable.Values[MEASUREMENTINFO_SESSIONID] = sessionId;
             tmfVariable.Values[MEASUREMENTINFO_MEASUREMENTID] = measurementId;
-            tmfVariable.Values[MEASUREMENTINFO_TIMESTAMP] = DateTime.FromFileTime(fileTimestamp).ToString("yyyyMMddHHmmssFFF");
+            tmfVariable.Values[MEASUREMENTINFO_TIMESTAMP] = DateTime.FromFileTime(fileTimestamp).ToString("yyyyMMddhhmmssfff");
             _tmfLogger.WriteDataEntry(DateTime.FromFileTime(fileTimestamp), new ReadOnlyObservableCollection<TcTmfVariable>(new ObservableCollection<TcTmfVariable>(){ tmfVariable }));
         }
 
@@ -98,7 +98,7 @@ namespace Vcon
             tmfVariable.Values[OBJECTDATALISTENTRY_ADDRESS] = addess.ToString();
             tmfVariable.Values[OBJECTDATALISTENTRY_INDEX] = index.ToString();
             tmfVariable.Values[OBJECTDATALISTENTRY_DATA] = data.ToString();
-            tmfVariable.Values[OBJECTDATALISTENTRY_TIMESTAMP] = DateTime.FromFileTime(timestamp).ToString("yyyyMMddHHmmssFFF");
+            tmfVariable.Values[OBJECTDATALISTENTRY_TIMESTAMP] = timestamp.ToString(); // DateTime.FromFileTime(timestamp).ToString("yyyyMMddhhmmssfff");
             _tmfLogger.WriteDataEntry(DateTime.FromFileTime(fileTimestamp), new ReadOnlyObservableCollection<TcTmfVariable>(new ObservableCollection<TcTmfVariable>() { tmfVariable }));
         }
 
@@ -113,7 +113,7 @@ namespace Vcon
             tmfVariable.Values[BITDATALISTENTRY_SET] = ToStringList(set);
             tmfVariable.Values[BITDATALISTENTRY_READ] = ToStringList(read);
             tmfVariable.Values[BITDATALISTENTRY_READRESULT] = ToStringList(readResult);
-            tmfVariable.Values[BITDATALISTENTRY_TIMESTAMP] = DateTime.FromFileTime(timestamp).ToString("yyyyMMddHHmmssFFF");
+            tmfVariable.Values[BITDATALISTENTRY_TIMESTAMP] = timestamp.ToString(); // DateTime.FromFileTime(timestamp).ToString("yyyyMMddhhmmssfff");
             _tmfLogger.WriteDataEntry(DateTime.FromFileTime(fileTimestamp), new ReadOnlyObservableCollection<TcTmfVariable>(new ObservableCollection<TcTmfVariable>() { tmfVariable }));
         }
 
@@ -146,6 +146,8 @@ namespace Vcon
                                                   item.Timestamp);
             }
 
+            Log.Information("Done1");
+
             foreach (var item in measurementDataAsync.BitDataList)
             {
                 myLogger.WriteBitDataListEntry(measurementDataAsync.Timestamp,
@@ -159,6 +161,8 @@ namespace Vcon
                                                item.BitAccess.ReadResult,
                                                item.Timestamp);
             }
+
+            Log.Information("Done2");
         }
     }
 }

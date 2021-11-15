@@ -38,8 +38,8 @@ namespace Vcon
 
         private UInt32 _delayInMs;
 
-        //private string _logDir = @"c:\Users\haschkt\VconMeasurements\"; //Windows
-        private string _logDir = @"/VconMeasurements";
+        private string _logDir = @"c:\Users\haschkt\VconMeasurements\"; //Windows
+        //private string _logDir = @"/VconMeasurements";
 
         public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler)
         {
