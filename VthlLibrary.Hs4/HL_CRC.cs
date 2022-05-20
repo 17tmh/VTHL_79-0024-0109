@@ -86,28 +86,6 @@ namespace VthlLibrary.Hs4
             return crc;
         }
 
-        public static uint CRC32Calculation(byte[] Data, int startIndex)
-        {
-            uint crc = 0;
-            uint s0 = 0;
-
-            if (startIndex > Data.Length)
-            {
-                return 0;
-            }
-
-            crc = ~s0;
-
-            for (int i = startIndex; i < Data.Length; i++)
-            {
-                crc = CRC32Tab[((crc) ^ (Data[i])) & 0xff] ^ ((crc) >> 8);
-            }
-
-            crc = ~crc;
-
-            return crc;
-        }
-
         private static readonly uint[] CRC32Tab = new uint[]
         {
             0x00000000, 0x77073096, 0xee0e612c, 0x990951ba, 0x076dc419, 0x706af48f,
