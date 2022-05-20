@@ -1,25 +1,10 @@
 ﻿using NUnit.Framework;
+using VthlLibrary.Hs4.Extensions;
 
 namespace VthlLibrary.Hs4.NUnitTests
 {
     public class UtilitiesTests
     {
-        [Test]
-        public void GetWhitespaceString_01()
-        {
-            uint length = 0;
-            string output = Utilities.GetWhitespaceString(length);
-            Assert.AreEqual(expected: String.Empty, actual: output);
-        }
-
-        [Test]
-        public void GetWhitespaceString02()
-        {
-            uint length = 7;
-            string output = Utilities.GetWhitespaceString(length);
-            Assert.AreEqual(expected: "       ", actual: output);
-        }
-
         [Test]
         public void AddWhitespaceCharsOnLeftSide_01()
         {

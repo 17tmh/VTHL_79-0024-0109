@@ -1,4 +1,6 @@
-﻿namespace VthlLibrary.Hs4
+﻿using VthlLibrary.Hs4.Extensions;
+
+namespace VthlLibrary.Hs4
 {
     public abstract class ObjDirFrame : IByteArraySerializableWithFixedLength
     {

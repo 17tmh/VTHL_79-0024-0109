@@ -1,4 +1,6 @@
-﻿namespace VthlLibrary.Hs4
+﻿using VthlLibrary.Hs4.Extensions;
+
+namespace VthlLibrary.Hs4
 {
     public class ObjDirCanFrame : IByteArraySerializableWithFixedLength
     {
@@ -24,7 +26,7 @@
                 CanData.ToByteArray()
             };
 
-            byte[] returnArray = Utilities.ConcatenateAll(arrays);
+            byte[] returnArray = arrays.ConcatenateAll();
 
             return returnArray;
         }

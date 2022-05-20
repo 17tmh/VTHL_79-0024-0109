@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using System.Text;
+using VthlLibrary.Hs4.Extensions;
 
 namespace VthlLibrary.Hs4
 {
@@ -54,8 +55,8 @@ namespace VthlLibrary.Hs4
             else
             {
                 /* Try to convert address and index */
-                if (Utilities.TryConvertToUInt16(args[1], out address) != true
-                    || Utilities.TryConvertToByte(args[2], out index) != true)
+                if (StringExtensions.TryConvertToUInt16(args[1], out address) != true
+                    || StringExtensions.TryConvertToByte(args[2], out index) != true)
                 {
                     return null;
                 }
@@ -82,7 +83,7 @@ namespace VthlLibrary.Hs4
                 if (args[0] == WriteByte)
                 {
                     requestCode = RequestCode.Write1Byte;
-                    if (Utilities.TryConvertToByte(args[3], out byte resultByte) == false)
+                    if (StringExtensions.TryConvertToByte(args[3], out byte resultByte) == false)
                     {
                         return null;
                     }
@@ -91,7 +92,7 @@ namespace VthlLibrary.Hs4
                 else if (args[0] == WriteWord)
                 {
                     requestCode = RequestCode.Write2Byte;
-                    if (Utilities.TryConvertToUInt16(args[3], out UInt16 resultUInt16) == false)
+                    if (StringExtensions.TryConvertToUInt16(args[3], out UInt16 resultUInt16) == false)
                     {
                         return null;
                     }
@@ -100,7 +101,7 @@ namespace VthlLibrary.Hs4
                 else if (args[0] == WriteDoubleWord)
                 {
                     requestCode = RequestCode.Write4Byte;
-                    if (Utilities.TryConvertToUInt32(args[3], out UInt32 resultUInt32) == false)
+                    if (StringExtensions.TryConvertToUInt32(args[3], out UInt32 resultUInt32) == false)
                     {
                         return null;
                     }
@@ -111,7 +112,7 @@ namespace VthlLibrary.Hs4
                     requestCode = RequestCode.Write4Byte;
                     isFloatData = true;
                     //if (float.TryParse(args[3], out float resultFloat) != true)
-                    if (Utilities.TryConvertToFloat(args[3], out float resultFloat) == false)
+                    if (StringExtensions.TryConvertToFloat(args[3], out float resultFloat) == false)
                     {
                         return null;
                     }

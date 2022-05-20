@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using VthlLibrary.Hs4.Extensions;
 
 namespace VthlLibrary.Hs4
 {

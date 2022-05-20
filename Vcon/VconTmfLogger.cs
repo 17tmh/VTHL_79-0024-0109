@@ -2,7 +2,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using TmfLogging;
-using VthlLibrary.Hs4;
+using VthlLibrary.Hs4.Extensions;
 using VthlLibrary.Vcon.Messages.Async;
 
 namespace Vcon

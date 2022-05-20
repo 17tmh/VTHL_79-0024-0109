@@ -2,6 +2,7 @@
 using System.Net;
 using System.Net.Sockets;
 using VthlLibrary.Hs4;
+using VthlLibrary.Hs4.Extensions;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages.Nested;
 
