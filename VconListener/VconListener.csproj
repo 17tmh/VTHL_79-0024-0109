@@ -8,6 +8,7 @@
     <Company>J.M. Voith SE &amp; Co. KG | VTHL</Company>
     <Product>VCON Test Listener</Product>
     <Copyright>© Voith 2021</Copyright>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>

@@ -8,7 +8,7 @@
     <Company>J.M. Voith SE &amp; Co. KG | VTHL</Company>
     <Product>VCON</Product>
     <Copyright>© Voith 2021</Copyright>
-    <NeutralLanguage>en</NeutralLanguage>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
