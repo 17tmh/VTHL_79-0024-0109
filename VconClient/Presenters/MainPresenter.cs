@@ -1,17 +1,12 @@
-﻿using System;
-using System.Text;
-using System.Threading.Tasks;
-using VconClient.Views;
-using VconClient.Providers;
+﻿using RabbitMQ.Client.Exceptions;
 using System.Reflection;
-using VthlLibrary.Hs4;
+using System.Text;
+using VconClient.Providers;
+using VconClient.Views;
 using VthlLibrary.Vcon;
+using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.Messages.Request;
 using VthlLibrary.Vcon.Messages.Response;
-using VthlLibrary.Vcon.Messages.Async;
-using System.Threading;
-using RabbitMQ.Client.Exceptions;
-using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VconClient.Presenters
 {
@@ -84,11 +79,11 @@ namespace VconClient.Presenters
             /* Load Begin */
 
             _mainView.LoadControlAndStatusRequestButtonClicked += (_, _) => _mainView.SendBoxSetText(_vconMessageLoader.GetControlAndStatusRequest().SerializeToJson(true));
-            
+
             _mainView.LoadObjectRequestButtonClicked += (_, ea) =>
             {
                 ObjectRequest objectRequest = _vconMessageLoader.GetObjectRequest(ea.StringInput);
-                if(objectRequest is null)
+                if (objectRequest is null)
                 {
                     _mainView.SendBoxSetText("Invalid input, try again.");
                 }
@@ -111,7 +106,7 @@ namespace VconClient.Presenters
             };
             _mainView.LoadBitRequestButtonClicked += (_, ea) =>
             {
-                BitRequest bitRequest= _vconMessageLoader.GetBitRequest(ea.StringInput);
+                BitRequest bitRequest = _vconMessageLoader.GetBitRequest(ea.StringInput);
                 if (bitRequest is null)
                 {
                     _mainView.SendBoxSetText("Invalid input, try again.");
@@ -193,14 +188,14 @@ namespace VconClient.Presenters
 
                 IVconMessage vconMessage = ea.VconMessage;
 
-                if(vconMessage is ControlAndStatusResponse ||
+                if (vconMessage is ControlAndStatusResponse ||
                    vconMessage is SubscribeResponse ||
                    vconMessage is UnsubscribeResponse ||
                    vconMessage is MeasurementResponse)
                 {
                     _mainView.ReceiveBoxAppend(sb.ToString());
                 }
-                else if(vconMessage is ObjectResponse objectResponse)
+                else if (vconMessage is ObjectResponse objectResponse)
                 {
                     sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(objectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {objectResponse.ObjectData.ObjectAccess.Data}");
                     sb.AppendLine("=======================");

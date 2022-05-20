@@ -1,11 +1,10 @@
 ﻿using Json.Schema;
-using System;
 using System.Text.Json.Serialization;
 using VthlLibrary.Vcon.Messages.Nested;
 
 namespace VthlLibrary.Vcon.Messages.Response
 {
-    public class  UnsubscribeResponse : IVconMessage
+    public class UnsubscribeResponse : IVconMessage
     {
         public static readonly string MessageName;
         public static readonly string MessageDirection;

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Text;
-
-namespace VthlLibrary.Hs4
+﻿namespace VthlLibrary.Hs4
 {
     public abstract class ObjDirFrame : IByteArraySerializableWithFixedLength
     {
@@ -21,7 +18,7 @@ namespace VthlLibrary.Hs4
         public string ToHexView2(bool isFloatData)
         {
             byte[] array = ToByteArray();
-            string result =  $"{array[0].ToHex()} | {array[1].ToHex()} {array[2].ToHex()} | {array[3].ToHex()} | " +
+            string result = $"{array[0].ToHex()} | {array[1].ToHex()} {array[2].ToHex()} | {array[3].ToHex()} | " +
                              $"{array[4].ToHex()} {array[5].ToHex()} {array[6].ToHex()} {array[7].ToHex()}";
             if (isFloatData)
             {
@@ -34,7 +31,7 @@ namespace VthlLibrary.Hs4
             return result;
         }
 
-            public byte[] ToByteArray()
+        public byte[] ToByteArray()
         {
             byte[][] jaggedArray = {
                 new byte[] {RequestResponseCode},

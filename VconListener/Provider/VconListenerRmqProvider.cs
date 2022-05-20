@@ -1,9 +1,8 @@
 ﻿using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-using System;
+using System.Diagnostics;
 using System.Text;
 using VthlLibrary.Vcon;
-using System.Diagnostics;
 
 namespace VconListener.Providers
 {

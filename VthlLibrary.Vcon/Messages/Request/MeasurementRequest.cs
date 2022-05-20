@@ -1,8 +1,6 @@
 ﻿using Json.Schema;
-using System;
 using System.Text.Json.Serialization;
 using VthlLibrary.Vcon.Messages.Nested;
-using System.Collections.Generic;
 
 namespace VthlLibrary.Vcon.Messages.Request
 {

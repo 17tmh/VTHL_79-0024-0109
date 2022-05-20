@@ -1,14 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Vcon.Udp
+﻿namespace Vcon.Udp
 {
     public static class BitwiseOperator
     {
-        public static List<byte> CheckByteForReadNumbers(byte data, List<byte> read )
+        public static List<byte> CheckByteForReadNumbers(byte data, List<byte> read)
         {
             List<byte> result = new List<byte>();
             foreach (var number in read)

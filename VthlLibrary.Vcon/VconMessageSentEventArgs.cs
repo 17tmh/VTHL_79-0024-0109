@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace VthlLibrary.Vcon
+﻿namespace VthlLibrary.Vcon
 {
     public class VconMessageSentEventArgs : EventArgs
     {

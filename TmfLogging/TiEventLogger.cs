@@ -2,11 +2,11 @@
 namespace Interfaces
 {
     public enum EventLogLevel
-        {
-            Error,
-            Warning,
-            Information
-        }
+    {
+        Error,
+        Warning,
+        Information
+    }
 
     public interface TiEventLogger
     {

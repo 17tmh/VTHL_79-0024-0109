@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using VthlLibrary.Vcon.Messages.Async;
+﻿using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.Messages.Nested;
 using VthlLibrary.Vcon.Messages.Request;
 
@@ -24,7 +22,10 @@ namespace Vcon.Measurement
         private List<MeasurementSingleObjectAccess> _objectAccesses;
         private List<MeasurementSingleBitAccess> _bitAccesses;
 
-        public List<IVconEvent> AllEvents { get {
+        public List<IVconEvent> AllEvents
+        {
+            get
+            {
                 List<IVconEvent> tempList = new List<IVconEvent>();
                 foreach (var item in _objectAccesses)
                 {
@@ -45,12 +46,13 @@ namespace Vcon.Measurement
                     tempList.Add(item.RemoveEvent);
                 }
                 return tempList;
-            } }
+            }
+        }
 
         private List<ObjectData> _objectDataList;
         private List<BitData> _bitDataList;
-        
-        
+
+
         public MeasurementManager(MeasurementRequest measurementRequest)
         {
             SessionId = measurementRequest.Header.SessionId;
@@ -97,7 +99,7 @@ namespace Vcon.Measurement
 
         private void UpdateStartPlusDurationMaximum(UInt32 startPlusDuration)
         {
-            if(startPlusDuration > _startPlusDurationMaximum)
+            if (startPlusDuration > _startPlusDurationMaximum)
             {
                 _startPlusDurationMaximum = startPlusDuration;
             }

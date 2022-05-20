@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace Vcon
+﻿namespace Vcon
 {
     public interface ISubscriptionsList
     {

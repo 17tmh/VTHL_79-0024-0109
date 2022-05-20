@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Reflection;
 using System.Text;
-using System.Reflection;
 
 namespace VthlLibrary.Hs4
 {
@@ -20,7 +18,7 @@ namespace VthlLibrary.Hs4
         public const string WriteDoubleWord = "wrd";
         public const string WriteFloat = "wrf";
         public const string Read = "rd";
-        public const string ReadFloat  = "rf";
+        public const string ReadFloat = "rf";
 
         public const int ReadNumOfArgs = 3;
         public const int WriteNumOfArgs = 4;
@@ -49,7 +47,7 @@ namespace VthlLibrary.Hs4
             UInt32 requestData;
             bool isFloatData = false;
 
-            if(HasValidNumberOfArgs(args.Length) == false)
+            if (HasValidNumberOfArgs(args.Length) == false)
             {
                 return null;
             }
@@ -62,7 +60,7 @@ namespace VthlLibrary.Hs4
                     return null;
                 }
             }
-            if(HasNumberOfArgsForRead(args.Length))
+            if (HasNumberOfArgsForRead(args.Length))
             {
                 if (args[0] == Read)
                 {
@@ -211,15 +209,15 @@ namespace VthlLibrary.Hs4
                     {
                         return WriteByte;
                     }
-                    
+
                 case RequestCode.Write2Byte:
                     {
                         return WriteWord;
                     }
-                    
+
                 case RequestCode.Write4Byte:
                     {
-                        if(IsFloatData.HasValue)
+                        if (IsFloatData.HasValue)
                         {
                             if (IsFloatData.Value)
                             {
@@ -241,13 +239,13 @@ namespace VthlLibrary.Hs4
                         if (IsFloatData.HasValue)
                         {
                             if (IsFloatData.Value)
-                        {
-                            return ReadFloat;
-                        }
-                        else
-                        {
-                            return Read;
-                        }
+                            {
+                                return ReadFloat;
+                            }
+                            else
+                            {
+                                return Read;
+                            }
                         }
                         else
                         {

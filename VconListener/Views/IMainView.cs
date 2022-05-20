@@ -1,5 +1,4 @@
-﻿using System;
-using VthlLibrary.Vcon;
+﻿using VthlLibrary.Vcon;
 
 namespace VconListener
 {

@@ -1,13 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using VconClient.Properties;
+﻿using VconClient.Properties;
 using VthlLibrary.Vcon;
 
 namespace VconClient.Views
@@ -150,7 +141,7 @@ namespace VconClient.Views
         {
             if (connectButton.InvokeRequired)
             {
-                connectButton.Invoke(new Action<bool,bool>(SetConnectDisconnectButtonsEnable), connectButtonEnable, disconnectButtonEnable);
+                connectButton.Invoke(new Action<bool, bool>(SetConnectDisconnectButtonsEnable), connectButtonEnable, disconnectButtonEnable);
             }
             else
             {

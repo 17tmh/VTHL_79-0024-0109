@@ -1,5 +1,4 @@
-﻿using System;
-using VthlLibrary.Vcon;
+﻿using VthlLibrary.Vcon;
 
 namespace VconClient.Views
 {
@@ -9,10 +8,10 @@ namespace VconClient.Views
 
         event EventHandler ClearReceiveBoxButtonClicked;
         event EventHandler ClearSendBoxButtonClicked;
-        
+
         event EventHandler ConnectButtonClicked;
         event EventHandler DisonnectButtonClicked;
-        
+
         event EventHandler<StringInputEventArgs> SendButtonClicked;
 
         event EventHandler LoadControlAndStatusRequestButtonClicked;

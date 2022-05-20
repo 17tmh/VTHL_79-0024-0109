@@ -1,5 +1,4 @@
-﻿using System;
-using System.Text;
+﻿using System.Text;
 
 namespace VthlLibrary.Hs4
 {
@@ -70,7 +69,7 @@ namespace VthlLibrary.Hs4
             returnStr.Append($"0x{Address.ToString("X4")} | ");
             returnStr.Append($"0x{Index.ToString("X2")} | ");
 
-            switch(responseString)
+            switch (responseString)
             {
                 case SuccessWrite:
                     {
@@ -216,7 +215,7 @@ namespace VthlLibrary.Hs4
                     }
                 case ResponseCode.SuccessRead4Byte:
                     {
-                        if(dataIsFloat.HasValue)
+                        if (dataIsFloat.HasValue)
                         {
                             if (dataIsFloat.Value)
                             {

@@ -1,9 +1,6 @@
-﻿using System;
-using System.Threading.Tasks;
-
-namespace Vcon
+﻿namespace Vcon
 {
-    public interface IVconApp: IDisposable
+    public interface IVconApp : IDisposable
     {
         void Init();
         void Run();

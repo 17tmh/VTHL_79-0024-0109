@@ -1,12 +1,11 @@
 ﻿using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-using System;
 using VthlLibrary.Vcon;
 
 
 namespace Vcon.Rmq
 {
-    public interface IVconRmqProvider: IDisposable
+    public interface IVconRmqProvider : IDisposable
     {
         string HostName { get; }
         string Password { get; }

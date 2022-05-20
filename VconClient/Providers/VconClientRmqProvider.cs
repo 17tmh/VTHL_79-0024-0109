@@ -1,12 +1,10 @@
 ﻿using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-using System;
+using System.Diagnostics;
 using System.Text;
 using VthlLibrary.Vcon;
-using VthlLibrary.Vcon.Messages.Request;
-using VthlLibrary.Vcon.Messages.Response;
 using VthlLibrary.Vcon.Messages.Async;
-using System.Diagnostics;
+using VthlLibrary.Vcon.Messages.Response;
 
 namespace VconClient.Providers
 {

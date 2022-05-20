@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using TmfLogging;
+﻿using TmfLogging;
 using Vcon;
 
 namespace TmfLoggingTester
@@ -42,7 +40,7 @@ namespace TmfLoggingTester
             VconTmfLogger logNow = new VconTmfLogger("Measurement01", now.ToFileTime());
             logNow.WriteMeasurementInfo(now.ToFileTime(), "asdf", "asdf", "asdf", "asdf", "asdf");
 
-            List<byte> myList = new List<byte>(){ 1, 2, 3, 4 };
+            List<byte> myList = new List<byte>() { 1, 2, 3, 4 };
 
             logNow.WriteObjectDataListEntry(now.ToFileTime(), "asdf", 0x200, 1, 2, now.ToFileTime());
             logNow.WriteBitDataListEntry(now.ToFileTime(), "ujikl", 0x2001, 1, myList, myList, myList, myList, myList, now.ToFileTime());

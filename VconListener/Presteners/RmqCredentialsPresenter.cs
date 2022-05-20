@@ -1,10 +1,9 @@
-﻿using System;
-using VconClient.Views;
+﻿using VconClient.Views;
 using VthlLibrary.Vcon;
 
 namespace VconListener.Presteners
 {
-    public class RmqCredentialsPresenter: IRmqCredentialsPresenter
+    public class RmqCredentialsPresenter : IRmqCredentialsPresenter
     {
 
         IRmqCredentialsView _rmqCredentialsView;

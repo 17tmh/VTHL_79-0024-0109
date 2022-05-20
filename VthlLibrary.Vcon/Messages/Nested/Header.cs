@@ -1,6 +1,5 @@
-﻿using System;
+﻿using Json.Schema;
 using System.Text.Json.Serialization;
-using Json.Schema;
 
 namespace VthlLibrary.Vcon.Messages.Nested
 {

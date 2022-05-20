@@ -1,12 +1,6 @@
 ﻿using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using VthlLibrary.Vcon;
-using VthlLibrary.Vcon.Messages;
 
 namespace VconClient.Providers
 {
@@ -16,7 +10,7 @@ namespace VconClient.Providers
         string UserName { get; }
         string Password { get; }
         string SessionId { get; }
-        
+
         string QueueName { get; }
 
         event EventHandler<VconMessageEventArgs> VconMessageReceived;

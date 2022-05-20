@@ -1,6 +1,4 @@
-﻿using System;
-using System.Threading;
-using Autofac;
+﻿using Autofac;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
 

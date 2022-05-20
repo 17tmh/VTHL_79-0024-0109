@@ -1,11 +1,4 @@
-﻿using System;
-using NUnit.Framework;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace VthlLibrary.Hs4.NUnitTests
+﻿namespace VthlLibrary.Hs4.NUnitTests
 {
     public class ObjDirResponseTests
     {

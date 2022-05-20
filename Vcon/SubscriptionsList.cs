@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Vcon
+﻿namespace Vcon
 {
     public class SubscriptionsList : ISubscriptionsList
     {
@@ -33,9 +27,9 @@ namespace Vcon
 
         public bool IsValidPair(string sessionId, UInt32 id)
         {
-            if(_subscriptions.ContainsKey(id))
+            if (_subscriptions.ContainsKey(id))
             {
-                if(_subscriptions[id].SessionId == sessionId)
+                if (_subscriptions[id].SessionId == sessionId)
                 {
                     return true;
                 }
@@ -118,7 +112,7 @@ namespace Vcon
         {
             foreach (var item in _subscriptions)
             {
-                if(item.Value.SessionId == sessionId)
+                if (item.Value.SessionId == sessionId)
                 {
                     return true;
                 }

@@ -1,5 +1,4 @@
 ﻿using Json.Schema;
-using System;
 using System.Text.Json.Serialization;
 using VthlLibrary.Vcon.Messages.Nested;
 
@@ -45,7 +44,7 @@ namespace VthlLibrary.Vcon.Messages.Response
             Successful = successful;
             ErrorMessage = errorMessage;
             SubscriptionId = subscriptionId;
-        }                    
+        }
 
         public SubscribeResponse(string sessionId, bool successful, string errorMessage, string subscriptionId)
             : this(new Header(MessageName, MessageDirection, sessionId), successful, errorMessage, subscriptionId) { }

@@ -1,13 +1,10 @@
 ﻿using Json.Schema;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.Messages.Request;
 using VthlLibrary.Vcon.Messages.Response;
-using VthlLibrary.Vcon.Messages.Async;
-using System.Text.RegularExpressions;
 
 namespace VthlLibrary.Vcon
 {
@@ -66,7 +63,7 @@ namespace VthlLibrary.Vcon
 
             try
             {
-                using(JsonDocument jsonDocument = JsonDocument.Parse(json))
+                using (JsonDocument jsonDocument = JsonDocument.Parse(json))
                 {
                     if (_vconMessageSchemas[typeof(T)].Validate(jsonDocument.RootElement).IsValid)
                     {
@@ -103,15 +100,15 @@ namespace VthlLibrary.Vcon
                             string typeAsString = typeProperty.GetString();
                             if (Regex.IsMatch(typeAsString, _requestPattern))
                             {
-                                typeAsString = $"{ typeof(ControlAndStatusRequest).Namespace}.{typeAsString}";
+                                typeAsString = $"{typeof(ControlAndStatusRequest).Namespace}.{typeAsString}";
                             }
                             else if (Regex.IsMatch(typeAsString, _responsePattern))
                             {
-                                typeAsString = $"{ typeof(ControlAndStatusResponse).Namespace}.{typeAsString}";
+                                typeAsString = $"{typeof(ControlAndStatusResponse).Namespace}.{typeAsString}";
                             }
                             else if (Regex.IsMatch(typeAsString, _asyncPattern))
                             {
-                                typeAsString = $"{ typeof(SubscriptionDataAsync).Namespace}.{typeAsString}";
+                                typeAsString = $"{typeof(SubscriptionDataAsync).Namespace}.{typeAsString}";
                             }
 
                             Type typeAsType = typeof(ControlAndStatusRequest).Assembly.GetType(typeAsString, true);

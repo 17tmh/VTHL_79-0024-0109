@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using VconClient.Views;
+﻿using VconClient.Views;
 
 namespace VconClient.Presenters
 {
-    public class InfoPresenter: IInfoPresenter
+    public class InfoPresenter : IInfoPresenter
     {
         IInfoView _infoView;
 

@@ -14,23 +14,21 @@
 /*                                                                      */
 /************************************************************************/
 
-using System;
-
 namespace VthlLibrary.Hs4
 {
     public static class HL_CRC
     {
-        public static ushort CRC16Calculation ( byte[] Data, int Length )
+        public static ushort CRC16Calculation(byte[] Data, int Length)
         {
-            uint   calc   = 0;
-            ushort crc    = 0;
+            uint calc = 0;
+            ushort crc = 0;
 
-            for ( int i = 0; i < Length; i++ )
+            for (int i = 0; i < Length; i++)
             {
-                calc = ( ushort ) ( ( calc << 8 ) ^ CRC16Tab[( calc >> 8 ) ^ ( Data[i] & 0xff )] );
+                calc = (ushort)((calc << 8) ^ CRC16Tab[(calc >> 8) ^ (Data[i] & 0xff)]);
             }
 
-            crc = ( ushort ) ( calc );
+            crc = (ushort)(calc);
 
             return crc;
         }
@@ -71,16 +69,16 @@ namespace VthlLibrary.Hs4
             0x6e17, 0x7e36, 0x4e55, 0x5e74, 0x2e93, 0x3eb2, 0x0ed1, 0x1ef0
         };
 
-        public static uint CRC32Calculation ( byte[] Data )
+        public static uint CRC32Calculation(byte[] Data)
         {
             uint crc = 0;
-            uint s0  = 0;
+            uint s0 = 0;
 
             crc = ~s0;
 
-            for ( int i = 0; i < Data.Length; i++ )
+            for (int i = 0; i < Data.Length; i++)
             {
-                crc = CRC32Tab[( ( crc ) ^ ( Data[i] ) ) & 0xff] ^ ( ( crc ) >> 8 );
+                crc = CRC32Tab[((crc) ^ (Data[i])) & 0xff] ^ ((crc) >> 8);
             }
 
             crc = ~crc;
@@ -88,21 +86,21 @@ namespace VthlLibrary.Hs4
             return crc;
         }
 
-        public static uint CRC32Calculation ( byte[] Data, int startIndex )
+        public static uint CRC32Calculation(byte[] Data, int startIndex)
         {
             uint crc = 0;
-            uint s0  = 0;
+            uint s0 = 0;
 
-            if ( startIndex > Data.Length )
+            if (startIndex > Data.Length)
             {
                 return 0;
             }
 
             crc = ~s0;
 
-            for ( int i = startIndex; i < Data.Length; i++ )
+            for (int i = startIndex; i < Data.Length; i++)
             {
-                crc = CRC32Tab[( ( crc ) ^ ( Data[i] ) ) & 0xff] ^ ( ( crc ) >> 8 );
+                crc = CRC32Tab[((crc) ^ (Data[i])) & 0xff] ^ ((crc) >> 8);
             }
 
             crc = ~crc;

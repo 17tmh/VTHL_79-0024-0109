@@ -1,10 +1,9 @@
 ﻿using Json.Schema;
-using System;
 using System.Text.Json.Serialization;
 
 namespace VthlLibrary.Vcon.Messages.Nested
 {
-    public class ObjectAccess: ICloneable
+    public class ObjectAccess : ICloneable
     {
         // For   DirectionFromClientToVcon
         public const string IdentifierRead = "Read";

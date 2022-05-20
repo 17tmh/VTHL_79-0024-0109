@@ -103,7 +103,7 @@ namespace TmfLogging
 
         public override int GetHashCode()
         {
-            return new {VariableName, ValueNames}.GetHashCode();
+            return new { VariableName, ValueNames }.GetHashCode();
         }
 
         public string ToHeaderLine(int maxValueCount)

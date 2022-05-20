@@ -1,5 +1,4 @@
-﻿using System;
-using VthlLibrary.Vcon.Messages.Nested;
+﻿using VthlLibrary.Vcon.Messages.Nested;
 
 namespace Vcon.Measurement
 {

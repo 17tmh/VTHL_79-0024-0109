@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Vcon.Measurement
+﻿namespace Vcon.Measurement
 {
     public class MeasurementBitSubscriptionVconEvent : IVconEvent
     {

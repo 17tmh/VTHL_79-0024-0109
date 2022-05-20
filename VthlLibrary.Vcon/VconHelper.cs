@@ -1,5 +1,4 @@
 ﻿using Json.Schema;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
@@ -9,7 +8,7 @@ using VthlLibrary.Vcon.Messages.Nested;
 namespace VthlLibrary.Vcon
 {
     public static class VconHelper
-    { 
+    {
         public static string SerializeToJson(this IVconMessage obj, bool indented = false)
         {
             return JsonSerializer.Serialize(obj, obj.GetType(), new JsonSerializerOptions() { WriteIndented = indented });
@@ -63,7 +62,7 @@ namespace VthlLibrary.Vcon
 
         public static ObjectAccess ToObjectAccess(this ObjDirFrame objDirFrame)
         {
-            switch(objDirFrame.RequestResponseCode)
+            switch (objDirFrame.RequestResponseCode)
             {
                 case (byte)ObjDirRequest.RequestCode.Read:
                     return new ObjectAccess(ObjectAccess.IdentifierRead, objDirFrame.Address, objDirFrame.Index, objDirFrame.Data);

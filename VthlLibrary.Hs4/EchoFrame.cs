@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace VthlLibrary.Hs4
+﻿namespace VthlLibrary.Hs4
 {
     public class EchoFrame : IByteArraySerializableWithFixedLength
     {
@@ -18,7 +14,7 @@ namespace VthlLibrary.Hs4
 
         public static EchoFrame TryBuildFromByteArray(byte[] input)
         {
-            if(input.Length != Length)
+            if (input.Length != Length)
             {
                 return null;
             }

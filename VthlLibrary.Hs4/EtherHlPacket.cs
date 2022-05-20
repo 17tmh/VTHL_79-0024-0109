@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Text;
-using System.Linq;
+﻿using System.Net;
 using System.Reflection;
+using System.Text;
 
 namespace VthlLibrary.Hs4
 {
@@ -34,7 +31,8 @@ namespace VthlLibrary.Hs4
         public int VariableLength { get { return ToByteArray().Length; } }
 
         public EtherHlPacket(MessageType msgType, IPAddress srcIp, IPAddress dstIp) :
-            this(msgType, srcIp, dstIp, 0x00, 0x0000, 0x0000){ }
+            this(msgType, srcIp, dstIp, 0x00, 0x0000, 0x0000)
+        { }
 
         private EtherHlPacket(MessageType msgType, IPAddress srcIp, IPAddress dstIp, byte frameCounter, ushort packetNumber, ushort crc16)
         {
@@ -141,7 +139,7 @@ namespace VthlLibrary.Hs4
                 return null;
             }
 
-            if(msgType == MessageType.UnknownByServerResponse)
+            if (msgType == MessageType.UnknownByServerResponse)
             {
                 if (frameCounter != 0)
                 {

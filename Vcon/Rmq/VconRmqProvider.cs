@@ -1,11 +1,9 @@
 ﻿using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-using Serilog;
-using System;
+using System.Diagnostics;
 using System.Text;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages.Request;
-using System.Diagnostics;
 
 namespace Vcon.Rmq
 {

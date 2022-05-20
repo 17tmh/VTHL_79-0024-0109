@@ -101,7 +101,7 @@ namespace TmfLogging
 
         public override int GetHashCode()
         {
-            return new {Count, ValueNames, ValueValues}.GetHashCode();
+            return new { Count, ValueNames, ValueValues }.GetHashCode();
         }
 
         #endregion methods

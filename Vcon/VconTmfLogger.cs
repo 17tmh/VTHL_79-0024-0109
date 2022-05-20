@@ -1,11 +1,6 @@
 ﻿using Serilog;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using TmfLogging;
 using VthlLibrary.Hs4;
 using VthlLibrary.Vcon.Messages.Async;
@@ -88,7 +83,7 @@ namespace Vcon
             tmfVariable.Values[MEASUREMENTINFO_SESSIONID] = sessionId;
             tmfVariable.Values[MEASUREMENTINFO_MEASUREMENTID] = measurementId;
             tmfVariable.Values[MEASUREMENTINFO_TIMESTAMP] = DateTime.FromFileTime(fileTimestamp).ToString("yyyyMMddhhmmssfff");
-            _tmfLogger.WriteDataEntry(DateTime.FromFileTime(fileTimestamp), new ReadOnlyObservableCollection<TcTmfVariable>(new ObservableCollection<TcTmfVariable>(){ tmfVariable }));
+            _tmfLogger.WriteDataEntry(DateTime.FromFileTime(fileTimestamp), new ReadOnlyObservableCollection<TcTmfVariable>(new ObservableCollection<TcTmfVariable>() { tmfVariable }));
         }
 
         public void WriteObjectDataListEntry(Int64 fileTimestamp, string identifierString, UInt16 addess, byte index, UInt32 data, Int64 timestamp)
@@ -136,7 +131,7 @@ namespace Vcon
                                           measurementDataAsync.Header.SessionId,
                                           measurementDataAsync.MeasurementId);
 
-            foreach(var item in measurementDataAsync.ObjectDataList)
+            foreach (var item in measurementDataAsync.ObjectDataList)
             {
                 myLogger.WriteObjectDataListEntry(measurementDataAsync.Timestamp,
                                                   item.ObjectAccess.IdentifierString,
@@ -152,7 +147,7 @@ namespace Vcon
             {
                 myLogger.WriteBitDataListEntry(measurementDataAsync.Timestamp,
                                                item.BitAccess.ErrorMessage,
-                                               item.BitAccess.Address, 
+                                               item.BitAccess.Address,
                                                item.BitAccess.Index,
                                                item.BitAccess.Toggle,
                                                item.BitAccess.Clear,

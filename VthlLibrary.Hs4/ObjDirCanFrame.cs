@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-
-namespace VthlLibrary.Hs4
+﻿namespace VthlLibrary.Hs4
 {
     public class ObjDirCanFrame : IByteArraySerializableWithFixedLength
     {
@@ -43,11 +38,11 @@ namespace VthlLibrary.Hs4
 
             ObjDirResponse response = ObjDirResponse.TryBuildFromByteArray(input.SubArray(3, ObjDirFrame.Length));
 
-            if(response == null)
+            if (response == null)
             {
                 return null;
             }
-            
+
             byte canControl = input[0];
             UInt16 canIdentifier = BitConverter.ToUInt16(input, 1);
 

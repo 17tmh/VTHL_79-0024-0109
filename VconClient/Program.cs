@@ -1,12 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using VconClient.Providers;
+using Autofac;
 using VconClient.Presenters;
 using VconClient.Views;
-using Autofac;
 
 namespace VconClient
 {
