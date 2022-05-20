@@ -4,7 +4,7 @@
     <!--
 	<TargetFrameworks>netstandard2.0;net461;net5.0</TargetFrameworks>
 	  -->
-	  <TargetFramework>net5.0</TargetFramework>
+	  <TargetFramework>net6.0</TargetFramework>
 	  <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 	  <Authors>VTHL Automation</Authors>
 	  <Company>J.M. Voith SE &amp; Co. KG | VTHL</Company>
