@@ -65,6 +65,10 @@ namespace VthlLibrary.Vcon.Messages.Nested
 
         public object Clone()
         {
+            // 2022-05-20: Calling Clone() on a string just returns a reference to the same string!
+            // Because of the immutability of strings, this is no problem.
+            // This line is identical to the one below:
+            // return new Header(Provider, Type, Direction, SessionId);
             return new Header((string)Provider.Clone(), (string)Type.Clone(), (string)Direction.Clone(), (string)SessionId.Clone());
         }
     }
