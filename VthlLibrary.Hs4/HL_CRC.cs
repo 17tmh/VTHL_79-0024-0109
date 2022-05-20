@@ -18,19 +18,19 @@ namespace VthlLibrary.Hs4
 {
     public static class HL_CRC
     {
+        /// <summary>
+        /// Algorithm: CRC-16/XMODEM
+        /// </summary>
         public static ushort CRC16Calculation(byte[] Data, int Length)
         {
-            uint calc = 0;
-            ushort crc = 0;
+            int calc = 0;
 
             for (int i = 0; i < Length; i++)
             {
                 calc = (ushort)((calc << 8) ^ CRC16Tab[(calc >> 8) ^ (Data[i] & 0xff)]);
             }
 
-            crc = (ushort)(calc);
-
-            return crc;
+            return (ushort)(calc);
         }
 
         static readonly ushort[] CRC16Tab = new ushort[]
