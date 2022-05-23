@@ -1,0 +1,1 @@
+docker run -d --rm --hostname messagebus_hostname --name messagebus_container -p 5672:5672 -p 15672:15672 messagebus
