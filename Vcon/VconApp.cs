@@ -3,6 +3,7 @@ using RabbitMQ.Client.Exceptions;
 using Serilog;
 using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using TmfLogging;
 using Vcon.Measurement;
 using Vcon.ObjectRequestBitRequest;
@@ -32,8 +33,7 @@ namespace Vcon
 
         private UInt32 _delayInMs;
 
-        private string _logDir = @"c:\Users\haschkt\VconMeasurements\"; //Windows
-        //private string _logDir = @"/VconMeasurements";
+        private string _logDir;
 
         public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler)
         {
@@ -43,6 +43,19 @@ namespace Vcon
             _eventQueue = new SortedList<Int64, IVconEvent>();
             _subscriptionHandler = new Dictionary<string, SubscriptionManager>();
             _measurementHandler = new Dictionary<string, MeasurementManager>();
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                _logDir = @"c:\Users\haschkt\VconMeasurements\";
+            }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            {
+                _logDir = @"/VconMeasurements/";
+            }
+            else
+            {
+                Debug.Assert(false);
+            }
         }
 
         private List<string> GetAllSubscriptionIds()
@@ -539,7 +552,7 @@ namespace Vcon
                             }
                             //MeasurementDataAsync clonedMeasurementDataAsync2 = (MeasurementDataAsync)clonedMeasurementDataAsync.Clone();
                             string fileName = _logDir + $"{measurementOverVconEvent.MyManager.MeasurementId}_{DateTime.Now.ToFileTime()}.txt";
-                            File.WriteAllTextAsync(fileName, DateTime.Now.ToString());
+                            File.WriteAllText(fileName, DateTime.Now.ToString());
 
                             VconTmfLogger.WriteTmfFile(measurementDataAsync);
 
