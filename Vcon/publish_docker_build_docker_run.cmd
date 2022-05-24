@@ -1,3 +1,3 @@
-call publish
-call docker_build
-call docker_run
+call publish.cmd
+call docker_build.cmd
+call docker_run.cmd
