@@ -1,4 +1,5 @@
-﻿using RabbitMQ.Client.Exceptions;
+﻿using ProfiConfig.Utils;
+using RabbitMQ.Client.Exceptions;
 using Serilog;
 using System.Diagnostics;
 using System.Reflection;
@@ -9,6 +10,7 @@ using Vcon.Properties;
 using Vcon.Rmq;
 using Vcon.Subscriptions;
 using Vcon.Udp;
+using VthlLibrary.Hs4;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages.Async;
 using VthlLibrary.Vcon.Messages.Nested;
@@ -127,13 +129,50 @@ namespace Vcon
 
         private void PrintWelcomeMessage()
         {
-            Log.Information(Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyProductAttribute>().Product);
-            Log.Information($"Version {Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion}");
-            Log.Information($"HL_EL: {Resources.HlelNumber}");
-            Log.Information($"{Resources.Authors}");
-            Log.Information(Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCompanyAttribute>().Company);
-            Log.Information(Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>().Copyright);
-            Log.Information("####################################");
+            string ProductName = "???";
+            string HlelNumber = "???";
+            string SupportInfo = "???";
+
+            Misc.GetAssemblyMetadata(typeof(VconApp), out string ExeName,
+                                                      out string ExeInformationalVersion,
+                                                      out string ExeAuthors,
+                                                      out string ExeCopyright);
+
+            Misc.GetAssemblyMetadata(typeof(ObjDirFrame), out string Hs4LibName,
+                                                          out string Hs4LibInformationalVersion,
+                                                          out string Hs4LibAuthors,
+                                                          out string Hs4LibCopyright);
+
+            Misc.GetAssemblyMetadata(typeof(IVconMessage), out string VconLibName,
+                                                           out string VconLibInformationalVersion,
+                                                           out string VconLibAuthors,
+                                                           out string VconLibCopyright);
+
+            Log.Information($"Product Name: {ProductName}");
+            Log.Information($"Product HL-EL-Number: {HlelNumber}");
+            Log.Information($"Contact {SupportInfo} for support.");
+            Log.Information($"");
+            Log.Information($"Application:");
+            Log.Information($"===============");
+            Log.Information($"{ExeName}");
+            Log.Information($"Version: {ExeInformationalVersion}");
+            Log.Information($"{ExeAuthors}");
+            Log.Information($"{ExeCopyright}");
+            Log.Information($"");
+            Log.Information($"Class libraries:");
+            Log.Information($"===============");
+            Log.Information($"{Hs4LibName}");
+            Log.Information($"Version: {Hs4LibInformationalVersion}");
+            Log.Information($"{Hs4LibAuthors}");
+            Log.Information($"{Hs4LibCopyright}");
+            Log.Information($"");
+            Log.Information($"{VconLibName}");
+            Log.Information($"Version: {VconLibInformationalVersion}");
+            Log.Information($"{VconLibAuthors}");
+            Log.Information($"{VconLibCopyright}");
+            Log.Information($"");
+            Log.Information($"####################################");
+            Log.Information($"");
         }
 
         private void SubscribeToEvents()
