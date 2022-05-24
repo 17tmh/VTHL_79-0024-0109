@@ -29,49 +29,18 @@ namespace VconClient.Views
         /// </summary>
         private void InitializeComponent()
         {
-            this.info1Label = new System.Windows.Forms.Label();
-            this.info2Label = new System.Windows.Forms.Label();
-            this.info3Label = new System.Windows.Forms.Label();
             this.closeButton = new System.Windows.Forms.Button();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
-            this.info4Label = new System.Windows.Forms.Label();
-            this.info5Label = new System.Windows.Forms.Label();
-            this.info6Label = new System.Windows.Forms.Label();
+            this._copyButton = new System.Windows.Forms.Button();
+            this._infoTextBox = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
-            // info1Label
-            // 
-            this.info1Label.Location = new System.Drawing.Point(27, 105);
-            this.info1Label.Name = "info1Label";
-            this.info1Label.Size = new System.Drawing.Size(264, 19);
-            this.info1Label.TabIndex = 1;
-            this.info1Label.Text = "info1";
-            this.info1Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            // 
-            // info2Label
-            // 
-            this.info2Label.Location = new System.Drawing.Point(27, 130);
-            this.info2Label.Name = "info2Label";
-            this.info2Label.Size = new System.Drawing.Size(264, 19);
-            this.info2Label.TabIndex = 2;
-            this.info2Label.Text = "info2";
-            this.info2Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            // 
-            // info3Label
-            // 
-            this.info3Label.Location = new System.Drawing.Point(27, 155);
-            this.info3Label.Name = "info3Label";
-            this.info3Label.Size = new System.Drawing.Size(264, 19);
-            this.info3Label.TabIndex = 3;
-            this.info3Label.Text = "info3";
-            this.info3Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            // 
             // closeButton
             // 
-            this.closeButton.Location = new System.Drawing.Point(102, 268);
+            this.closeButton.Location = new System.Drawing.Point(51, 469);
             this.closeButton.Name = "closeButton";
-            this.closeButton.Size = new System.Drawing.Size(113, 23);
+            this.closeButton.Size = new System.Drawing.Size(247, 23);
             this.closeButton.TabIndex = 4;
             this.closeButton.Text = "Close";
             this.closeButton.UseVisualStyleBackColor = true;
@@ -79,53 +48,42 @@ namespace VconClient.Views
             // pictureBox1
             // 
             this.pictureBox1.Image = global::VconClient.Properties.Resources.voith_logo;
-            this.pictureBox1.Location = new System.Drawing.Point(27, 12);
+            this.pictureBox1.Location = new System.Drawing.Point(12, 12);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(264, 72);
+            this.pictureBox1.Size = new System.Drawing.Size(320, 59);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 5;
             this.pictureBox1.TabStop = false;
             // 
-            // info4Label
+            // _copyButton
             // 
-            this.info4Label.Location = new System.Drawing.Point(27, 180);
-            this.info4Label.Name = "info4Label";
-            this.info4Label.Size = new System.Drawing.Size(264, 19);
-            this.info4Label.TabIndex = 8;
-            this.info4Label.Text = "info4";
-            this.info4Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
+            this._copyButton.Location = new System.Drawing.Point(51, 440);
+            this._copyButton.Name = "_copyButton";
+            this._copyButton.Size = new System.Drawing.Size(247, 23);
+            this._copyButton.TabIndex = 6;
+            this._copyButton.Text = "Copy to Clipboard";
+            this._copyButton.UseVisualStyleBackColor = true;
             // 
-            // info5Label
+            // _infoTextBox
             // 
-            this.info5Label.Location = new System.Drawing.Point(27, 205);
-            this.info5Label.Name = "info5Label";
-            this.info5Label.Size = new System.Drawing.Size(264, 19);
-            this.info5Label.TabIndex = 9;
-            this.info5Label.Text = "info5";
-            this.info5Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            // 
-            // info6Label
-            // 
-            this.info6Label.Location = new System.Drawing.Point(27, 230);
-            this.info6Label.Name = "info6Label";
-            this.info6Label.Size = new System.Drawing.Size(264, 19);
-            this.info6Label.TabIndex = 10;
-            this.info6Label.Text = "info6";
-            this.info6Label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
+            this._infoTextBox.Location = new System.Drawing.Point(12, 77);
+            this._infoTextBox.Multiline = true;
+            this._infoTextBox.Name = "_infoTextBox";
+            this._infoTextBox.ReadOnly = true;
+            this._infoTextBox.Size = new System.Drawing.Size(320, 357);
+            this._infoTextBox.TabIndex = 7;
+            this._infoTextBox.Text = "{{info text}}";
             // 
             // InfoView
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(319, 303);
-            this.Controls.Add(this.info6Label);
-            this.Controls.Add(this.info5Label);
-            this.Controls.Add(this.info4Label);
+            this.ClientSize = new System.Drawing.Size(344, 504);
+            this.ControlBox = false;
+            this.Controls.Add(this._infoTextBox);
+            this.Controls.Add(this._copyButton);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.closeButton);
-            this.Controls.Add(this.info3Label);
-            this.Controls.Add(this.info2Label);
-            this.Controls.Add(this.info1Label);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
@@ -134,17 +92,14 @@ namespace VconClient.Views
             this.Text = "VCON Test Client Info";
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 
         #endregion
-        private System.Windows.Forms.Label info1Label;
-        private System.Windows.Forms.Label info2Label;
-        private System.Windows.Forms.Label info3Label;
         private System.Windows.Forms.Button closeButton;
         private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.Label info4Label;
-        private System.Windows.Forms.Label info5Label;
-        private System.Windows.Forms.Label info6Label;
+        private Button _copyButton;
+        private TextBox _infoTextBox;
     }
 }
