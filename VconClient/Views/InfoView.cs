@@ -8,6 +8,8 @@ namespace VconClient.Views
         public InfoView()
         {
             InitializeComponent();
+
+            closeButton.Click += (_, _) => DialogResult = DialogResult.OK;
         }
 
         public void ShowUp()
@@ -22,11 +24,6 @@ namespace VconClient.Views
             info6Label.Text = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>().Copyright;
 
             ShowDialog();
-        }
-
-        private void closeButton_Click(object sender, EventArgs e)
-        {
-            Close();
         }
     }
 }

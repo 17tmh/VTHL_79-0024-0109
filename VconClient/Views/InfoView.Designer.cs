@@ -42,7 +42,6 @@ namespace VconClient.Views
             // 
             // info1Label
             // 
-            this.info1Label.Cursor = System.Windows.Forms.Cursors.Default;
             this.info1Label.Location = new System.Drawing.Point(27, 105);
             this.info1Label.Name = "info1Label";
             this.info1Label.Size = new System.Drawing.Size(264, 19);
@@ -76,7 +75,6 @@ namespace VconClient.Views
             this.closeButton.TabIndex = 4;
             this.closeButton.Text = "Close";
             this.closeButton.UseVisualStyleBackColor = true;
-            this.closeButton.Click += new System.EventHandler(this.closeButton_Click);
             // 
             // pictureBox1
             // 
