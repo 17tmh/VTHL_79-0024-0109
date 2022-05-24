@@ -1,3 +1,1 @@
-dotnet publish --output bin/publish --configuration Release
-
-docker build -t vcon -f Dockerfile .
+docker build -t vcon_image -f Dockerfile .

@@ -1,1 +1,1 @@
-docker run --rm vcon
+docker run --rm --name vcon_container vcon_image
