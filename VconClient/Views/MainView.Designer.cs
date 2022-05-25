@@ -68,7 +68,6 @@ namespace VconClient.Views
             this.connectButton.TabIndex = 1;
             this.connectButton.Text = "Connect";
             this.connectButton.UseVisualStyleBackColor = true;
-            this.connectButton.Click += new System.EventHandler(this.connectButton_Click);
             // 
             // disconnectButton
             // 
@@ -78,7 +77,6 @@ namespace VconClient.Views
             this.disconnectButton.TabIndex = 2;
             this.disconnectButton.Text = "Disconnect";
             this.disconnectButton.UseVisualStyleBackColor = true;
-            this.disconnectButton.Click += new System.EventHandler(this.disconnectButton_Click);
             // 
             // infoButton
             // 
@@ -88,7 +86,6 @@ namespace VconClient.Views
             this.infoButton.TabIndex = 4;
             this.infoButton.Text = "Info";
             this.infoButton.UseVisualStyleBackColor = true;
-            this.infoButton.Click += new System.EventHandler(this.infoButton_Click);
             // 
             // clearReceiveBoxButton
             // 
@@ -98,7 +95,6 @@ namespace VconClient.Views
             this.clearReceiveBoxButton.TabIndex = 5;
             this.clearReceiveBoxButton.Text = "Clear >>>";
             this.clearReceiveBoxButton.UseVisualStyleBackColor = true;
-            this.clearReceiveBoxButton.Click += new System.EventHandler(this.clearReceiveBoxButton_Click);
             // 
             // label1
             // 
@@ -118,7 +114,6 @@ namespace VconClient.Views
             this.sendButton.TabIndex = 7;
             this.sendButton.Text = "Send";
             this.sendButton.UseVisualStyleBackColor = true;
-            this.sendButton.Click += new System.EventHandler(this.sendButton_Click);
             // 
             // sendBox
             // 
@@ -137,7 +132,6 @@ namespace VconClient.Views
             this.loadControlAndStatusRequestButton.TabIndex = 9;
             this.loadControlAndStatusRequestButton.Text = "ControlAndStatusRequest";
             this.loadControlAndStatusRequestButton.UseVisualStyleBackColor = true;
-            this.loadControlAndStatusRequestButton.Click += new System.EventHandler(this.loadControlAndStatusRequestButton_Click);
             // 
             // inputTextBox
             // 
@@ -164,7 +158,6 @@ namespace VconClient.Views
             this.clearSendBoxButton.TabIndex = 13;
             this.clearSendBoxButton.Text = "<<< Clear";
             this.clearSendBoxButton.UseVisualStyleBackColor = true;
-            this.clearSendBoxButton.Click += new System.EventHandler(this.clearSendBoxButton_Click);
             // 
             // loadObjectSubscribeButton
             // 
@@ -174,7 +167,6 @@ namespace VconClient.Views
             this.loadObjectSubscribeButton.TabIndex = 14;
             this.loadObjectSubscribeButton.Text = "ObjectSubscribeRequest";
             this.loadObjectSubscribeButton.UseVisualStyleBackColor = true;
-            this.loadObjectSubscribeButton.Click += new System.EventHandler(this.loadSubscribeButton_Click);
             // 
             // loadUnsubscribeRequestButton
             // 
@@ -184,7 +176,6 @@ namespace VconClient.Views
             this.loadUnsubscribeRequestButton.TabIndex = 15;
             this.loadUnsubscribeRequestButton.Text = "UnsubscribeRequest";
             this.loadUnsubscribeRequestButton.UseVisualStyleBackColor = true;
-            this.loadUnsubscribeRequestButton.Click += new System.EventHandler(this.loadUnsubscribeButton_Click);
             // 
             // loadObjectRequestButton
             // 
@@ -194,7 +185,6 @@ namespace VconClient.Views
             this.loadObjectRequestButton.TabIndex = 16;
             this.loadObjectRequestButton.Text = "ObjectRequest";
             this.loadObjectRequestButton.UseVisualStyleBackColor = true;
-            this.loadObjectRequestButton.Click += new System.EventHandler(this.loadDirectRequestButton_Click);
             // 
             // label4
             // 
@@ -222,7 +212,6 @@ namespace VconClient.Views
             this.loadBitRequestButton.TabIndex = 20;
             this.loadBitRequestButton.Text = "BitRequest";
             this.loadBitRequestButton.UseVisualStyleBackColor = true;
-            this.loadBitRequestButton.Click += new System.EventHandler(this.loadBitRequestButton_Click);
             // 
             // loadBitSubscribeRequestButton
             // 
@@ -232,7 +221,6 @@ namespace VconClient.Views
             this.loadBitSubscribeRequestButton.TabIndex = 21;
             this.loadBitSubscribeRequestButton.Text = "BitSubscribeRequest";
             this.loadBitSubscribeRequestButton.UseVisualStyleBackColor = true;
-            this.loadBitSubscribeRequestButton.Click += new System.EventHandler(this.loadBitSubscribeRequestButton_Click);
             // 
             // loadMeasurementRequestButton
             // 
@@ -242,7 +230,6 @@ namespace VconClient.Views
             this.loadMeasurementRequestButton.TabIndex = 22;
             this.loadMeasurementRequestButton.Text = "MeasurementRequest";
             this.loadMeasurementRequestButton.UseVisualStyleBackColor = true;
-            this.loadMeasurementRequestButton.Click += new System.EventHandler(this.loadMeasurementRequestButton_Click);
             // 
             // MainView
             // 

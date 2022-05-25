@@ -35,6 +35,22 @@ namespace VconClient.Views
             Icon = Resources.voith_logo_icon;
 
             Shown += (_, _) => SetConnectDisconnectButtonsEnable(true, false);
+
+            connectButton.Click += (_, _) => ConnectButtonClicked?.Invoke(this, EventArgs.Empty);
+            disconnectButton.Click += (_, _) => DisonnectButtonClicked?.Invoke(this, EventArgs.Empty);
+            infoButton.Click += (_, _) => InfoButtonClicked?.Invoke(this, EventArgs.Empty);
+
+            clearSendBoxButton.Click += (_, _) => ClearSendBoxButtonClicked?.Invoke(this, EventArgs.Empty);
+            clearReceiveBoxButton.Click += (_, _) => ClearReceiveBoxButtonClicked?.Invoke(this, EventArgs.Empty);
+            sendButton.Click += (_, _) => SendButtonClicked?.Invoke(this, EventArgs.Empty);
+
+            loadControlAndStatusRequestButton.Click += (_, _) => LoadControlAndStatusRequestButtonClicked?.Invoke(this, EventArgs.Empty);
+            loadObjectRequestButton.Click += (_, _) => LoadObjectRequestButtonClicked?.Invoke(this, EventArgs.Empty);
+            loadObjectSubscribeButton.Click += (_, _) => LoadObjectSubscribeRequestButtonClicked?.Invoke(this, EventArgs.Empty);
+            loadBitRequestButton.Click += (_, _) => LoadBitRequestButtonClicked?.Invoke(this, EventArgs.Empty);
+            loadBitSubscribeRequestButton.Click += (_, _) => LoadBitSubscribeRequestButtonClicked?.Invoke(this, EventArgs.Empty);
+            loadUnsubscribeRequestButton.Click += (_, _) => LoadUnsubscribeRequestButtonClicked?.Invoke(this, EventArgs.Empty);
+            loadMeasurementRequestButton.Click += (_, _) => LoadMeasurementRequestButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         public void SendBoxSetTextThreadSafe(string s) => sendBox.SetTextThreadSafe(s, false);
@@ -46,17 +62,6 @@ namespace VconClient.Views
         public void ReceiveDataBoxAppendThreadSafe(string s) => receiveDataBox.AppendThreadSafe(s, false);
         public void ReceiveDataBoxClearThreadSafe() => receiveDataBox.ClearThreadSafe(false);
 
-
-
-        private void infoButton_Click(object sender, EventArgs e)
-        {
-            InfoButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void connectButton_Click(object sender, EventArgs e)
-        {
-            ConnectButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
 
         public void SetConnectDisconnectButtonsEnable(bool connectButtonEnable, bool disconnectButtonEnable)
         {
@@ -70,61 +75,6 @@ namespace VconClient.Views
                 disconnectButton.Enabled = disconnectButtonEnable;
                 sendButton.Enabled = disconnectButton.Enabled;
             }
-        }
-
-        private void disconnectButton_Click(object sender, EventArgs e)
-        {
-            DisonnectButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void sendButton_Click(object sender, EventArgs e)
-        {
-            SendButtonClicked?.Invoke(sender, new StringInputEventArgs(sendBox.Text));
-        }
-
-        private void clearSendBoxButton_Click(object sender, EventArgs e)
-        {
-            ClearSendBoxButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void clearReceiveBoxButton_Click(object sender, EventArgs e)
-        {
-            ClearReceiveBoxButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void loadControlAndStatusRequestButton_Click(object sender, EventArgs e)
-        {
-            LoadControlAndStatusRequestButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void loadUnsubscribeButton_Click(object sender, EventArgs e)
-        {
-            LoadUnsubscribeRequestButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void loadSubscribeButton_Click(object sender, EventArgs e)
-        {
-            LoadObjectSubscribeRequestButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void loadDirectRequestButton_Click(object sender, EventArgs e)
-        {
-            LoadObjectRequestButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void loadBitRequestButton_Click(object sender, EventArgs e)
-        {
-            LoadBitRequestButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void loadBitSubscribeRequestButton_Click(object sender, EventArgs e)
-        {
-            LoadBitSubscribeRequestButtonClicked?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void loadMeasurementRequestButton_Click(object sender, EventArgs e)
-        {
-            LoadMeasurementRequestButtonClicked?.Invoke(this, EventArgs.Empty);
         }
     }
 }
