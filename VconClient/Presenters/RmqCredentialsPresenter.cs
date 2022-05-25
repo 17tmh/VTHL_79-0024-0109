@@ -19,7 +19,10 @@ namespace VconClient.Presenters
 
         private void SubscribeToEvents()
         {
-            _rmqCredentialsView.ConnectButtonClicked += (sender, ea) => RmqParametersAvailable?.Invoke(sender, ea);
+            _rmqCredentialsView.ConnectButtonClicked += (_, _) => RmqParametersAvailable?.Invoke(this, new(_rmqCredentialsView.Hostname,
+                                                                                                           _rmqCredentialsView.Username,
+                                                                                                           _rmqCredentialsView.Password,
+                                                                                                           _rmqCredentialsView.SessionId));
         }
 
         public void ShowView(string hostname, string username, string password, string sessionid)

@@ -6,13 +6,10 @@
         public string InputContent { get; }
 
         event EventHandler InfoButtonClicked;
-
         event EventHandler ClearReceiveBoxButtonClicked;
         event EventHandler ClearSendBoxButtonClicked;
-
         event EventHandler ConnectButtonClicked;
         event EventHandler DisonnectButtonClicked;
-
         event EventHandler SendButtonClicked;
 
         event EventHandler LoadControlAndStatusRequestButtonClicked;

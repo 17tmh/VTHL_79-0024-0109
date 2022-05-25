@@ -14,8 +14,6 @@ namespace VconClient.Views
         public event EventHandler ClearSendBoxButtonClicked;
         public event EventHandler ConnectButtonClicked;
         public event EventHandler DisonnectButtonClicked;
-
-
         public event EventHandler SendButtonClicked;
 
         public event EventHandler LoadControlAndStatusRequestButtonClicked;
@@ -25,8 +23,6 @@ namespace VconClient.Views
         public event EventHandler LoadBitSubscribeRequestButtonClicked;
         public event EventHandler LoadUnsubscribeRequestButtonClicked;
         public event EventHandler LoadMeasurementRequestButtonClicked;
-
-
 
         public MainView()
         {

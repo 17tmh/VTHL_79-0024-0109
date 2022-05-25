@@ -48,7 +48,6 @@ namespace VconClient.Views
             this.connectButton.TabIndex = 25;
             this.connectButton.Text = "Connect";
             this.connectButton.UseVisualStyleBackColor = true;
-            this.connectButton.Click += new System.EventHandler(this.connectButton_Click);
             // 
             // sessionIdTextBox
             // 
