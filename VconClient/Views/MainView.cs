@@ -1,140 +1,61 @@
 ﻿using VconClient.Properties;
+using VconClient.UiUtils;
 using VthlLibrary.Vcon;
 
 namespace VconClient.Views
 {
     public partial class MainView : Form, IMainView
     {
+        public string SendContent { get => sendBox.Text; }
+
+        public string InputContent { get => inputTextBox.Text; }
+
         public event EventHandler InfoButtonClicked;
         public event EventHandler ClearReceiveBoxButtonClicked;
         public event EventHandler ClearSendBoxButtonClicked;
         public event EventHandler ConnectButtonClicked;
         public event EventHandler DisonnectButtonClicked;
-        public event EventHandler<StringInputEventArgs> SendButtonClicked;
+
+
+        public event EventHandler SendButtonClicked;
 
         public event EventHandler LoadControlAndStatusRequestButtonClicked;
-        public event EventHandler<StringInputEventArgs> LoadObjectRequestButtonClicked;
-        public event EventHandler<StringInputEventArgs> LoadObjectSubscribeRequestButtonClicked;
-        public event EventHandler<StringInputEventArgs> LoadBitRequestButtonClicked;
-        public event EventHandler<StringInputEventArgs> LoadBitSubscribeRequestButtonClicked;
+        public event EventHandler LoadObjectRequestButtonClicked;
+        public event EventHandler LoadObjectSubscribeRequestButtonClicked;
+        public event EventHandler LoadBitRequestButtonClicked;
+        public event EventHandler LoadBitSubscribeRequestButtonClicked;
         public event EventHandler LoadUnsubscribeRequestButtonClicked;
         public event EventHandler LoadMeasurementRequestButtonClicked;
+
+
 
         public MainView()
         {
             InitializeComponent();
+            Icon = Resources.voith_logo_icon;
+
+            Shown += (_, _) => SetConnectDisconnectButtonsEnable(true, false);
         }
 
-        public void SendBoxSetText(string s)
-        {
-            if (sendBox.InvokeRequired)
-            {
-                sendBox.Invoke(new Action<string>(SendBoxSetText), s);
-            }
-            else
-            {
-                sendBox.Text = s;
-            }
-        }
+        public void SendBoxSetTextThreadSafe(string s) => sendBox.SetTextThreadSafe(s, false);
+        public void SendBoxClearThreadSafe() => sendBox.ClearThreadSafe(false);
+        public void ReceiveBoxAppendLineThreadSafe(string s) => receiveBox.AppendLineThreadSafe(s, false);
+        public void ReceiveBoxAppendThreadSafe(string s) => receiveBox.AppendThreadSafe(s, false);
+        public void ReceiveBoxClearThreadSafe() => receiveBox.ClearThreadSafe(false);
+        public void ReceiveDataBoxAppendLineThreadSafe(string s) => receiveDataBox.AppendLineThreadSafe(s, false);
+        public void ReceiveDataBoxAppendThreadSafe(string s) => receiveDataBox.AppendThreadSafe(s, false);
+        public void ReceiveDataBoxClearThreadSafe() => receiveDataBox.ClearThreadSafe(false);
 
-        public void SendBoxClear()
-        {
-            if (sendBox.InvokeRequired)
-            {
-                sendBox.Invoke(new Action(SendBoxClear));
-            }
-            else
-            {
-                sendBox.Text = String.Empty;
-            }
-        }
 
-        public void ReceiveBoxAppendLine(string s)
-        {
-            if (receiveBox.InvokeRequired)
-            {
-                receiveBox.Invoke(new Action<string>(ReceiveBoxAppendLine), s);
-            }
-            else
-            {
-                receiveBox.AppendText(s + Environment.NewLine);
-            }
-        }
-
-        public void ReceiveBoxAppend(string s)
-        {
-            if (receiveBox.InvokeRequired)
-            {
-                receiveBox.Invoke(new Action<string>(ReceiveBoxAppend), s);
-            }
-            else
-            {
-                receiveBox.AppendText(s);
-            }
-        }
-
-        public void ReceiveBoxClear()
-        {
-            if (receiveBox.InvokeRequired)
-            {
-                receiveBox.Invoke(new Action(ReceiveBoxClear));
-            }
-            else
-            {
-                receiveBox.Text = String.Empty;
-            }
-        }
-
-        public void ReceiveDataBoxAppendLine(string s)
-        {
-            if (receiveDataBox.InvokeRequired)
-            {
-                receiveDataBox.Invoke(new Action<string>(ReceiveDataBoxAppendLine), s);
-            }
-            else
-            {
-                receiveDataBox.AppendText(s + Environment.NewLine);
-            }
-        }
-
-        public void ReceiveDataBoxAppend(string s)
-        {
-            if (receiveDataBox.InvokeRequired)
-            {
-                receiveDataBox.Invoke(new Action<string>(ReceiveDataBoxAppend), s);
-            }
-            else
-            {
-                receiveDataBox.AppendText(s);
-            }
-        }
-
-        public void ReceiveDataBoxClear()
-        {
-            if (receiveDataBox.InvokeRequired)
-            {
-                receiveDataBox.Invoke(new Action(ReceiveDataBoxClear));
-            }
-            else
-            {
-                receiveDataBox.Text = String.Empty;
-            }
-        }
 
         private void infoButton_Click(object sender, EventArgs e)
         {
-            InfoButtonClicked?.Invoke(sender, e);
+            InfoButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void connectButton_Click(object sender, EventArgs e)
         {
-            ConnectButtonClicked?.Invoke(sender, e);
-        }
-
-        private void MainView_Shown(object sender, EventArgs e)
-        {
-            Icon = Resources.voith_logo_icon;
-            SetConnectDisconnectButtonsEnable(true, false);
+            ConnectButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         public void SetConnectDisconnectButtonsEnable(bool connectButtonEnable, bool disconnectButtonEnable)
@@ -153,7 +74,7 @@ namespace VconClient.Views
 
         private void disconnectButton_Click(object sender, EventArgs e)
         {
-            DisonnectButtonClicked?.Invoke(sender, e);
+            DisonnectButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void sendButton_Click(object sender, EventArgs e)
@@ -163,47 +84,47 @@ namespace VconClient.Views
 
         private void clearSendBoxButton_Click(object sender, EventArgs e)
         {
-            ClearSendBoxButtonClicked?.Invoke(sender, e);
+            ClearSendBoxButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void clearReceiveBoxButton_Click(object sender, EventArgs e)
         {
-            ClearReceiveBoxButtonClicked?.Invoke(sender, e);
+            ClearReceiveBoxButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void loadControlAndStatusRequestButton_Click(object sender, EventArgs e)
         {
-            LoadControlAndStatusRequestButtonClicked?.Invoke(sender, e);
+            LoadControlAndStatusRequestButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void loadUnsubscribeButton_Click(object sender, EventArgs e)
         {
-            LoadUnsubscribeRequestButtonClicked?.Invoke(sender, e);
+            LoadUnsubscribeRequestButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void loadSubscribeButton_Click(object sender, EventArgs e)
         {
-            LoadObjectSubscribeRequestButtonClicked?.Invoke(sender, new StringInputEventArgs(inputTextBox.Text));
+            LoadObjectSubscribeRequestButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void loadDirectRequestButton_Click(object sender, EventArgs e)
         {
-            LoadObjectRequestButtonClicked?.Invoke(sender, new StringInputEventArgs(inputTextBox.Text));
+            LoadObjectRequestButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void loadBitRequestButton_Click(object sender, EventArgs e)
         {
-            LoadBitRequestButtonClicked?.Invoke(sender, new StringInputEventArgs(inputTextBox.Text));
+            LoadBitRequestButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void loadBitSubscribeRequestButton_Click(object sender, EventArgs e)
         {
-            LoadBitSubscribeRequestButtonClicked?.Invoke(sender, new StringInputEventArgs(inputTextBox.Text));
+            LoadBitSubscribeRequestButtonClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void loadMeasurementRequestButton_Click(object sender, EventArgs e)
         {
-            LoadMeasurementRequestButtonClicked?.Invoke(sender, e);
+            LoadMeasurementRequestButtonClicked?.Invoke(this, EventArgs.Empty);
         }
     }
 }

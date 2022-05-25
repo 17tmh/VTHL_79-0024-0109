@@ -46,7 +46,7 @@ namespace VconClient.Presenters
             sb.AppendLine("");
             sb.AppendLine("###################################");
 
-            _mainView.ReceiveBoxAppend(sb.ToString());
+            _mainView.ReceiveBoxAppendThreadSafe(sb.ToString());
         }
 
         private void SubscribeToEvents()
@@ -56,11 +56,11 @@ namespace VconClient.Presenters
 
             _mainView.ClearReceiveBoxButtonClicked += (_, _) =>
             {
-                _mainView.ReceiveBoxClear();
-                _mainView.ReceiveDataBoxClear();
+                _mainView.ReceiveBoxClearThreadSafe();
+                _mainView.ReceiveDataBoxClearThreadSafe();
             };
 
-            _mainView.ClearSendBoxButtonClicked += (_, _) => _mainView.SendBoxClear();
+            _mainView.ClearSendBoxButtonClicked += (_, _) => _mainView.SendBoxClearThreadSafe();
 
             _mainView.ConnectButtonClicked += (_, _) => _rmqCredentialsPresenter.ShowView(_vconClientRmqProvider.HostName,
                                                                                                 _vconClientRmqProvider.UserName,
@@ -71,65 +71,65 @@ namespace VconClient.Presenters
             {
                 _vconClientRmqProvider.Disconnect();
                 _mainView.SetConnectDisconnectButtonsEnable(true, false);
-                _mainView.ReceiveBoxAppendLine("RMQ: Disconnected.");
+                _mainView.ReceiveBoxAppendLineThreadSafe("RMQ: Disconnected.");
             };
 
-            _mainView.SendButtonClicked += (_, ea) => _vconClientRmqProvider.Send(ea.StringInput);
+            _mainView.SendButtonClicked += (_, _) => _vconClientRmqProvider.Send(_mainView.SendContent);
 
             /* Load Begin */
 
-            _mainView.LoadControlAndStatusRequestButtonClicked += (_, _) => _mainView.SendBoxSetText(_vconMessageLoader.GetControlAndStatusRequest().SerializeToJson(true));
+            _mainView.LoadControlAndStatusRequestButtonClicked += (_, _) => _mainView.SendBoxSetTextThreadSafe(_vconMessageLoader.GetControlAndStatusRequest().SerializeToJson(true));
 
-            _mainView.LoadObjectRequestButtonClicked += (_, ea) =>
+            _mainView.LoadObjectRequestButtonClicked += (_, _) =>
             {
-                ObjectRequest objectRequest = _vconMessageLoader.GetObjectRequest(ea.StringInput);
+                ObjectRequest objectRequest = _vconMessageLoader.GetObjectRequest(_mainView.InputContent);
                 if (objectRequest is null)
                 {
-                    _mainView.SendBoxSetText("Invalid input, try again.");
+                    _mainView.SendBoxSetTextThreadSafe("Invalid input, try again.");
                 }
                 else
                 {
-                    _mainView.SendBoxSetText(objectRequest.SerializeToJson(true));
+                    _mainView.SendBoxSetTextThreadSafe(objectRequest.SerializeToJson(true));
                 }
             };
-            _mainView.LoadObjectSubscribeRequestButtonClicked += (_, ea) =>
+            _mainView.LoadObjectSubscribeRequestButtonClicked += (_, _) =>
             {
-                ObjectSubscribeRequest objectSubscribeRequest = _vconMessageLoader.GetObjectSubscribeRequest(ea.StringInput);
+                ObjectSubscribeRequest objectSubscribeRequest = _vconMessageLoader.GetObjectSubscribeRequest(_mainView.InputContent);
                 if (objectSubscribeRequest is null)
                 {
-                    _mainView.SendBoxSetText("Invalid input, try again.");
+                    _mainView.SendBoxSetTextThreadSafe("Invalid input, try again.");
                 }
                 else
                 {
-                    _mainView.SendBoxSetText(objectSubscribeRequest.SerializeToJson(true));
+                    _mainView.SendBoxSetTextThreadSafe(objectSubscribeRequest.SerializeToJson(true));
                 }
             };
-            _mainView.LoadBitRequestButtonClicked += (_, ea) =>
+            _mainView.LoadBitRequestButtonClicked += (_, _) =>
             {
-                BitRequest bitRequest = _vconMessageLoader.GetBitRequest(ea.StringInput);
+                BitRequest bitRequest = _vconMessageLoader.GetBitRequest(_mainView.InputContent);
                 if (bitRequest is null)
                 {
-                    _mainView.SendBoxSetText("Invalid input, try again.");
+                    _mainView.SendBoxSetTextThreadSafe("Invalid input, try again.");
                 }
                 else
                 {
-                    _mainView.SendBoxSetText(bitRequest.SerializeToJson(true));
+                    _mainView.SendBoxSetTextThreadSafe(bitRequest.SerializeToJson(true));
                 }
             };
-            _mainView.LoadBitSubscribeRequestButtonClicked += (_, ea) =>
+            _mainView.LoadBitSubscribeRequestButtonClicked += (_, _) =>
             {
-                BitSubscribeRequest bitSubscribeRequest = _vconMessageLoader.GetBitSubscribeRequest(ea.StringInput);
+                BitSubscribeRequest bitSubscribeRequest = _vconMessageLoader.GetBitSubscribeRequest(_mainView.InputContent);
                 if (bitSubscribeRequest is null)
                 {
-                    _mainView.SendBoxSetText("Invalid input, try again.");
+                    _mainView.SendBoxSetTextThreadSafe("Invalid input, try again.");
                 }
                 else
                 {
-                    _mainView.SendBoxSetText(bitSubscribeRequest.SerializeToJson(true));
+                    _mainView.SendBoxSetTextThreadSafe(bitSubscribeRequest.SerializeToJson(true));
                 }
             };
-            _mainView.LoadUnsubscribeRequestButtonClicked += (_, _) => _mainView.SendBoxSetText(_vconMessageLoader.GetUnsubscribeRequest().SerializeToJson(true));
-            _mainView.LoadMeasurementRequestButtonClicked += (_, _) => _mainView.SendBoxSetText(_vconMessageLoader.GetMeasurementRequest().SerializeToJson(true));
+            _mainView.LoadUnsubscribeRequestButtonClicked += (_, _) => _mainView.SendBoxSetTextThreadSafe(_vconMessageLoader.GetUnsubscribeRequest().SerializeToJson(true));
+            _mainView.LoadMeasurementRequestButtonClicked += (_, _) => _mainView.SendBoxSetTextThreadSafe(_vconMessageLoader.GetMeasurementRequest().SerializeToJson(true));
 
             /* Load End */
 
@@ -139,13 +139,13 @@ namespace VconClient.Presenters
                 switch (ea.ParsingResult)
                 {
                     case ParsingResult.ValidVconMessage:
-                        _mainView.ReceiveBoxAppendLine($"RMQ: {ea.VconMessage.Header.Type} sent.");
+                        _mainView.ReceiveBoxAppendLineThreadSafe($"RMQ: {ea.VconMessage.Header.Type} sent.");
                         break;
                     case ParsingResult.JsonSyntaxError:
-                        _mainView.ReceiveBoxAppendLine("No valid JSON.");
+                        _mainView.ReceiveBoxAppendLineThreadSafe("No valid JSON.");
                         break;
                     case ParsingResult.VconMessageSyntaxError:
-                        _mainView.ReceiveBoxAppendLine("No valid VCON message.");
+                        _mainView.ReceiveBoxAppendLineThreadSafe("No valid VCON message.");
                         break;
                     default:
                         throw new ArgumentException("ParsingResult has invalid value.");
@@ -154,7 +154,7 @@ namespace VconClient.Presenters
 
             _vconClientRmqProvider.NoRouteEvent += (_, ea) =>
             {
-                _mainView.ReceiveBoxAppendLine($"RMQ: VCON unreachable! Error \"NoRoute\" for routing key {ea.VconMessage.GetRountingKeyForSending()}.");
+                _mainView.ReceiveBoxAppendLineThreadSafe($"RMQ: VCON unreachable! Error \"NoRoute\" for routing key {ea.VconMessage.GetRountingKeyForSending()}.");
             };
 
             _vconClientRmqProvider.ShutdownEvent += (_, ea) =>
@@ -166,11 +166,11 @@ namespace VconClient.Presenters
                     case RabbitMQ.Client.ShutdownInitiator.Application:
                         break;
                     case RabbitMQ.Client.ShutdownInitiator.Library:
-                        _mainView.ReceiveBoxAppendLine($"RMQ: RabbitMQ Client Library terminated connection!");
+                        _mainView.ReceiveBoxAppendLineThreadSafe($"RMQ: RabbitMQ Client Library terminated connection!");
                         break;
                     case RabbitMQ.Client.ShutdownInitiator.Peer:
                         _vconClientRmqProvider.Disconnect();
-                        _mainView.ReceiveBoxAppendLine($"RMQ: Remote AMQP peer terminated connection!");
+                        _mainView.ReceiveBoxAppendLineThreadSafe($"RMQ: Remote AMQP peer terminated connection!");
                         break;
                     default:
                         break;
@@ -193,13 +193,13 @@ namespace VconClient.Presenters
                    vconMessage is UnsubscribeResponse ||
                    vconMessage is MeasurementResponse)
                 {
-                    _mainView.ReceiveBoxAppend(sb.ToString());
+                    _mainView.ReceiveBoxAppendThreadSafe(sb.ToString());
                 }
                 else if (vconMessage is ObjectResponse objectResponse)
                 {
                     sb.AppendLine($"Timestamp: {DateTime.FromFileTimeUtc(objectResponse.ObjectData.Timestamp).ToString("yyyy/MM/dd HH:mm:ss.fff")} / Data: {objectResponse.ObjectData.ObjectAccess.Data}");
                     sb.AppendLine("=======================");
-                    _mainView.ReceiveDataBoxAppend(sb.ToString());
+                    _mainView.ReceiveDataBoxAppendThreadSafe(sb.ToString());
                 }
                 else if (vconMessage is BitResponse bitResponse)
                 {
@@ -210,7 +210,7 @@ namespace VconClient.Presenters
                     }
                     sb.AppendLine(" ]");
                     sb.AppendLine("=======================");
-                    _mainView.ReceiveDataBoxAppend(sb.ToString());
+                    _mainView.ReceiveDataBoxAppendThreadSafe(sb.ToString());
                 }
                 else if (vconMessage is SubscriptionDataAsync subscriptionDataAsync)
                 {
@@ -229,7 +229,7 @@ namespace VconClient.Presenters
                         sb.AppendLine(" ]");
                     }
                     sb.AppendLine("=======================");
-                    _mainView.ReceiveDataBoxAppend(sb.ToString());
+                    _mainView.ReceiveDataBoxAppendThreadSafe(sb.ToString());
                 }
                 else if (vconMessage is MeasurementDataAsync measurementDataAsync)
                 {
@@ -249,7 +249,7 @@ namespace VconClient.Presenters
                         sb.AppendLine(" ]");
                     }
 
-                    _mainView.ReceiveDataBoxAppend(sb.ToString());
+                    _mainView.ReceiveDataBoxAppendThreadSafe(sb.ToString());
                 }
                 else
                 {
@@ -271,7 +271,7 @@ namespace VconClient.Presenters
                 sb.AppendLine(ea.Exception.ToString());
                 sb.AppendLine("!!!!!!!!!!!");
 
-                _mainView.ReceiveBoxAppend(sb.ToString());
+                _mainView.ReceiveBoxAppendThreadSafe(sb.ToString());
             };
 
             // RmqCredentialsPresenter
@@ -288,13 +288,13 @@ namespace VconClient.Presenters
                 {
                     _mainView.SetConnectDisconnectButtonsEnable(false, false);
                     _vconClientRmqProvider.Connect(ea.HostName, ea.UserName, ea.Password, ea.SessionOrListenerId);
-                    _mainView.ReceiveBoxAppendLine($"RMQ: Connection established. Declared queue \"{_vconClientRmqProvider.QueueName}\" with bindings.");
+                    _mainView.ReceiveBoxAppendLineThreadSafe($"RMQ: Connection established. Declared queue \"{_vconClientRmqProvider.QueueName}\" with bindings.");
                     _mainView.SetConnectDisconnectButtonsEnable(false, true);
                 }
                 catch (BrokerUnreachableException ex)
                 {
-                    _mainView.ReceiveBoxAppendLine($"RMQ: Error occurred while connecting:");
-                    _mainView.ReceiveBoxAppendLine(ex.Message);
+                    _mainView.ReceiveBoxAppendLineThreadSafe($"RMQ: Error occurred while connecting:");
+                    _mainView.ReceiveBoxAppendLineThreadSafe(ex.Message);
                     _mainView.SetConnectDisconnectButtonsEnable(true, false);
                     _vconClientRmqProvider.Disconnect();
                 }
@@ -310,7 +310,7 @@ namespace VconClient.Presenters
                 {
                     try
                     {
-                        _mainView.ReceiveBoxAppendLine($"RMQ: Trying to connect ...");
+                        _mainView.ReceiveBoxAppendLineThreadSafe($"RMQ: Trying to connect ...");
                         await Task.Delay(TimeSpan.FromMilliseconds(500), cts.Token); // Delay is terminated by cts
                     }
                     catch (TaskCanceledException)

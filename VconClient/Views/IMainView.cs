@@ -4,6 +4,9 @@ namespace VconClient.Views
 {
     public interface IMainView
     {
+        public string SendContent { get; }
+        public string InputContent { get; }
+
         event EventHandler InfoButtonClicked;
 
         event EventHandler ClearReceiveBoxButtonClicked;
@@ -12,26 +15,26 @@ namespace VconClient.Views
         event EventHandler ConnectButtonClicked;
         event EventHandler DisonnectButtonClicked;
 
-        event EventHandler<StringInputEventArgs> SendButtonClicked;
+        event EventHandler SendButtonClicked;
 
         event EventHandler LoadControlAndStatusRequestButtonClicked;
-        event EventHandler<StringInputEventArgs> LoadObjectRequestButtonClicked;
-        event EventHandler<StringInputEventArgs> LoadObjectSubscribeRequestButtonClicked;
-        event EventHandler<StringInputEventArgs> LoadBitRequestButtonClicked;
-        event EventHandler<StringInputEventArgs> LoadBitSubscribeRequestButtonClicked;
+        event EventHandler LoadObjectRequestButtonClicked;
+        event EventHandler LoadObjectSubscribeRequestButtonClicked;
+        event EventHandler LoadBitRequestButtonClicked;
+        event EventHandler LoadBitSubscribeRequestButtonClicked;
         event EventHandler LoadUnsubscribeRequestButtonClicked;
         event EventHandler LoadMeasurementRequestButtonClicked;
 
-        void SendBoxSetText(string s);
-        void SendBoxClear();
+        void SendBoxSetTextThreadSafe(string s);
+        void SendBoxClearThreadSafe();
 
-        void ReceiveBoxAppendLine(string s);
-        void ReceiveBoxAppend(string s);
-        void ReceiveBoxClear();
+        void ReceiveBoxAppendLineThreadSafe(string s);
+        void ReceiveBoxAppendThreadSafe(string s);
+        void ReceiveBoxClearThreadSafe();
 
-        void ReceiveDataBoxAppendLine(string s);
-        void ReceiveDataBoxAppend(string s);
-        void ReceiveDataBoxClear();
+        void ReceiveDataBoxAppendLineThreadSafe(string s);
+        void ReceiveDataBoxAppendThreadSafe(string s);
+        void ReceiveDataBoxClearThreadSafe();
 
         void SetConnectDisconnectButtonsEnable(bool connectButtonEnable, bool disconnectButtonEnable);
     }
