@@ -95,7 +95,7 @@ namespace VconClient.Providers
 
             _connection.ConnectionShutdown += (sender, ea) => ShutdownEvent?.Invoke(sender, ea);
 
-            EventingBasicConsumer _consumer = new EventingBasicConsumer(_channel);
+            var _consumer = new EventingBasicConsumer(_channel);
             _consumer.Received += (_, ea) =>
             {
                 string json = Encoding.UTF8.GetString(ea.Body.ToArray());
@@ -116,7 +116,7 @@ namespace VconClient.Providers
 
         public void Send(string json)
         {
-            ParsingResult parsingResult = _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage);
+            var parsingResult = _jsonToObjectConverter.TryParseJson(json, out IVconMessage vconMessage);
 
             if (parsingResult == ParsingResult.ValidVconMessage)
             {
