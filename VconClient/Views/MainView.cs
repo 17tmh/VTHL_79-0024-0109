@@ -62,19 +62,10 @@ namespace VconClient.Views
         public void ReceiveDataBoxAppendThreadSafe(string s) => receiveDataBox.AppendThreadSafe(s, false);
         public void ReceiveDataBoxClearThreadSafe() => receiveDataBox.ClearThreadSafe(false);
 
-
         public void SetConnectDisconnectButtonsEnable(bool connectButtonEnable, bool disconnectButtonEnable)
         {
-            if (connectButton.InvokeRequired)
-            {
-                connectButton.Invoke(new Action<bool, bool>(SetConnectDisconnectButtonsEnable), connectButtonEnable, disconnectButtonEnable);
-            }
-            else
-            {
-                connectButton.Enabled = connectButtonEnable;
-                disconnectButton.Enabled = disconnectButtonEnable;
-                sendButton.Enabled = disconnectButton.Enabled;
-            }
+            connectButton.SetEnablePropertyThreadSafe(connectButtonEnable, false);
+            disconnectButton.SetEnablePropertyThreadSafe(disconnectButtonEnable, false);
         }
     }
 }
