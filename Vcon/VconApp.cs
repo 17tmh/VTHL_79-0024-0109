@@ -33,8 +33,6 @@ namespace Vcon
 
         private UInt32 _delayInMs;
 
-        private string _logDir;
-
         public VconApp(IVconRmqProvider rmqConnectionProvider, IUdpTransferHandler udpTransferHandler)
         {
             _rmqConnectionProvider = rmqConnectionProvider;
@@ -101,7 +99,7 @@ namespace Vcon
 
             PrintWelcomeMessage();
 
-            Log.Information($"Log directory for TMF file set to: {_logDir}");
+            Log.Information($"Log directory for TMF file set to: {logDir}");
 
             try
             {

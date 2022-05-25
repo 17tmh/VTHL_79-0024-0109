@@ -1,1 +1,1 @@
-docker run --rm --name vcon_container vcon_image
+docker run --rm --name vcon_container vcon_image /VconMeasurements
