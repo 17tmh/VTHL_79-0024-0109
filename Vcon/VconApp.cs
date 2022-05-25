@@ -43,19 +43,6 @@ namespace Vcon
             _eventQueue = new SortedList<Int64, IVconEvent>();
             _subscriptionHandler = new Dictionary<string, SubscriptionManager>();
             _measurementHandler = new Dictionary<string, MeasurementManager>();
-
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                _logDir = "c:/Users/haschkt/VconMeasurements";
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            {
-                _logDir = "/VconMeasurements";
-            }
-            else
-            {
-                Debug.Assert(false);
-            }
         }
 
         private List<string> GetAllSubscriptionIds()
@@ -107,12 +94,14 @@ namespace Vcon
             return tempList;
         }
 
-        public void Init()
+        public void Init(string logDir)
         {
             TcTmfConstants.WriteTmfComponentName("VCON");
-            TcTmfConstants.WriteTmfLoggingFolder(_logDir);
+            TcTmfConstants.WriteTmfLoggingFolder(logDir);
 
             PrintWelcomeMessage();
+
+            Log.Information($"Log directory for TMF file set to: {_logDir}");
 
             try
             {

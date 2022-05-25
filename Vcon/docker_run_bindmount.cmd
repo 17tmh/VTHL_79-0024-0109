@@ -1,1 +1,1 @@
-docker run --rm --name vcon_container --mount type=bind,source=c:/Users/haschkt/VconMeasurements,target=/VconMeasurements vcon_image
+docker run --rm --name vcon_container --mount type=bind,source=c:/Users/haschkt/VconMeasurements,target=/VconMeasurements vcon_image /VconMeasurements

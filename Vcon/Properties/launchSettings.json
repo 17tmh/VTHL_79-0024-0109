@@ -2,6 +2,7 @@
   "profiles": {
     "Vcon": {
       "commandName": "Project",
+      "commandLineArgs": "c:/Users/haschkt/VconMeasurements",
       "environmentVariables": {
         "TRUMPF_MESSAGE_BUS_HMI_HOST": "host.docker.internal"
       }

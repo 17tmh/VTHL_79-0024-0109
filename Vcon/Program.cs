@@ -27,7 +27,7 @@ namespace Vcon
                 {
                     try
                     {
-                        vconApp.Init();
+                        vconApp.Init(args[0]);
                         vconApp.Run();
                     }
                     catch (Exception ex)

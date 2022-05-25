@@ -2,7 +2,7 @@
 {
     public interface IVconApp : IDisposable
     {
-        void Init();
+        void Init(string logDir);
         void Run();
     }
 }
