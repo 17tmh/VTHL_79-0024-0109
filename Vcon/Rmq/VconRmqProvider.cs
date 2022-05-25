@@ -39,9 +39,8 @@ namespace Vcon.Rmq
 
         public void Connect()
         {
-            // TODO: For now use these hard coded credential. They must be configurable in production version!
+            // Works on Windows because Docker Desktop makes entries to Windows hosts file.
             //HostName = "host.docker.internal"; // For Docker _and_ for Windows
-                                                 // Works on Windows because Docker Desktop makes entries to Windows hosts file.
 
             HostName = Environment.GetEnvironmentVariable("TRUMPF_MESSAGE_BUS_HMI_HOST");
             UserName = "vcon_user";
