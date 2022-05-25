@@ -15,7 +15,7 @@ namespace VconClient.Views
         public RmqCredentialsView()
         {
             InitializeComponent();
-            Icon = Resources.voith_logo_icon;
+            //Icon = Resources.voith_logo_icon;
 
             connectButton.Click += (_, _) =>
             {

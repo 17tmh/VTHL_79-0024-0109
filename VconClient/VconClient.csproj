@@ -4,7 +4,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net6.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
-	  <ApplicationIcon>pics\voith_logo_icon.ico</ApplicationIcon>
+	  <ApplicationIcon>Properties\voith_logo_icon.ico</ApplicationIcon>
 	  <ImplicitUsings>enable</ImplicitUsings>
 	  <IsPackable>false</IsPackable>
 
@@ -16,12 +16,17 @@
 	  <VersionPrefix>1.0.0</VersionPrefix>
 	  <!--Remove or comment out VersionSuffix for release.-->
 	  <VersionSuffix>dev+$(BuildTimestamp)</VersionSuffix>
+
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="Models\**" />
     <EmbeddedResource Remove="Models\**" />
     <None Remove="Models\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Properties\voith_logo_icon.ico" />
   </ItemGroup>
 
   <ItemGroup>

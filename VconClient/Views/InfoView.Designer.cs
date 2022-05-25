@@ -66,6 +66,7 @@ namespace VconClient.Views
             // 
             // _infoTextBox
             // 
+            this._infoTextBox.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this._infoTextBox.Location = new System.Drawing.Point(12, 77);
             this._infoTextBox.Multiline = true;
             this._infoTextBox.Name = "_infoTextBox";
