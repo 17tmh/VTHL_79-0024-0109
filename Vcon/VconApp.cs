@@ -46,11 +46,11 @@ namespace Vcon
 
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
-                _logDir = @"c:\Users\haschkt\VconMeasurements\";
+                _logDir = "c:/Users/haschkt/VconMeasurements";
             }
             else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
             {
-                _logDir = @"/VconMeasurements/";
+                _logDir = "/VconMeasurements";
             }
             else
             {
@@ -550,9 +550,6 @@ namespace Vcon
                                     }
                                 });
                             }
-                            //MeasurementDataAsync clonedMeasurementDataAsync2 = (MeasurementDataAsync)clonedMeasurementDataAsync.Clone();
-                            string fileName = _logDir + $"{measurementOverVconEvent.MyManager.MeasurementId}_{DateTime.Now.ToFileTime()}.txt";
-                            File.WriteAllText(fileName, DateTime.Now.ToString());
 
                             VconTmfLogger.WriteTmfFile(measurementDataAsync);
 

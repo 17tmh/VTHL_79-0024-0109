@@ -119,10 +119,10 @@ namespace Vcon
 
         public static void WriteTmfFile(MeasurementDataAsync measurementDataAsync)
         {
-            VconTmfLogger myLogger = new VconTmfLogger(measurementDataAsync.MeasurementId, measurementDataAsync.Timestamp);
+            var myLogger = new VconTmfLogger(measurementDataAsync.MeasurementId, measurementDataAsync.Timestamp);
 
-            Log.Information($"{TcTmfConstants.TMF_LOGGING_DIRECTORY_PATH}");
-            Log.Information($"{myLogger.GetLogger().GetFullPath()}");
+            Log.Information($"Writing TMF log file:");
+            Log.Information($"{myLogger.GetLogger().GetFullPath().BackwardToForwardSlash()}");
 
             myLogger.WriteMeasurementInfo(measurementDataAsync.Timestamp,
                                           measurementDataAsync.Header.Provider,
@@ -141,8 +141,6 @@ namespace Vcon
                                                   item.Timestamp);
             }
 
-            Log.Information("Done1");
-
             foreach (var item in measurementDataAsync.BitDataList)
             {
                 myLogger.WriteBitDataListEntry(measurementDataAsync.Timestamp,
@@ -156,8 +154,6 @@ namespace Vcon
                                                item.BitAccess.ReadResult,
                                                item.Timestamp);
             }
-
-            Log.Information("Done2");
         }
     }
 }

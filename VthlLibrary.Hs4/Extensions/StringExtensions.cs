@@ -102,5 +102,7 @@ namespace VthlLibrary.Hs4.Extensions
         }
 
         private static string GetWhitespaceString(uint length) => new string(' ', (int)length);
+
+        public static string BackwardToForwardSlash(this string s) => s.Replace(@"\", "/");
     }
 }
