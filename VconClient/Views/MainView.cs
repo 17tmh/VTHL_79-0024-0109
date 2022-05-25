@@ -1,6 +1,5 @@
 ﻿using VconClient.Properties;
 using VconClient.UiUtils;
-using VthlLibrary.Vcon;
 
 namespace VconClient.Views
 {

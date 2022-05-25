@@ -1,6 +1,4 @@
-﻿using VthlLibrary.Vcon;
-
-namespace VconClient.Views
+﻿namespace VconClient.Views
 {
     public interface IMainView
     {
