@@ -10,7 +10,7 @@ ENV VCONLISTENER_PASS vconlistener_pw
 
 ENV RABBITMQ_PID_FILE /var/lib/rabbitmq/mnesia/rabbitmq.pid
 
-ADD rabbitmq_init.sh /rabbitmq_init.sh
+ADD StartScript/rabbitmq_init.sh /rabbitmq_init.sh
 RUN chmod +x /rabbitmq_init.sh
 
 ENTRYPOINT [ "/rabbitmq_init.sh" ]

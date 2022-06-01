@@ -1,1 +1,0 @@
-docker build -t messagebus_image -f Dockerfile .
