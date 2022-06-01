@@ -55,6 +55,7 @@ namespace VthlLibrary.Vcon
             _deserialize = typeof(JsonSerializer).GetMethod("Deserialize", 1, new Type[] { typeof(string), typeof(JsonSerializerOptions) });
         }
 
+        // TODO: Use the C# dynamic keyword (in combination with exception handling) to streamline the use of refelction here!
 
         public ParsingResult TryParseJson<T>(string json, out T output) where T : IVconMessage
         {
