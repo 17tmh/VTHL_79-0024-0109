@@ -2,7 +2,6 @@
 using System.Net;
 using System.Net.Sockets;
 using VthlLibrary.Hs4;
-using VthlLibrary.Hs4.Extensions;
 using VthlLibrary.Vcon;
 using VthlLibrary.Vcon.Messages.Nested;
 
@@ -10,39 +9,26 @@ namespace Vcon.Udp
 {
     public class UdpTransferHandler : IUdpTransferHandler, IDisposable
     {
-        private Socket _udpSocket;
+        private UdpClient _udpClient;
         private EtherHlPacket _sendPacket;
-        private byte[] _receiveBuffer = new byte[128];
 
-        // IP address and port of HS4-T-A-NEO cannot be changed.
-        // Use a dongle with suitable IP address (like 172.29.108.1) to reach HS4-T-A-NEO
-        public IPAddress Hs4TANeoIp { get; } = IPAddress.Parse("172.29.108.41");
-        public int Hs4TANeoPort { get; } = 0xC000;
-        public IPAddress VconIp { get; private set; }
-        public int VconPort { get; private set; }
-
-        public UInt32 SocketExceptionCounter { get; private set; }
-
-
+        public IPEndPoint VconEndpoint { get; private set; }
+        public int SocketExceptionCounter { get; private set; }
 
         public UdpTransferHandler()
         {
-            _udpSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-            _udpSocket.ReceiveTimeout = 500;
+            _udpClient = new();
+            _udpClient.Client.ReceiveTimeout = 500;
         }
 
         public void Init()
         {
             try
             {
-                IPEndPoint remoteEndpoint = new IPEndPoint(Hs4TANeoIp, Hs4TANeoPort);
-                _udpSocket.Connect(remoteEndpoint);
-                IPEndPoint localEndPoint = _udpSocket.LocalEndPoint as IPEndPoint;
+                _udpClient.Connect(Hs4Udp.Endpoint);
+                VconEndpoint = _udpClient.Client.LocalEndPoint as IPEndPoint;
 
-                VconIp = localEndPoint.Address;
-                VconPort = localEndPoint.Port;
-
-                _sendPacket = new EtherHlPacket(EtherHlPacket.MessageType.CanFramesRequest, VconIp, Hs4TANeoIp);
+                _sendPacket = new EtherHlPacket(EtherHlPacket.MessageType.CanFramesRequest, VconEndpoint.Address, Hs4Udp.Ip);
             }
             catch (Exception ex)
             {
@@ -65,10 +51,12 @@ namespace Vcon.Udp
                 }
 
                 _sendPacket.UpdatePacketNumberAndCrc16();
-                _udpSocket.Send(_sendPacket.ToByteArray());
+                _udpClient.Send(_sendPacket.ToByteArray());
 
-                Int32 size = _udpSocket.Receive(_receiveBuffer);
-                EtherHlPacket receivedPacket = EtherHlPacket.TryBuildFromByteArray(_receiveBuffer.SubArray(0, size));
+                var hs4Ep = new IPEndPoint(Hs4Udp.Ip, Hs4Udp.Port);
+                byte[] data = _udpClient.Receive(ref hs4Ep);
+
+                EtherHlPacket receivedPacket = EtherHlPacket.TryBuildFromByteArray(data);
 
                 if (receivedPacket is null || receivedPacket.IsPossibleRxPacketTo(_sendPacket) == false)
                 {
@@ -161,8 +149,8 @@ namespace Vcon.Udp
 
         public void Dispose()
         {
-            _udpSocket.Close();
-            _udpSocket.Dispose();
+            _udpClient.Close();
+            _udpClient.Dispose();
         }
     }
 }

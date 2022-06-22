@@ -104,8 +104,7 @@ namespace Vcon
                 // UDP
                 Log.Information("UDP: Setting up communication.");
                 _udpTransferHandler.Init();
-                Log.Information($"UDP: Local endpoint IP address is {_udpTransferHandler.VconIp}.");
-                Log.Information($"UDP: Local endpoint port number is {_udpTransferHandler.VconPort}.");
+                Log.Information($"UDP: Local endpoint is {_udpTransferHandler.VconEndpoint}.");
                 // RMQ
                 Log.Information("RMQ: Connecting to RabbitQM / MessageBus.");
                 _rmqConnectionProvider.Connect();
