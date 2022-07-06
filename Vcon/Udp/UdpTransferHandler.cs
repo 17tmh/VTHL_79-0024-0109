@@ -25,6 +25,9 @@ namespace Vcon.Udp
         {
             try
             {
+                // From:
+                // https://docs.microsoft.com/en-us/dotnet/api/system.net.sockets.udpclient.receive?view=net-6.0
+                // If you specify a default remote host in the Connect method, the Receive method will accept datagrams from that host only. All other datagrams will be discarded.
                 _udpClient.Connect(Hs4Udp.Endpoint);
                 VconEndpoint = _udpClient.Client.LocalEndPoint as IPEndPoint;
 
@@ -53,8 +56,8 @@ namespace Vcon.Udp
                 _sendPacket.UpdatePacketNumberAndCrc16();
                 _udpClient.Send(_sendPacket.ToByteArray());
 
-                var hs4Ep = new IPEndPoint(Hs4Udp.Ip, Hs4Udp.Port);
-                byte[] data = _udpClient.Receive(ref hs4Ep);
+                var remoteIpEndPoint = new IPEndPoint(IPAddress.Any, 0);
+                byte[] data = _udpClient.Receive(ref remoteIpEndPoint);
 
                 EtherHlPacket receivedPacket = EtherHlPacket.TryBuildFromByteArray(data);
 
