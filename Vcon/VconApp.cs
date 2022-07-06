@@ -1,5 +1,4 @@
 ﻿using ProfiConfig.Utils;
-using RabbitMQ.Client.Exceptions;
 using Serilog;
 using System.Diagnostics;
 using System.Reflection;
@@ -99,29 +98,16 @@ namespace Vcon
 
             Log.Information($"Log directory for TMF file set to: {logDir}");
 
-            try
-            {
-                // UDP
-                Log.Information("UDP: Setting up communication.");
-                _udpTransferHandler.Init();
-                Log.Information($"UDP: Local endpoint is {_udpTransferHandler.VconEndpoint}.");
-                // RMQ
-                Log.Information("RMQ: Connecting to RabbitQM / MessageBus.");
-                _rmqConnectionProvider.Connect();
-                Log.Information($"RMQ: Connection established. Declared queue \"{VconBase.VconQueueName}\" with bindings.");
-                SubscribeToEvents();
-                Log.Information($"VCON initialization done. VCON is ready.");
-            }
-            catch (BrokerUnreachableException ex)
-            {
-                Log.Error($"RMQ: Error occurred while connecting:");
-                Log.Error(ex.Message);
-                Environment.Exit(0);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            // UDP
+            Log.Information("UDP: Setting up communication.");
+            _udpTransferHandler.Init();
+            Log.Information($"UDP: Local endpoint is {_udpTransferHandler.VconEndpoint}.");
+            // RMQ
+            Log.Information("RMQ: Connecting to RabbitQM / MessageBus.");
+            _rmqConnectionProvider.Connect();
+            Log.Information($"RMQ: Connection established. Declared queue \"{VconBase.VconQueueName}\" with bindings.");
+            SubscribeToEvents();
+            Log.Information($"VCON initialization done. VCON is ready.");
         }
 
         private void PrintWelcomeMessage()

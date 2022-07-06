@@ -18,33 +18,26 @@ namespace Vcon
             // Sync Logger
             //Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger(); // Sync Logger
 
-            var container = ContainerConfig.Configure();
-
             try
             {
-                using (var scope = container.BeginLifetimeScope())
-                using (var vconApp = scope.Resolve<IVconApp>())
-                {
-                    try
-                    {
-                        vconApp.Init(args[0]);
-                        vconApp.Run();
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error("VCON: Ending with Exception!");
-                        Log.Error(ex.ToString());
-                    }
-                }
+                using var container = ContainerConfig.Configure();
+                using var scope = container.BeginLifetimeScope();
+                using var vconApp = scope.Resolve<IVconApp>();
+
+                if (args.Length == 0)
+                    throw new Exception("Missing parameter: Path for storing TMF files.");
+                if (args.Length > 1)
+                    throw new Exception("Too many parameters.");
+
+                vconApp.Init(args[0]);
+                vconApp.Run();
             }
             catch (Exception ex)
             {
-                Log.Error("VCON: Ending with Exception in constructor!");
-                Log.Error(ex.ToString());
+                Log.Error($"VCON: Ending with Exception!");
+                Log.Error($"VCON: {ex.Message}");
+                Thread.Sleep(500); // Wait for async logging
             }
-
-            Thread.Sleep(500); // Wait for async logging
-            Environment.Exit(0);
         }
     }
 }
