@@ -1,1 +1,0 @@
-docker run --rm --name vcon_container -v c:/Users/haschkt/VconMeasurements:/VconMeasurements vcon_image /VconMeasurements

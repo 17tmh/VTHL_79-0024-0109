@@ -1,1 +1,1 @@
-docker run --rm --name vcon_container vcon_image /VconMeasurements
+docker run --rm --name vcon_container -e TRUMPF_MESSAGE_BUS_HMI_HOST=host.docker.internal -v c:/Users/haschkt/VconMeasurements:/VconMeasurements vcon_image /VconMeasurements
