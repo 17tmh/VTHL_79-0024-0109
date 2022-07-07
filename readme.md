@@ -16,7 +16,7 @@
 - Proper exception handling!!!
 - A lot more...
 
-# Open-source licenses
+## Open-source licenses
 
 - NuGet packages
   - Autofac 6.2.0 (MIT License)
