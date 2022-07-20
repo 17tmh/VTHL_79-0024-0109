@@ -20,6 +20,7 @@ namespace VthlLibrary.Hs4
     {
         /// <summary>
         /// Algorithm: CRC-16/XMODEM
+		/// Online: https://crccalc.com/
         /// </summary>
         public static ushort CRC16Calculation(byte[] Data, int Length)
         {
@@ -69,6 +70,11 @@ namespace VthlLibrary.Hs4
             0x6e17, 0x7e36, 0x4e55, 0x5e74, 0x2e93, 0x3eb2, 0x0ed1, 0x1ef0
         };
 
+
+        /// <summary>
+        /// Algorithm: CRC-32 (same as 7-Zip -> CRC SHA -> CRC-32)
+		/// Online: https://crccalc.com/
+        /// </summary>
         public static uint CRC32Calculation(byte[] Data)
         {
             uint crc = 0;
