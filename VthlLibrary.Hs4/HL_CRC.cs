@@ -20,7 +20,10 @@ namespace VthlLibrary.Hs4
     {
         /// <summary>
         /// Algorithm: CRC-16/XMODEM
+        /// Poly        Init        RefIn RefOut XorOut
+        /// 0x1021      0x0000      false false  0x0000
 		/// Online: https://crccalc.com/
+        /// Test: "123456789" -> 0x31C3
         /// </summary>
         public static ushort CRC16Calculation(byte[] Data, int Length)
         {
@@ -28,13 +31,13 @@ namespace VthlLibrary.Hs4
 
             for (int i = 0; i < Length; i++)
             {
-                calc = (ushort)((calc << 8) ^ CRC16Tab[(calc >> 8) ^ (Data[i] & 0xff)]);
+                calc = (ushort)((calc << 8) ^ Crc16Lookup[(calc >> 8) ^ (Data[i] & 0xff)]);
             }
 
-            return (ushort)(calc);
+            return (ushort)calc;
         }
 
-        static readonly ushort[] CRC16Tab = new ushort[]
+        static readonly ushort[] Crc16Lookup = new ushort[]
         {
             0x0000, 0x1021, 0x2042, 0x3063, 0x4084, 0x50a5, 0x60c6, 0x70e7,
             0x8108, 0x9129, 0xa14a, 0xb16b, 0xc18c, 0xd1ad, 0xe1ce, 0xf1ef,
@@ -73,26 +76,24 @@ namespace VthlLibrary.Hs4
 
         /// <summary>
         /// Algorithm: CRC-32 (same as 7-Zip -> CRC SHA -> CRC-32)
+        /// Poly        Init        RefIn RefOut XorOut
+        /// 0x04C11DB7  0xFFFFFFFF  true  true   0xFFFFFFFF
 		/// Online: https://crccalc.com/
+        /// Test: "123456789" -> 0xCBF43926
         /// </summary>
-        public static uint CRC32Calculation(byte[] Data)
+        public static uint CRC32Calculation(byte[] Data, int Length)
         {
-            uint crc = 0;
-            uint s0 = 0;
+            uint crc = 0xFFFFFFFF;
 
-            crc = ~s0;
-
-            for (int i = 0; i < Data.Length; i++)
+            for (int i = 0; i < Length; i++)
             {
-                crc = CRC32Tab[((crc) ^ (Data[i])) & 0xff] ^ ((crc) >> 8);
+                crc = Crc32Lookup[((crc) ^ (Data[i])) & 0xff] ^ ((crc) >> 8);
             }
 
-            crc = ~crc;
-
-            return crc;
+            return crc ^ 0xFFFFFFFF;
         }
 
-        private static readonly uint[] CRC32Tab = new uint[]
+        private static readonly uint[] Crc32Lookup = new uint[]
         {
             0x00000000, 0x77073096, 0xee0e612c, 0x990951ba, 0x076dc419, 0x706af48f,
             0xe963a535, 0x9e6495a3, 0x0edb8832, 0x79dcb8a4, 0xe0d5e91e, 0x97d2d988,

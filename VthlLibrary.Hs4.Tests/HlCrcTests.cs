@@ -33,12 +33,8 @@ namespace VthlLibrary.Hs4
         public void ShouldReturnExpectedCrc32(string input, UInt32 expected)
         {
             var inputAsBytes = Encoding.ASCII.GetBytes(input);
-            var result = HL_CRC.CRC32Calculation(inputAsBytes);
+            var result = HL_CRC.CRC32Calculation(inputAsBytes, inputAsBytes.Length);
             Assert.That(result, Is.EqualTo(expected));
         }
-
-        private string UInt16ToFourDigitHex(UInt16 value) => value.ToString("X4");
-        private string UInt32ToEightDigitHex(UInt32 value) => value.ToString("X8");
-
     }
 }
