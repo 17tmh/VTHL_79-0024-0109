@@ -1,6 +1,4 @@
-﻿using VconClient.Properties;
-
-namespace VconClient.Views
+﻿namespace VconClient.Views
 {
     public partial class RmqCredentialsView : Form, IRmqCredentialsView
     {
