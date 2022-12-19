@@ -1,5 +1,11 @@
 # VCON
 
+## 2022-12-19
+
+- Tested VCON with P0235 based on the same hardware as HS4-TC-NEO (Firmware = ???)
+- P0235 is able to handle one req-res cycle per 1ms
+- That is faster than HS4-TC-NEO, which (as far as I remember) took about 3ms for a req-res cycle 
+
 ## 2022-05-30 Testing on real machine
 
 - Export docker image as tar-file: `docker save --output vcon_image.tar vcon_image`
