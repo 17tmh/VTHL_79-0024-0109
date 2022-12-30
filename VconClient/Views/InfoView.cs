@@ -16,13 +16,9 @@ namespace VconClient.Views
 
         public void ShowUp()
         {
-            //string ProductName = Common.Properties.Resources.ProductName;
-            //string HlelNumber = Common.Properties.Resources.ProductHlelNumber;
-            //string SupportInfo = Common.Properties.Resources.ProductSupportInfo;
-
-            string ProductName = "???";
-            string HlelNumber = "???";
-            string SupportInfo = "???";
+            string ProductName = "VCON Test Client";
+            string HlelNumber = Common.Properties.Resources.ProductHlelNumber;
+            string SupportInfo = Common.Properties.Resources.ProductSupportInfo;
 
             Misc.GetAssemblyMetadata(typeof(MainView), out string UiName,
                                                        out string UiInformationalVersion,
