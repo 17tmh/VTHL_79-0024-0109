@@ -34,6 +34,11 @@ namespace VconClient.Views
                                                            out string VconLibAuthors,
                                                            out string VconLibCopyright);
 
+            Common.Misc.GetAssemblyMetadata(typeof(Common.Misc), out string CommonLibName,
+                                               out string CommonLibInformationalVersion,
+                                               out string CommonLibAuthors,
+                                               out string CommonLibCopyright);
+
             _infoTextBox.Text = $"Product Name: {ProductName}\r\n" +
                                 $"Product HL-EL-Number: {HlelNumber}\r\n" +
                                 $"Contact {SupportInfo} for support.\r\n" +
@@ -55,7 +60,12 @@ namespace VconClient.Views
                                 $"{VconLibName}\r\n" +
                                 $"Version: {VconLibInformationalVersion}\r\n" +
                                 $"{VconLibAuthors}\r\n" +
-                                $"{VconLibCopyright}";
+                                $"{VconLibCopyright}\r\n" +
+                                $"\r\n" +
+                                $"{CommonLibName}\r\n" +
+                                $"Version: {CommonLibInformationalVersion}\r\n" +
+                                $"{CommonLibAuthors}\r\n" +
+                                $"{CommonLibCopyright}";
 
             ShowDialog();
         }

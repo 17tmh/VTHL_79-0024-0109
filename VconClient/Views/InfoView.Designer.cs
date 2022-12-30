@@ -38,7 +38,7 @@ namespace VconClient.Views
             // 
             // closeButton
             // 
-            this.closeButton.Location = new System.Drawing.Point(51, 469);
+            this.closeButton.Location = new System.Drawing.Point(51, 546);
             this.closeButton.Name = "closeButton";
             this.closeButton.Size = new System.Drawing.Size(247, 23);
             this.closeButton.TabIndex = 4;
@@ -57,7 +57,7 @@ namespace VconClient.Views
             // 
             // _copyButton
             // 
-            this._copyButton.Location = new System.Drawing.Point(51, 440);
+            this._copyButton.Location = new System.Drawing.Point(51, 517);
             this._copyButton.Name = "_copyButton";
             this._copyButton.Size = new System.Drawing.Size(247, 23);
             this._copyButton.TabIndex = 6;
@@ -71,7 +71,7 @@ namespace VconClient.Views
             this._infoTextBox.Multiline = true;
             this._infoTextBox.Name = "_infoTextBox";
             this._infoTextBox.ReadOnly = true;
-            this._infoTextBox.Size = new System.Drawing.Size(320, 357);
+            this._infoTextBox.Size = new System.Drawing.Size(320, 419);
             this._infoTextBox.TabIndex = 7;
             this._infoTextBox.Text = "{{info text}}";
             // 
@@ -79,7 +79,7 @@ namespace VconClient.Views
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(344, 504);
+            this.ClientSize = new System.Drawing.Size(344, 581);
             this.ControlBox = false;
             this.Controls.Add(this._infoTextBox);
             this.Controls.Add(this._copyButton);
