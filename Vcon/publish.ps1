@@ -1,10 +1,10 @@
 $PublishFolder = "bin/publish"
 
+Write-Output "--- Removing folder $PublishFolder ---"
 Remove-Item -Recurse -Force $PublishFolder 2> $null # Folder may not exist yet
-Write-Output "--- Removed folder $PublishFolder ---"
 Start-Sleep -Seconds 1
 
-Write-Output "--- Start build ---"
+Write-Output "--- Starting build ---"
 Start-Sleep -Seconds 1
 dotnet publish --output bin/publish --configuration Release
 
@@ -43,5 +43,12 @@ $VersionFile += "VthlLibraryVconFullVersion = $VthlLibraryVconFullVersion"
 
 Write-Output $VersionFile > "$PublishFolder/ReleaseVersion_$VconFullVersion.txt"
 
-Write-Output "---  Done! Closing ... ---"
+Write-Output "---  Building Docker image: vcon_image ---"
+docker image rm vcon_image
+docker build -t vcon_image -f Dockerfile .
+
+Write-Output "---  Saving Docker image: bin/publish/vcon_image.tar ---"
+docker save --output bin/publish/vcon_image.tar vcon_image
+
+Write-Output "---  Done! ---"
 Start-Sleep -Seconds 1

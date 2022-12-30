@@ -1,1 +1,0 @@
-docker build -t vcon_image -f Dockerfile .
