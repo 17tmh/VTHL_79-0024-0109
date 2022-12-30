@@ -1,1 +1,0 @@
-dotnet publish --output bin/publish --configuration Release
