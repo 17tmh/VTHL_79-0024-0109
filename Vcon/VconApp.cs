@@ -130,6 +130,11 @@ namespace Vcon
                                                            out string VconLibAuthors,
                                                            out string VconLibCopyright);
 
+            Common.Misc.GetAssemblyMetadata(typeof(Common.Misc), out string CommonLibName,
+                                               out string CommonLibInformationalVersion,
+                                               out string CommonLibAuthors,
+                                               out string CommonLibCopyright);
+
             Log.Information($"Product Name: {ProductName}");
             Log.Information($"Product HL-EL-Number: {HlelNumber}");
             Log.Information($"Contact {SupportInfo} for support.");
@@ -152,6 +157,11 @@ namespace Vcon
             Log.Information($"Version: {VconLibInformationalVersion}");
             Log.Information($"{VconLibAuthors}");
             Log.Information($"{VconLibCopyright}");
+            Log.Information($"");
+            Log.Information($"{CommonLibName}");
+            Log.Information($"Version: {CommonLibInformationalVersion}");
+            Log.Information($"{CommonLibAuthors}");
+            Log.Information($"{CommonLibCopyright}");
             Log.Information($"");
             Log.Information($"####################################");
             Log.Information($"");
