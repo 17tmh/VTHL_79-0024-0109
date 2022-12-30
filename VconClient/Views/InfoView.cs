@@ -1,5 +1,4 @@
-﻿using ProfiConfig.Utils;
-using VthlLibrary.Hs4;
+﻿using VthlLibrary.Hs4;
 using VthlLibrary.Vcon;
 
 namespace VconClient.Views
@@ -20,17 +19,17 @@ namespace VconClient.Views
             string HlelNumber = Common.Properties.Resources.ProductHlelNumber;
             string SupportInfo = Common.Properties.Resources.ProductSupportInfo;
 
-            Misc.GetAssemblyMetadata(typeof(MainView), out string UiName,
+            Common.Misc.GetAssemblyMetadata(typeof(MainView), out string UiName,
                                                        out string UiInformationalVersion,
                                                        out string UiAuthors,
                                                        out string UiCopyright);
 
-            Misc.GetAssemblyMetadata(typeof(ObjDirFrame), out string Hs4LibName,
+            Common.Misc.GetAssemblyMetadata(typeof(ObjDirFrame), out string Hs4LibName,
                                                           out string Hs4LibInformationalVersion,
                                                           out string Hs4LibAuthors,
                                                           out string Hs4LibCopyright);
 
-            Misc.GetAssemblyMetadata(typeof(IVconMessage), out string VconLibName,
+            Common.Misc.GetAssemblyMetadata(typeof(IVconMessage), out string VconLibName,
                                                            out string VconLibInformationalVersion,
                                                            out string VconLibAuthors,
                                                            out string VconLibCopyright);

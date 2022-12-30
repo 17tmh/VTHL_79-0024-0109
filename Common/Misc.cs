@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 
-namespace ProfiConfig.Utils
+namespace Common
 {
     public static class Misc
     {

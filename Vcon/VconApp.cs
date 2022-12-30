@@ -1,5 +1,4 @@
-﻿using ProfiConfig.Utils;
-using Serilog;
+﻿using Serilog;
 using System.Diagnostics;
 using System.Reflection;
 using TmfLogging;
@@ -112,21 +111,21 @@ namespace Vcon
 
         private void PrintWelcomeMessage()
         {
-            string ProductName = "???";
-            string HlelNumber = "???";
-            string SupportInfo = "???";
+            string ProductName = "VCON";
+            string HlelNumber = Common.Properties.Resources.ProductHlelNumber;
+            string SupportInfo = Common.Properties.Resources.ProductSupportInfo;
 
-            Misc.GetAssemblyMetadata(typeof(VconApp), out string ExeName,
+            Common.Misc.GetAssemblyMetadata(typeof(VconApp), out string ExeName,
                                                       out string ExeInformationalVersion,
                                                       out string ExeAuthors,
                                                       out string ExeCopyright);
 
-            Misc.GetAssemblyMetadata(typeof(ObjDirFrame), out string Hs4LibName,
+            Common.Misc.GetAssemblyMetadata(typeof(ObjDirFrame), out string Hs4LibName,
                                                           out string Hs4LibInformationalVersion,
                                                           out string Hs4LibAuthors,
                                                           out string Hs4LibCopyright);
 
-            Misc.GetAssemblyMetadata(typeof(IVconMessage), out string VconLibName,
+            Common.Misc.GetAssemblyMetadata(typeof(IVconMessage), out string VconLibName,
                                                            out string VconLibInformationalVersion,
                                                            out string VconLibAuthors,
                                                            out string VconLibCopyright);
