@@ -61,24 +61,6 @@ namespace VconClient.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tobias.Haschke@Voith.com.
-        /// </summary>
-        internal static string Authors {
-            get {
-                return ResourceManager.GetString("Authors", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 79-0024-0110-00.
-        /// </summary>
-        internal static string HlelNumber {
-            get {
-                return ResourceManager.GetString("HlelNumber", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
         internal static System.Drawing.Bitmap voith_logo {
