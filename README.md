@@ -43,7 +43,7 @@ Tech Stack:
   - Starting VCON
     - VCON expects *exactly one* command line argument, namely the path for storing measurement files (tmf)
     - VCON expects that the environment variable `TRUMPF_MESSAGE_BUS_HMI_HOST` is set to the RabbitMQ host name
-    - Example from docker dev environment: `docker run --rm --name vcon_container -e TRUMPF_MESSAGE_BUS_HMI_HOST=host.docker.internal -v c:/Users/haschkt/VconMeasurements:/VconMeasurements vcon_image /VconMeasurements`
+    - Example from docker dev environment (docker-desktop): `docker run --rm --name vcon_container -e TRUMPF_MESSAGE_BUS_HMI_HOST=host.docker.internal -v c:/Users/haschkt/VconMeasurements:/VconMeasurements vcon_image /VconMeasurements`
   - VCON expects that the HS4 controller (external hardware) is reachable under ip address `172.29.108.41`
 
 ## Open-source licenses
