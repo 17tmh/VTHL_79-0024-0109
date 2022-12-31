@@ -1,5 +1,4 @@
-﻿using VconClient.Properties;
-using VconClient.UiUtils;
+﻿using VconClient.UiUtils;
 
 namespace VconClient.Views
 {
@@ -27,7 +26,7 @@ namespace VconClient.Views
         public MainView()
         {
             InitializeComponent();
-            Icon = Resources.voith_logo_icon;
+            //Icon = Resources.voith_logo_icon;
 
             Shown += (_, _) => SetConnectDisconnectButtonsEnable(true, false);
 

@@ -1,5 +1,4 @@
-﻿using VconListener.Properties;
-using VthlLibrary.Vcon;
+﻿using VthlLibrary.Vcon;
 
 namespace VconClient.Views
 {
@@ -14,7 +13,7 @@ namespace VconClient.Views
 
         public void ShowUp(string hostname, string username, string password, string sessionid)
         {
-            Icon = Resources.voith_logo_icon;
+            //Icon = Resources.voith_logo_icon;
 
             hostNameTextBox.Text = hostname;
             userNameTextBox.Text = username;

@@ -1,5 +1,4 @@
-﻿using VconListener.Properties;
-using VthlLibrary.Vcon;
+﻿using VthlLibrary.Vcon;
 
 namespace VconListener
 {
@@ -17,7 +16,7 @@ namespace VconListener
 
         private void MainView_Shown(object sender, EventArgs e)
         {
-            Icon = Resources.voith_logo_icon;
+            //Icon = Resources.voith_logo_icon;
             SetButtonsEnable(true, false, false);
         }
 
