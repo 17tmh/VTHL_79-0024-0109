@@ -4,28 +4,20 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net6.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
-	  <ApplicationIcon>Properties\voith_logo_icon.ico</ApplicationIcon>
-	  <ImplicitUsings>enable</ImplicitUsings>
-	  <IsPackable>false</IsPackable>
-
-	  <Authors>J.M. Voith SE &amp; Co. KG | VTHL</Authors>
-	  <Copyright>Copyright (c) Voith 2022</Copyright>
-	  <Description>WinForms UI project for Vcon test client.</Description>
-
-	  <VersionPrefix>1.0.0</VersionPrefix>
-	  <!--Remove or comment out VersionSuffix for release.-->
-	  <VersionSuffix>dev</VersionSuffix>
-
+	<ImplicitUsings>enable</ImplicitUsings>
+	<IsPackable>false</IsPackable>
+	<Authors>J.M. Voith SE &amp; Co. KG | VTHL</Authors>
+	<Copyright>Copyright (c) Voith 2022</Copyright>
+	<Description>WinForms UI project for Vcon test client.</Description>
+	<VersionPrefix>1.0.0</VersionPrefix>
+	<!--Remove or comment out VersionSuffix for release.-->
+	<VersionSuffix>dev</VersionSuffix>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="Models\**" />
     <EmbeddedResource Remove="Models\**" />
     <None Remove="Models\**" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="Properties\voith_logo_icon.ico" />
   </ItemGroup>
 
   <ItemGroup>
