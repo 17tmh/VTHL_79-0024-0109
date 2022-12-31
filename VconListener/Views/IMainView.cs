@@ -7,7 +7,6 @@ namespace VconListener
         event EventHandler<StringInputEventArgs> AddButtonClicked;
         event EventHandler ConnectButtonClicked;
         event EventHandler DisonnectButtonClicked;
-        event EventHandler InfoButtonClicked;
 
         void ReceiveTextBoxAppend(string s);
         void ReceiveTextBoxAppendLine(string s);

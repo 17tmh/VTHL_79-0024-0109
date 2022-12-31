@@ -1,10 +1,10 @@
-﻿using VthlLibrary.Vcon;
+﻿using VconListener.Views;
+using VthlLibrary.Vcon;
 
 namespace VconListener
 {
     public partial class MainView : Form, IMainView
     {
-        public event EventHandler InfoButtonClicked;
         public event EventHandler ConnectButtonClicked;
         public event EventHandler DisonnectButtonClicked;
         public event EventHandler<StringInputEventArgs> AddButtonClicked;
@@ -37,7 +37,7 @@ namespace VconListener
 
         private void InfoButton_Click(object sender, EventArgs e)
         {
-            InfoButtonClicked?.Invoke(sender, e);
+            new InfoView().ShowDialog();
         }
 
         private void ClearButton_Click(object sender, EventArgs e)
