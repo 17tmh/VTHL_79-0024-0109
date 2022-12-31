@@ -15,15 +15,16 @@ $VthlLibraryHs4FullVersion = GetVersionFromCsproj "..\VthlLibrary.Hs4\VthlLibrar
 $VthlLibraryVconFullVersion = GetVersionFromCsproj "..\VthlLibrary.Vcon\VthlLibrary.Vcon.csproj"
 $VconFullVersion = GetVersionFromCsproj "Vcon.csproj"
 
-$VersionFile = "Main assembly (= version in file name):" + [System.Environment]::NewLine
-$VersionFile += "VconFullVersion = $VconFullVersion" + [System.Environment]::NewLine
-$VersionFile += [System.Environment]::NewLine
-$VersionFile += "Library assemblies:" + [System.Environment]::NewLine
-$VersionFile += "CommonFullVersion = $CommonFullVersion" + [System.Environment]::NewLine
-$VersionFile += "VthlLibraryHs4FullVersion = $VthlLibraryHs4FullVersion" + [System.Environment]::NewLine
-$VersionFile += "VthlLibraryVconFullVersion = $VthlLibraryVconFullVersion" 
+$VersionFile =
+"## Main assembly (= version in file name)
+- VconListenerFullVersion = ``$VconFullVersion``
 
-Write-Output $VersionFile > "$PublishFolder/ReleaseVersion_$VconFullVersion.txt"
+## Library assemblies:
+- CommonFullVersion = ``$CommonFullVersion``
+- VthlLibraryHs4FullVersion = ``$VthlLibraryHs4FullVersion``
+- VthlLibraryVconFullVersion = ``$VthlLibraryVconFullVersion``" 
+
+WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$VconFullVersion.md" $VersionFile
 
 Write-Output "---  Building Docker image: vcon_image ---"
 docker image rm vcon_image
