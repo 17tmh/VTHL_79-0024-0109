@@ -1,6 +1,6 @@
 # 79-0024-0109 VCON
 
-Tech Stack:
+## Tech Stack
 - C#
 - .NET 6
 - JSON
@@ -8,26 +8,22 @@ Tech Stack:
 - RabbitMQ
 
 ## 2022-12-19
-
 - Tested VCON with P0235 based on the same hardware as HS4-TC-NEO (Firmware = ???)
 - P0235 is able to handle one req-res cycle per 1ms
 - That is faster than HS4-TC-NEO, which (as far as I remember) took about 3ms for a req-res cycle 
 
 ## Todo
-
 - Check the `Task List` in Visual Studio to find TODOs in the code
 - Proper exception handling!!!
 - Is the *PID 1 zombie issue* a problem for us (in production mode)? 
 - A lot more...
 
 ## 2022-05-30 Testing on real machine
-
 - Import docker image as tar-file: `docker load --input vcon_image.tar`
 - Run container with `-e TRUMPF_MESSAGE_BUS_HMI_HOST=VHOST` and a arbitrary path-argument for storing tmf-files
 - Note: Due to the used virtual machine (Linux) running Docker (no use of Docker desktop as in our development environment), it was not (yet) possible to map the path (in the VM file system) to the host (in the Winin file system).
 
 ## How to use
-
 - This repo contains three components:
   - VCON 
   - VCON-Client 
@@ -47,7 +43,6 @@ Tech Stack:
   - VCON expects that the HS4 controller (external hardware) is reachable under ip address `172.29.108.41`
 
 ## Open-source licenses
-
 - NuGet packages
   - Autofac 6.2.0 (MIT License)
   - JsonSchema.Net 1.11.3 (MIT License)
