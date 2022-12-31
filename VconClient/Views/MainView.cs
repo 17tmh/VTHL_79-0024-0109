@@ -26,7 +26,7 @@ namespace VconClient.Views
         public MainView()
         {
             InitializeComponent();
-            //Icon = Resources.voith_logo_icon;
+            Icon = Properties.Resources.voith_logo_icon;
 
             Shown += (_, _) => SetConnectDisconnectButtonsEnable(true, false);
 

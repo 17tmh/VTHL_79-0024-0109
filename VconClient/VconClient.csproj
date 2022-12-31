@@ -12,12 +12,17 @@
 	<VersionPrefix>1.0.0</VersionPrefix>
 	<!--Remove or comment out VersionSuffix for release.-->
 	<VersionSuffix>dev</VersionSuffix>
+	<ApplicationIcon>Properties\voith_logo_icon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="Models\**" />
     <EmbeddedResource Remove="Models\**" />
     <None Remove="Models\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Properties\voith_logo_icon.ico" />
   </ItemGroup>
 
   <ItemGroup>

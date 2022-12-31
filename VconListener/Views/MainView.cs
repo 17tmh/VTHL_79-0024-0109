@@ -16,7 +16,7 @@ namespace VconListener
 
         private void MainView_Shown(object sender, EventArgs e)
         {
-            //Icon = Resources.voith_logo_icon;
+            Icon = Properties.Resources.voith_logo_icon;
             SetButtonsEnable(true, false, false);
         }
 
