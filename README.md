@@ -46,6 +46,7 @@
 
 - https://github.com/microsoft/containerregistry/blob/main/legal/Container-Images-Legal-Notice.md
 - https://github.com/microsoft/containerregistry/blob/main/legal/Linux-Legal-Metadata.md
+  - Write script to automatically gather the information for debian (dpkg)
 - From https://github.com/dotnet/dotnet-docker/blob/main/documentation/image-artifact-details.md
   - `docker run --rm mcr.microsoft.com/dotnet/runtime:6.0 cat ./usr/share/dotnet/LICENSE.txt > dotnet_license.txt`
   - `docker run --rm mcr.microsoft.com/dotnet/runtime:6.0 cat ./usr/share/dotnet/ThirdPartyNotices.txt > dotnet_3rdparty_license.txt`
