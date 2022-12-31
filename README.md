@@ -43,6 +43,13 @@
   - VCON expects that the HS4 controller (external hardware) is reachable under ip address `172.29.108.41`
 
 ## Open-source licenses
+
+- https://github.com/microsoft/containerregistry/blob/main/legal/Container-Images-Legal-Notice.md
+- https://github.com/microsoft/containerregistry/blob/main/legal/Linux-Legal-Metadata.md
+- From https://github.com/dotnet/dotnet-docker/blob/main/documentation/image-artifact-details.md
+  - `docker run --rm mcr.microsoft.com/dotnet/runtime:6.0 cat ./usr/share/dotnet/LICENSE.txt > dotnet_license.txt`
+  - `docker run --rm mcr.microsoft.com/dotnet/runtime:6.0 cat ./usr/share/dotnet/ThirdPartyNotices.txt > dotnet_3rdparty_license.txt`
+
 - NuGet packages
   - Autofac 6.2.0 (MIT License)
   - JsonSchema.Net 1.11.3 (MIT License)
