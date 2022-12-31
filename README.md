@@ -18,7 +18,7 @@
 - Is the *PID 1 zombie issue* a problem for us (in production mode)? 
 - A lot more...
 
-## 2022-05-30 Testing on real machine
+## 2022-05-30 Tests with Trumpf on a real machine
 - Import docker image as tar-file: `docker load --input vcon_image.tar`
 - Run container with `-e TRUMPF_MESSAGE_BUS_HMI_HOST=VHOST` and a arbitrary path-argument for storing tmf-files
 - Note: Due to the used virtual machine (Linux) running Docker (no use of Docker desktop as in our development environment), it was not (yet) possible to map the path (in the VM file system) to the host (in the Winin file system).
