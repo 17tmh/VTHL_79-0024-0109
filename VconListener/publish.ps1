@@ -1,6 +1,6 @@
-. "../publishutils.ps1" # Use Dot sourcing operator here!
+. "../publishutils.ps1"
 
-$PublishFolder = "bin/publish"
+$PublishFolder = "$PSScriptRoot/bin/publish"
 
 Remove-Item -Recurse -Force $PublishFolder 2> $null # Folder may not exist yet
 Write-Output "--- Removed folder $PublishFolder ---"
