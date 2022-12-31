@@ -17,8 +17,6 @@
 ## Todo
 
 - Check the `Task List` in Visual Studio to find TODOs in the code
-- Getting rid of the question marks "???" at startup
-- Implement proper semantic versioning (1.2.3)
 - Proper exception handling!!!
 - A lot more...
 
