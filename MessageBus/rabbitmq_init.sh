@@ -8,6 +8,16 @@
 
 echo "Starting with rabbitmq_init.sh"
 
+VOITH_VHOST=Voith.VHost
+VCON_USER=vcon_user
+VCON_PASS=vcon_pw
+VCONCLIENT_USER=vconclient_user
+VCONCLIENT_PASS=vconclient_pw
+VCONLISTENER_USER=vconlistener_user
+VCONLISTENER_PASS=vconlistener_pw
+
+RABBITMQ_PID_FILE=/var/lib/rabbitmq/mnesia/rabbitmq.pid
+
 ( rabbitmqctl wait --timeout 30 $RABBITMQ_PID_FILE ; \
 rabbitmqctl add_vhost $VOITH_VHOST
 rabbitmqctl add_user $VCON_USER $VCON_PASS ; \
