@@ -1,4 +1,6 @@
-$PublishFolder = "bin/publish"
+. "../publishutils.ps1"
+
+$PublishFolder = "$PSScriptRoot/bin/publish"
 
 Write-Output "--- Removing folder $PublishFolder ---"
 Remove-Item -Recurse -Force $PublishFolder 2> $null # Folder may not exist yet
@@ -7,26 +9,6 @@ Start-Sleep -Seconds 1
 Write-Output "--- Starting build ---"
 Start-Sleep -Seconds 1
 dotnet publish --output bin/publish --configuration Release
-
-function GetVersionFromCsproj {
-
-    param (
-        $Path
-    )
-
-    [xml]$CsprojContent = Get-Content -Path $Path
-    $VersionPrefix = $CsprojContent.Project.PropertyGroup.VersionPrefix
-    $VersionSuffix = $CsprojContent.Project.PropertyGroup.VersionSuffix
-
-    if ([string]::IsNullOrEmpty($versionSuffix)) {
-        $FullVersion = $VersionPrefix
-    }
-    else {
-        $FullVersion = $VersionPrefix + "-" + $VersionSuffix
-    }
-
-    $FullVersion
-}
 
 $CommonFullVersion = GetVersionFromCsproj "..\Common\Common.csproj"
 $VthlLibraryHs4FullVersion = GetVersionFromCsproj "..\VthlLibrary.Hs4\VthlLibrary.Hs4.csproj"
