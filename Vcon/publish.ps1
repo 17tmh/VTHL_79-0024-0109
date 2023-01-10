@@ -30,6 +30,10 @@ Write-Output "---  Building Docker image: vcon_image ---"
 docker image rm vcon_image
 docker build -t vcon_image -f Dockerfile .
 
+Write-output "---  Extracting image license information  ---"
+$licenseInfo = & docker run --rm --entrypoint python3 vcon_image /LicenseInfo/GetLicenseInformation.py
+WriteUtf8NoBom "$PublishFolder/DockerImageLicenseInfo.md" $licenseInfo 
+
 Write-Output "---  Saving Docker image: bin/publish/vcon_image.tar ---"
 docker save --output bin/publish/vcon_image.tar vcon_image
 
