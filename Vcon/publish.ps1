@@ -9,9 +9,6 @@ Remove-Item -Recurse -Force $PublishFolder 2> $null
 Write-Host "--- Starting build ---"
 dotnet publish --output bin/publish --configuration Release
 
-# $CommonFullVersion = GetVersionFromCsproj "..\Common\Common.csproj"
-# $VthlLibraryHs4FullVersion = GetVersionFromCsproj "..\VthlLibrary.Hs4\VthlLibrary.Hs4.csproj"
-# $VthlLibraryVconFullVersion = GetVersionFromCsproj "..\VthlLibrary.Vcon\VthlLibrary.Vcon.csproj"
 $MainFullVersion = GetVersionFromCsproj "Vcon.csproj"
 
 $VersionFile =
