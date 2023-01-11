@@ -32,4 +32,3 @@ foreach ($Project in GetReferencedProjects $MainProject) {
 }
 
 Write-Output "---  Done! Closing ... ---"
-Start-Sleep -Seconds 1
