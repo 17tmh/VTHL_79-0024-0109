@@ -49,6 +49,9 @@ for ($i = 0; $i -lt $files.Length; $i+=1){
     CopyLicenseFile $files[$i]
 }
 
+docker cp "$containerId`:/usr/share/dotnet/LICENSE.txt" "$PublishFolder/dotnet_LICENSE.txt" 2> $null
+docker cp "$containerId`:/usr/share/dotnet/ThirdPartyNotices.txt" "$PublishFolder/dotnet_ThirdPartyNotices.txt" 2> $null
+
 docker stop $containerId > $null
 
 Write-Host "---  Saving Docker image: bin/publish/vcon_image.tar ---"
