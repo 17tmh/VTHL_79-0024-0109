@@ -1,7 +1,6 @@
 . "../publishutils.ps1"
 
 $PublishFolder = "$PSScriptRoot/bin/publish"
-$MainProject = "Vcon.csproj"
 
 Write-Host "--- Removing (old) folder $PublishFolder ---"
 Remove-Item -Recurse -Force $PublishFolder 2> $null
@@ -9,6 +8,7 @@ Remove-Item -Recurse -Force $PublishFolder 2> $null
 Write-Host "--- Starting build ---"
 dotnet publish --output bin/publish --configuration Release
 
+$MainProject = "Vcon.csproj"
 $MainFullVersion = GetVersionFromCsproj "Vcon.csproj"
 
 $VersionFile =
@@ -18,9 +18,7 @@ $VersionFile =
 ## Versions of referenced assemblies:
 "
 
-$ReferencedProjects = GetReferencedProjects $MainProject
-foreach($Project in $ReferencedProjects)
-{
+foreach ($Project in GetReferencedProjects $MainProject) {
     $Version = GetVersionFromCsproj $Project
     $ProjectShort = $Project.split("\")[-1]
     $VersionFile = $VersionFile + "- $ProjectShort : ``$Version``" + [System.Environment]::NewLine
@@ -46,8 +44,13 @@ Copy-Item -Path "c:\Program Files\dotnet\ThirdPartyNotices.txt" -Destination $Do
 Write-Host "--- ... for nuget ---"
 $NugetDir = "$PublishFolder/openSourceInformation/nuget"
 New-Item -Path $NugetDir -ItemType "directory" > $null
-# Using https://www.nuget.org/packages/dotnet-project-licenses/2.5.0
-dotnet-project-licenses.exe -o -t -md -e -c -l Warning -f $NugetDir -i $MainProject
+
+GetNugetInfo "$NugetDir\$MainProject" $MainProject
+
+foreach ($Project in GetReferencedProjects $MainProject) {
+    $ProjectShort = $Project.split("\")[-1]
+    GetNugetInfo "$NugetDir\$ProjectShort" $Project
+}
 
 Write-Host "--- ... for docker ---"
 $DockerDir = "$PublishFolder/openSourceInformation/docker"
@@ -60,14 +63,14 @@ $containerId = & docker run --rm -d --entrypoint /bin/bash vcon_image -c 'sleep 
 $filesLs = docker exec $containerId sh -c 'cd /usr/share/common-licenses && ls'
 [string[]]$files = $filesLs.split(" ")
 
-function CopyLicenseFile{
+function CopyLicenseFile {
     param(
         $filename
     )
     docker cp "$containerId`:/usr/share/common-licenses/$filename" $DockerDir 2> $null
 }
 
-for ($i = 0; $i -lt $files.Length; $i+=1){
+for ($i = 0; $i -lt $files.Length; $i += 1) {
     CopyLicenseFile $files[$i]
 }
 
