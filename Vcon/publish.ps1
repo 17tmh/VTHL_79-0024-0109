@@ -2,7 +2,7 @@
 
 $PublishFolder = "$PSScriptRoot/bin/publish"
 
-Write-Host "--- Removing folder $PublishFolder ---"
+Write-Host "--- Removing (old) folder $PublishFolder ---"
 Remove-Item -Recurse -Force $PublishFolder 2> $null
 
 Write-Host "--- Starting build ---"
@@ -24,11 +24,11 @@ $VersionFile =
 
 WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$VconFullVersion.md" $VersionFile
 
-Write-Host "---  Building Docker image: vcon_image ---"
+Write-Host "--- Building Docker image: vcon_image ---"
 docker image rm vcon_image
 docker build -t vcon_image -f Dockerfile .
 
-Write-Host "---  Extracting image license information  ---"
+Write-Host "--- Extracting image license information ---"
 $ImageLicenseInfo = & docker run --rm --entrypoint python3 vcon_image /LicenseInfo/GetLicenseInformation.py
 WriteUtf8NoBom "$PublishFolder/DockerImageLicenseInfo.md" $ImageLicenseInfo 
 
@@ -54,7 +54,7 @@ docker cp "$containerId`:/usr/share/dotnet/ThirdPartyNotices.txt" "$PublishFolde
 
 docker stop $containerId > $null
 
-Write-Host "---  Saving Docker image: bin/publish/vcon_image.tar ---"
+Write-Host "--- Saving Docker image: bin/publish/vcon_image.tar ---"
 docker save --output bin/publish/vcon_image.tar vcon_image
 
-Write-Host "---  Done! ---"
+Write-Host "--- Done! ---"
