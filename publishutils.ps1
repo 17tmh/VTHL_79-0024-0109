@@ -8,14 +8,12 @@ function GetVersionFromCsproj {
     $VersionPrefix = $CsprojContent.Project.PropertyGroup.VersionPrefix
     $VersionSuffix = $CsprojContent.Project.PropertyGroup.VersionSuffix
 
-    if ([string]::IsNullOrEmpty($versionSuffix)) {
-        $FullVersion = $VersionPrefix
+    if ([string]::IsNullOrEmpty($VersionSuffix)) {
+        return $VersionPrefix
     }
     else {
-        $FullVersion = $VersionPrefix + "-" + $VersionSuffix
+        return $VersionPrefix + "-" + $VersionSuffix
     }
-
-    $FullVersion
 }
 
 function WriteUtf8NoBom {
@@ -40,7 +38,7 @@ function GetReferencedProjects {
             $list.Add($ProjectReference.Include)
         }
     }
-    $list
+    return $list
 }
 
 function GetNugetInfo {
@@ -69,5 +67,5 @@ function CompileVersionFile {
         $ProjectShort = $Project.split("\")[-1]
         $VersionFile = $VersionFile + "- $ProjectShort : ``$Version``" + [System.Environment]::NewLine
     }
-    $VersionFile
+    return $VersionFile
 }
