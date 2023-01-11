@@ -9,7 +9,7 @@ Write-Host "--- Starting build ---"
 dotnet publish --output bin/publish --configuration Release
 
 $MainProject = "Vcon.csproj"
-$MainFullVersion = GetVersionFromCsproj "Vcon.csproj"
+$MainFullVersion = GetVersionFromCsproj $MainProject
 
 $VersionFile =
 "## Version of main assembly (= the one in the file name)

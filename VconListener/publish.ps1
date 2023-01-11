@@ -1,29 +1,30 @@
 . "../publishutils.ps1"
 
 $PublishFolder = "$PSScriptRoot/bin/publish"
-$MainProject = "VconListener.csproj"
 
-Remove-Item -Recurse -Force $PublishFolder 2> $null # Folder may not exist yet
-Write-Output "--- Removed folder $PublishFolder ---"
-Start-Sleep -Seconds 1
+Write-Host "--- Removing (old) folder $PublishFolder ---"
+Remove-Item -Recurse -Force $PublishFolder 2> $null
 
 Write-Output "--- Start build ---"
-Start-Sleep -Seconds 1
 dotnet publish --output bin/publish --configuration Release --runtime win-x86 --self-contained true -p:PublishSingleFile=true
 
-$CommonFullVersion = GetVersionFromCsproj "..\Common\Common.csproj"
-$VthlLibraryVconFullVersion = GetVersionFromCsproj "..\VthlLibrary.Vcon\VthlLibrary.Vcon.csproj"
-$VconListenerFullVersion = GetVersionFromCsproj "VconListener.csproj"
+$MainProject = "VconListener.csproj"
+$MainFullVersion = GetVersionFromCsproj $MainProject
 
 $VersionFile =
-"## Main assembly (= version in file name)
-- VconListenerFullVersion = ``$VconListenerFullVersion``
+"## Version of main assembly (= the one in the file name)
+- $MainProject : ``$MainFullVersion``
 
-## Library assemblies:
-- CommonFullVersion = ``$CommonFullVersion``
-- VthlLibraryVconFullVersion = ``$VthlLibraryVconFullVersion``" 
+## Versions of referenced assemblies:
+"
 
-WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$VconListenerFullVersion.md" $VersionFile
+foreach ($Project in GetReferencedProjects $MainProject) {
+    $Version = GetVersionFromCsproj $Project
+    $ProjectShort = $Project.split("\")[-1]
+    $VersionFile = $VersionFile + "- $ProjectShort : ``$Version``" + [System.Environment]::NewLine
+}
+
+WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" $VersionFile
 
 Write-Host "--- Compiling license information ---"
 
@@ -36,8 +37,13 @@ Copy-Item -Path "c:\Program Files\dotnet\ThirdPartyNotices.txt" -Destination $Do
 Write-Host "--- ... for nuget ---"
 $NugetDir = "$PublishFolder/openSourceInformation/nuget"
 New-Item -Path $NugetDir -ItemType "directory" > $null
-# Using https://www.nuget.org/packages/dotnet-project-licenses/2.5.0
-dotnet-project-licenses.exe -o -t -md -e -c -l Warning -f $NugetDir -i $MainProject
+
+GetNugetInfo "$NugetDir\$MainProject" $MainProject
+
+foreach ($Project in GetReferencedProjects $MainProject) {
+    $ProjectShort = $Project.split("\")[-1]
+    GetNugetInfo "$NugetDir\$ProjectShort" $Project
+}
 
 Write-Output "---  Done! Closing ... ---"
 Start-Sleep -Seconds 1
