@@ -10,7 +10,7 @@ dotnet publish --output bin/publish --configuration Release
 
 $MainProject = "Vcon.csproj"
 $MainFullVersion = GetVersionFromCsproj $MainProject
-WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" (CompileVersionFile $MainProject)
+WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" (GetVersionFile $MainProject)
 
 Write-Host "--- Building Docker image: vcon_image ---"
 docker image rm vcon_image

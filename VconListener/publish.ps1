@@ -10,7 +10,7 @@ dotnet publish --output bin/publish --configuration Release --runtime win-x86 --
 
 $MainProject = "VconListener.csproj"
 $MainFullVersion = GetVersionFromCsproj $MainProject
-WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" (CompileVersionFile $MainProject)
+WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" (GetVersionFile $MainProject)
 
 Write-Host "--- Compiling license information ---"
 

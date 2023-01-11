@@ -50,7 +50,7 @@ function WriteNugetInfo {
     dotnet-project-licenses.exe -o -t -md -e -c -l Warning -f $OutDir -i $Project
 }
 
-function CompileVersionFile {
+function GetVersionFile {
     param(
         $MainProject
     )
