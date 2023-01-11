@@ -33,22 +33,20 @@ docker save --output bin/publish/vcon_image.tar vcon_image
 
 Write-Host "--- Compiling license information ---"
 
-$DotnetDir = "$PublishFolder/openSourceInformation/dotnet"
-$NugetDir = "$PublishFolder/openSourceInformation/nuget"
-$DockerDir = "$PublishFolder/openSourceInformation/docker"
-
 Write-Host "--- ... for dotnet ---"
-
+$DotnetDir = "$PublishFolder/openSourceInformation/dotnet"
 New-Item -Path $DotnetDir -ItemType "directory" > $null
 Copy-Item -Path "c:\Program Files\dotnet\LICENSE.txt" -Destination $DotnetDir
 Copy-Item -Path "c:\Program Files\dotnet\ThirdPartyNotices.txt" -Destination $DotnetDir
 
 Write-Host "--- ... for nuget ---"
+$NugetDir = "$PublishFolder/openSourceInformation/nuget"
 New-Item -Path $NugetDir -ItemType "directory" > $null
 # Using https://www.nuget.org/packages/dotnet-project-licenses/2.5.0
 dotnet-project-licenses.exe -o -t -md -e -c -l Warning -f $NugetDir -i Vcon.csproj
 
 Write-Host "--- ... for docker ---"
+$DockerDir = "$PublishFolder/openSourceInformation/docker"
 New-Item -Path $DockerDir -ItemType "directory" > $null
 
 $ImageLicenseInfo = & docker run --rm --entrypoint python3 vcon_image /LicenseInfo/GetLicenseInformation.py
