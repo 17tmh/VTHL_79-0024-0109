@@ -10,21 +10,7 @@ dotnet publish --output bin/publish --configuration Release --runtime win-x86 --
 
 $MainProject = "VconListener.csproj"
 $MainFullVersion = GetVersionFromCsproj $MainProject
-
-$VersionFile =
-"## Version of main assembly (= the one in the file name)
-- $MainProject : ``$MainFullVersion``
-
-## Versions of referenced assemblies:
-"
-
-foreach ($Project in GetReferencedProjects $MainProject) {
-    $Version = GetVersionFromCsproj $Project
-    $ProjectShort = $Project.split("\")[-1]
-    $VersionFile = $VersionFile + "- $ProjectShort : ``$Version``" + [System.Environment]::NewLine
-}
-
-WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" $VersionFile
+WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" (CompileVersionFile $MainProject)
 
 Write-Host "--- Compiling license information ---"
 

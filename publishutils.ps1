@@ -18,7 +18,7 @@ function GetVersionFromCsproj {
     $FullVersion
 }
 
-function WriteUtf8NoBom{
+function WriteUtf8NoBom {
     param (
         $Path,
         $Content
@@ -43,11 +43,31 @@ function GetReferencedProjects {
     $list
 }
 
-function GetNugetInfo{
+function GetNugetInfo {
     param(
         $OutDir,
         $Project
     )
     # Using https://www.nuget.org/packages/dotnet-project-licenses/2.5.0
     dotnet-project-licenses.exe -o -t -md -e -c -l Warning -f $OutDir -i $Project
+}
+
+function CompileVersionFile {
+    param(
+        $MainProject
+    )
+
+    $MainFullVersion = GetVersionFromCsproj $MainProject
+    $VersionFile =
+    "## Version of main assembly (= the one in the file name)
+- $MainProject : ``$MainFullVersion``
+
+## Versions of referenced assemblies:
+"
+    foreach ($Project in GetReferencedProjects $MainProject) {
+        $Version = GetVersionFromCsproj $Project
+        $ProjectShort = $Project.split("\")[-1]
+        $VersionFile = $VersionFile + "- $ProjectShort : ``$Version``" + [System.Environment]::NewLine
+    }
+    $VersionFile
 }
