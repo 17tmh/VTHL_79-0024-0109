@@ -42,3 +42,12 @@ function GetReferencedProjects {
     }
     $list
 }
+
+function GetNugetInfo{
+    param(
+        $OutDir,
+        $Project
+    )
+    # Using https://www.nuget.org/packages/dotnet-project-licenses/2.5.0
+    dotnet-project-licenses.exe -o -t -md -e -c -l Warning -f $OutDir -i $Project
+}
