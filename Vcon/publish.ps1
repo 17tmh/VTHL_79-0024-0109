@@ -31,11 +31,11 @@ Write-Host "--- ... for nuget ---"
 $NugetDir = "$PublishFolder/openSourceInformation/nuget"
 New-Item -Path $NugetDir -ItemType "directory" > $null
 
-GetNugetInfo "$NugetDir\$MainProject" $MainProject
+WriteNugetInfo "$NugetDir\$MainProject" $MainProject
 
 foreach ($Project in GetReferencedProjects $MainProject) {
     $ProjectShort = $Project.split("\")[-1]
-    GetNugetInfo "$NugetDir\$ProjectShort" $Project
+    WriteNugetInfo "$NugetDir\$ProjectShort" $Project
 }
 
 Write-Host "--- ... for docker ---"

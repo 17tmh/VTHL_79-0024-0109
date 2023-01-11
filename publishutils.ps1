@@ -41,7 +41,7 @@ function GetReferencedProjects {
     return $list
 }
 
-function GetNugetInfo {
+function WriteNugetInfo {
     param(
         $OutDir,
         $Project
