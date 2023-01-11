@@ -58,12 +58,12 @@ function CompileVersionFile {
     )
 
     $MainFullVersion = GetVersionFromCsproj $MainProject
-    $VersionFile =
-    "## Version of main assembly (= the one in the file name)
-- $MainProject : ``$MainFullVersion``
+    
+    $VersionFile = "## Version of main project (= the one in the file name)" + [System.Environment]::NewLine
+    $VersionFile += "- $MainProject : ``$MainFullVersion``" + [System.Environment]::NewLine
+    $VersionFile += [System.Environment]::NewLine
+    $VersionFile += "## Versions of referenced projects" + [System.Environment]::NewLine
 
-## Versions of referenced assemblies:
-"
     foreach ($Project in GetReferencedProjects $MainProject) {
         $Version = GetVersionFromCsproj $Project
         $ProjectShort = $Project.split("\")[-1]
