@@ -28,11 +28,31 @@ Write-Host "--- Building Docker image: vcon_image ---"
 docker image rm vcon_image
 docker build -t vcon_image -f Dockerfile .
 
-Write-Host "--- Extracting image license information ---"
-$ImageLicenseInfo = & docker run --rm --entrypoint python3 vcon_image /LicenseInfo/GetLicenseInformation.py
-WriteUtf8NoBom "$PublishFolder/DockerImageLicenseInfo.md" $ImageLicenseInfo 
+Write-Host "--- Saving Docker image: bin/publish/vcon_image.tar ---"
+docker save --output bin/publish/vcon_image.tar vcon_image
 
-New-Item -Path "$PublishFolder/Licenses" -ItemType "directory"
+Write-Host "--- Compiling license information ---"
+
+$DotnetDir = "$PublishFolder/openSourceInformation/dotnet"
+$NugetDir = "$PublishFolder/openSourceInformation/nuget"
+$DockerDir = "$PublishFolder/openSourceInformation/docker"
+
+Write-Host "--- ... for dotnet ---"
+
+New-Item -Path $DotnetDir -ItemType "directory" > $null
+Copy-Item -Path "c:\Program Files\dotnet\LICENSE.txt" -Destination $DotnetDir
+Copy-Item -Path "c:\Program Files\dotnet\ThirdPartyNotices.txt" -Destination $DotnetDir
+
+Write-Host "--- ... for nuget ---"
+New-Item -Path $NugetDir -ItemType "directory" > $null
+# Using https://www.nuget.org/packages/dotnet-project-licenses/2.5.0
+dotnet-project-licenses.exe -o -t -md -e -c -l Warning -f $NugetDir -i Vcon.csproj
+
+Write-Host "--- ... for docker ---"
+New-Item -Path $DockerDir -ItemType "directory" > $null
+
+$ImageLicenseInfo = & docker run --rm --entrypoint python3 vcon_image /LicenseInfo/GetLicenseInformation.py
+WriteUtf8NoBom "$DockerDir/DockerImageLicenses.md" $ImageLicenseInfo 
 
 $containerId = & docker run --rm -d --entrypoint /bin/bash vcon_image -c 'sleep infinity'
 $filesLs = docker exec $containerId sh -c 'cd /usr/share/common-licenses && ls'
@@ -42,19 +62,16 @@ function CopyLicenseFile{
     param(
         $filename
     )
-    docker cp "$containerId`:/usr/share/common-licenses/$filename" "$PublishFolder/Licenses" 2> $null
+    docker cp "$containerId`:/usr/share/common-licenses/$filename" $DockerDir 2> $null
 }
 
 for ($i = 0; $i -lt $files.Length; $i+=1){
     CopyLicenseFile $files[$i]
 }
 
-docker cp "$containerId`:/usr/share/dotnet/LICENSE.txt" "$PublishFolder/dotnet_LICENSE.txt" 2> $null
-docker cp "$containerId`:/usr/share/dotnet/ThirdPartyNotices.txt" "$PublishFolder/dotnet_ThirdPartyNotices.txt" 2> $null
+docker cp "$containerId`:/usr/share/dotnet/LICENSE.txt" "$DockerDir/dotnet_LICENSE.txt" 2> $null
+docker cp "$containerId`:/usr/share/dotnet/ThirdPartyNotices.txt" "$DockerDir/dotnet_ThirdPartyNotices.txt" 2> $null
 
 docker stop $containerId > $null
-
-Write-Host "--- Saving Docker image: bin/publish/vcon_image.tar ---"
-docker save --output bin/publish/vcon_image.tar vcon_image
 
 Write-Host "--- Done! ---"
