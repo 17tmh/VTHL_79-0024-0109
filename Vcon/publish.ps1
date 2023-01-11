@@ -9,21 +9,27 @@ Remove-Item -Recurse -Force $PublishFolder 2> $null
 Write-Host "--- Starting build ---"
 dotnet publish --output bin/publish --configuration Release
 
-$CommonFullVersion = GetVersionFromCsproj "..\Common\Common.csproj"
-$VthlLibraryHs4FullVersion = GetVersionFromCsproj "..\VthlLibrary.Hs4\VthlLibrary.Hs4.csproj"
-$VthlLibraryVconFullVersion = GetVersionFromCsproj "..\VthlLibrary.Vcon\VthlLibrary.Vcon.csproj"
-$VconFullVersion = GetVersionFromCsproj "Vcon.csproj"
+# $CommonFullVersion = GetVersionFromCsproj "..\Common\Common.csproj"
+# $VthlLibraryHs4FullVersion = GetVersionFromCsproj "..\VthlLibrary.Hs4\VthlLibrary.Hs4.csproj"
+# $VthlLibraryVconFullVersion = GetVersionFromCsproj "..\VthlLibrary.Vcon\VthlLibrary.Vcon.csproj"
+$MainFullVersion = GetVersionFromCsproj "Vcon.csproj"
 
 $VersionFile =
-"## Main assembly (= version in file name)
-- VconListenerFullVersion = ``$VconFullVersion``
+"## Version of main assembly (= the one in the file name)
+- $MainProject : ``$MainFullVersion``
 
-## Library assemblies:
-- CommonFullVersion = ``$CommonFullVersion``
-- VthlLibraryHs4FullVersion = ``$VthlLibraryHs4FullVersion``
-- VthlLibraryVconFullVersion = ``$VthlLibraryVconFullVersion``" 
+## Versions of referenced assemblies:
+"
 
-WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$VconFullVersion.md" $VersionFile
+$ReferencedProjects = GetReferencedProjects $MainProject
+foreach($Project in $ReferencedProjects)
+{
+    $Version = GetVersionFromCsproj $Project
+    $ProjectShort = $Project.split("\")[-1]
+    $VersionFile = $VersionFile + "- $ProjectShort : ``$Version``" + [System.Environment]::NewLine
+}
+
+WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" $VersionFile
 
 Write-Host "--- Building Docker image: vcon_image ---"
 docker image rm vcon_image
