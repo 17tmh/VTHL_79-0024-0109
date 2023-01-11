@@ -1,6 +1,7 @@
 . "../publishutils.ps1"
 
 $PublishFolder = "$PSScriptRoot/bin/publish"
+$MainProject = "Vcon.csproj"
 
 Write-Host "--- Removing (old) folder $PublishFolder ---"
 Remove-Item -Recurse -Force $PublishFolder 2> $null
@@ -43,7 +44,7 @@ Write-Host "--- ... for nuget ---"
 $NugetDir = "$PublishFolder/openSourceInformation/nuget"
 New-Item -Path $NugetDir -ItemType "directory" > $null
 # Using https://www.nuget.org/packages/dotnet-project-licenses/2.5.0
-dotnet-project-licenses.exe -o -t -md -e -c -l Warning -f $NugetDir -i Vcon.csproj
+dotnet-project-licenses.exe -o -t -md -e -c -l Warning -f $NugetDir -i $MainProject
 
 Write-Host "--- ... for docker ---"
 $DockerDir = "$PublishFolder/openSourceInformation/docker"
