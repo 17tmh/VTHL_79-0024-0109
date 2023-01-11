@@ -2,12 +2,10 @@
 
 $PublishFolder = "$PSScriptRoot/bin/publish"
 
-Write-Output "--- Removing folder $PublishFolder ---"
-Remove-Item -Recurse -Force $PublishFolder 2> $null # Folder may not exist yet
-Start-Sleep -Seconds 1
+Write-Host "--- Removing folder $PublishFolder ---"
+Remove-Item -Recurse -Force $PublishFolder 2> $null
 
-Write-Output "--- Starting build ---"
-Start-Sleep -Seconds 1
+Write-Host "--- Starting build ---"
 dotnet publish --output bin/publish --configuration Release
 
 $CommonFullVersion = GetVersionFromCsproj "..\Common\Common.csproj"
@@ -26,44 +24,34 @@ $VersionFile =
 
 WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$VconFullVersion.md" $VersionFile
 
-Write-Output "---  Building Docker image: vcon_image ---"
+Write-Host "---  Building Docker image: vcon_image ---"
 docker image rm vcon_image
 docker build -t vcon_image -f Dockerfile .
 
-Write-output "---  Extracting image license information  ---"
+Write-Host "---  Extracting image license information  ---"
 $ImageLicenseInfo = & docker run --rm --entrypoint python3 vcon_image /LicenseInfo/GetLicenseInformation.py
 WriteUtf8NoBom "$PublishFolder/DockerImageLicenseInfo.md" $ImageLicenseInfo 
 
 New-Item -Path "$PublishFolder/Licenses" -ItemType "directory"
 
-function StoreLicenseFile{
-	param (
-		$FileName
-	)
-	$Content = & docker run --rm --entrypoint cat vcon_image "/usr/share/common-licenses/$FileName"
-	WriteUtf8NoBom "$PublishFolder/Licenses/$FileName.txt" $Content
+$containerId = & docker run --rm -d --entrypoint /bin/bash vcon_image -c 'sleep infinity'
+$filesLs = docker exec $containerId sh -c 'cd /usr/share/common-licenses && ls'
+[string[]]$files = $filesLs.split(" ")
+
+function CopyLicenseFile{
+    param(
+        $filename
+    )
+    docker cp "$containerId`:/usr/share/common-licenses/$filename" "$PublishFolder/Licenses" 2> $null
 }
 
-StoreLicenseFile "Apache-2.0"
-StoreLicenseFile "Artistic"
-StoreLicenseFile "BSD"
-StoreLicenseFile "CC0-1.0"
-StoreLicenseFile "GFDL"
-StoreLicenseFile "GFDL-1.2"
-StoreLicenseFile "GFDL-1.3"
-StoreLicenseFile "GPL"
-StoreLicenseFile "GPL-1"
-StoreLicenseFile "GPL-2"
-StoreLicenseFile "GPL-3"
-StoreLicenseFile "LGPL"
-StoreLicenseFile "LGPL-2"
-StoreLicenseFile "LGPL-2.1"
-StoreLicenseFile "LGPL-3"
-StoreLicenseFile "MPL-1.1"
-StoreLicenseFile "MPL-2.0"
+for ($i = 0; $i -lt $files.Length; $i+=1){
+    CopyLicenseFile $files[$i]
+}
 
-Write-Output "---  Saving Docker image: bin/publish/vcon_image.tar ---"
+docker stop $containerId > $null
+
+Write-Host "---  Saving Docker image: bin/publish/vcon_image.tar ---"
 docker save --output bin/publish/vcon_image.tar vcon_image
 
-Write-Output "---  Done! ---"
-Start-Sleep -Seconds 1
+Write-Host "---  Done! ---"
