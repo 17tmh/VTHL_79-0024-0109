@@ -53,7 +53,7 @@ function CopyLicenseFile {
     param(
         $filename
     )
-    docker cp "$containerId`:/usr/share/common-licenses/$filename" $DockerDir 2> $null
+    docker cp "$containerId`:/usr/share/common-licenses/$filename" "$DockerDir\$filename.txt" 2> $null
 }
 
 for ($i = 0; $i -lt $files.Length; $i += 1) {
