@@ -8,12 +8,16 @@ function GetVersionFromCsproj {
     $VersionPrefix = $CsprojContent.Project.PropertyGroup.VersionPrefix
     $VersionSuffix = $CsprojContent.Project.PropertyGroup.VersionSuffix
 
+    if ([string]::IsNullOrEmpty($VersionSuffix) -and [string]::IsNullOrEmpty($VersionPrefix)) {
+        return "not_specified"
+    }
     if ([string]::IsNullOrEmpty($VersionSuffix)) {
         return $VersionPrefix
     }
-    else {
-        return $VersionPrefix + "-" + $VersionSuffix
+    if ([string]::IsNullOrEmpty($VersionPrefix)) {
+        return $VersionSuffix
     }
+    return $VersionPrefix + "-" + $VersionSuffix
 }
 
 function WriteUtf8NoBom {
