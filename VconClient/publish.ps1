@@ -2,6 +2,7 @@
 
 $PublishFolder = "$PSScriptRoot/bin/publish"
 $MainProject = "VconClient.csproj"
+$OpenSourceDir = "openSourceInformation"
 
 Write-Host "--- Removing (old) folder $PublishFolder ---"
 Remove-Item -Recurse -Force $PublishFolder 2> $null
@@ -14,14 +15,8 @@ WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" (GetVersionFi
 
 Write-Host "--- Compiling license information ---"
 
-$OpenSourceDir = "openSourceInformation"
-
 Write-Host "--- ... for dotnet ---"
-$DotnetLicenseDir = "$PublishFolder/$OpenSourceDir/dotnet"
-New-Item -Path $DotnetLicenseDir -ItemType "directory" > $null
-$DotnetInstallDir = (Get-Command dotnet).Path | Split-Path
-Copy-Item -Path "$DotnetInstallDir\LICENSE.txt" -Destination $DotnetLicenseDir
-Copy-Item -Path "$DotnetInstallDir\ThirdPartyNotices.txt" -Destination $DotnetLicenseDir
+CopyDotnetLicense "$PublishFolder/$OpenSourceDir"
 
 Write-Host "--- ... for nuget ---"
 $NugetLicenseDir = "$PublishFolder/$OpenSourceDir/nuget"

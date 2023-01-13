@@ -73,3 +73,14 @@ function GetVersionFile {
     }
     return $VersionFile
 }
+
+function CopyDotnetLicense {
+    param(
+        $targetDir
+    )
+    $fullTargetDir = "$targetDir/dotnet"
+    New-Item -Path $fullTargetDir -ItemType "directory" > $null
+    $DotnetInstallDir = (Get-Command dotnet).Path | Split-Path
+    Copy-Item -Path "$DotnetInstallDir\LICENSE.txt" -Destination $fullTargetDir
+    Copy-Item -Path "$DotnetInstallDir\ThirdPartyNotices.txt" -Destination $fullTargetDir
+}
