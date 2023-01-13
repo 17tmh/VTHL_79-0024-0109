@@ -13,12 +13,12 @@ dotnet publish $MainProject --output $PublishFolder --configuration Release
 $MainFullVersion = GetVersionFromCsproj $MainProject
 WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" (GetVersionFile $MainProject)
 
-Write-Host "--- Building Docker image: vcon_image ---"
+Write-Host "--- Building Docker image ---"
 
 docker image rm $ImageName
 docker build -t $ImageName -f Dockerfile .
 
-Write-Host "--- Saving Docker image: bin/publish/vcon_image.tar ---"
+Write-Host "--- Saving Docker image ---"
 docker save --output "$PublishFolder\$ImageName.tar" $ImageName
 
 Write-Host "--- Compiling license information ---"
@@ -28,8 +28,9 @@ $OpenSourceDir = "openSourceInformation"
 Write-Host "--- ... for dotnet ---"
 $DotnetLicenseDir = "$PublishFolder/$OpenSourceDir/dotnet"
 New-Item -Path $DotnetLicenseDir -ItemType "directory" > $null
-Copy-Item -Path "c:\Program Files\dotnet\LICENSE.txt" -Destination $DotnetLicenseDir
-Copy-Item -Path "c:\Program Files\dotnet\ThirdPartyNotices.txt" -Destination $DotnetLicenseDir
+$DotnetInstallDir = (Get-Command dotnet).Path | Split-Path
+Copy-Item -Path "$DotnetInstallDir\LICENSE.txt" -Destination $DotnetLicenseDir
+Copy-Item -Path "$DotnetInstallDir\ThirdPartyNotices.txt" -Destination $DotnetLicenseDir
 
 Write-Host "--- ... for nuget ---"
 $NugetLicenseDir = "$PublishFolder/$OpenSourceDir/nuget"
