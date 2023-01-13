@@ -26,28 +26,28 @@ Write-Host "--- Compiling license information ---"
 $OpenSourceDir = "openSourceInformation"
 
 Write-Host "--- ... for dotnet ---"
-$DotnetDir = "$PublishFolder/$OpenSourceDir/dotnet"
-New-Item -Path $DotnetDir -ItemType "directory" > $null
-Copy-Item -Path "c:\Program Files\dotnet\LICENSE.txt" -Destination $DotnetDir
-Copy-Item -Path "c:\Program Files\dotnet\ThirdPartyNotices.txt" -Destination $DotnetDir
+$DotnetLicenseDir = "$PublishFolder/$OpenSourceDir/dotnet"
+New-Item -Path $DotnetLicenseDir -ItemType "directory" > $null
+Copy-Item -Path "c:\Program Files\dotnet\LICENSE.txt" -Destination $DotnetLicenseDir
+Copy-Item -Path "c:\Program Files\dotnet\ThirdPartyNotices.txt" -Destination $DotnetLicenseDir
 
 Write-Host "--- ... for nuget ---"
-$NugetDir = "$PublishFolder/$OpenSourceDir/nuget"
-New-Item -Path $NugetDir -ItemType "directory" > $null
+$NugetLicenseDir = "$PublishFolder/$OpenSourceDir/nuget"
+New-Item -Path $NugetLicenseDir -ItemType "directory" > $null
 
-WriteNugetInfo "$NugetDir\$MainProject" $MainProject
+WriteNugetInfo "$NugetLicenseDir\$MainProject" $MainProject
 
 foreach ($Project in GetReferencedProjects $MainProject) {
     $ProjectShort = $Project.split("\")[-1]
-    WriteNugetInfo "$NugetDir\$ProjectShort" $Project
+    WriteNugetInfo "$NugetLicenseDir\$ProjectShort" $Project
 }
 
 Write-Host "--- ... for docker ---"
-$DockerDir = "$PublishFolder/$OpenSourceDir/docker"
-New-Item -Path $DockerDir -ItemType "directory" > $null
+$DockerLicenseDir = "$PublishFolder/$OpenSourceDir/docker"
+New-Item -Path $DockerLicenseDir -ItemType "directory" > $null
 
 $ImageLicenseInfo = & docker run --rm --entrypoint python3 $ImageName /LicenseInfo/GetLicenseInformation.py
-WriteUtf8NoBom "$DockerDir/DockerImageLicenses.md" $ImageLicenseInfo 
+WriteUtf8NoBom "$DockerLicenseDir/DockerImageLicenses.md" $ImageLicenseInfo 
 
 $containerId = & docker run --rm -d --entrypoint /bin/bash $ImageName -c 'sleep infinity'
 $filesLs = docker exec $containerId sh -c 'cd /usr/share/common-licenses && ls'
@@ -57,15 +57,15 @@ function CopyLicenseFile {
     param(
         $filename
     )
-    docker cp "$containerId`:/usr/share/common-licenses/$filename" "$DockerDir\$filename.txt" 2> $null
+    docker cp "$containerId`:/usr/share/common-licenses/$filename" "$DockerLicenseDir\$filename.txt" 2> $null
 }
 
 for ($i = 0; $i -lt $files.Length; $i += 1) {
     CopyLicenseFile $files[$i]
 }
 
-docker cp "$containerId`:/usr/share/dotnet/LICENSE.txt" "$DockerDir/dotnet_LICENSE.txt" 2> $null
-docker cp "$containerId`:/usr/share/dotnet/ThirdPartyNotices.txt" "$DockerDir/dotnet_ThirdPartyNotices.txt" 2> $null
+docker cp "$containerId`:/usr/share/dotnet/LICENSE.txt" "$DockerLicenseDir/dotnet_LICENSE.txt" 2> $null
+docker cp "$containerId`:/usr/share/dotnet/ThirdPartyNotices.txt" "$DockerLicenseDir/dotnet_ThirdPartyNotices.txt" 2> $null
 
 docker stop $containerId > $null
 
