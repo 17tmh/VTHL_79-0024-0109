@@ -54,24 +54,41 @@ function WriteNugetInfo {
     dotnet-project-licenses.exe -o -t -md -e -c -l Warning -f $OutDir -i $Project
 }
 
-function GetVersionFile {
+function CompileNugetInfo{
     param(
-        $MainProject
+        $targetDir,
+        $mainProject
+    )
+    $fullTargetDir = "$targetDir/nuget"
+    New-Item -Path $fullTargetDir -ItemType "directory" > $null
+    WriteNugetInfo "$fullTargetDir\$mainProject" $mainProject
+
+    foreach ($project in GetReferencedProjects $mainProject) {
+        $projectShort = $project.split("\")[-1]
+        WriteNugetInfo "$fullTargetDir\$projectShort" $project
+    }
+}
+
+function WriteVersionFile {
+    param(
+        $targetDir,
+        $mainProject
     )
 
-    $MainFullVersion = GetVersionFromCsproj $MainProject
+    $mainFullVersion = GetVersionFromCsproj $mainProject
     
-    $VersionFile = "## Version of main project (= the one in the file name)" + [System.Environment]::NewLine
-    $VersionFile += "- $MainProject : ``$MainFullVersion``" + [System.Environment]::NewLine
-    $VersionFile += [System.Environment]::NewLine
-    $VersionFile += "## Versions of referenced projects" + [System.Environment]::NewLine
+    $versionFile = "## Version of main project (= the one in the file name)" + [System.Environment]::NewLine
+    $versionFile += "- $mainProject : ``$mainFullVersion``" + [System.Environment]::NewLine
+    $versionFile += [System.Environment]::NewLine
+    $versionFile += "## Versions of referenced projects" + [System.Environment]::NewLine
 
-    foreach ($Project in GetReferencedProjects $MainProject) {
-        $Version = GetVersionFromCsproj $Project
-        $ProjectShort = $Project.split("\")[-1]
-        $VersionFile = $VersionFile + "- $ProjectShort : ``$Version``" + [System.Environment]::NewLine
+    foreach ($project in GetReferencedProjects $mainProject) {
+        $version = GetVersionFromCsproj $project
+        $projectShort = $project.split("\")[-1]
+        $versionFile = $versionFile + "- $projectShort : ``$version``" + [System.Environment]::NewLine
     }
-    return $VersionFile
+
+    WriteUtf8NoBom "$targetDir/ReleaseVersion_$mainFullVersion.md" $versionFile
 }
 
 function CopyDotnetLicense {
@@ -80,7 +97,7 @@ function CopyDotnetLicense {
     )
     $fullTargetDir = "$targetDir/dotnet"
     New-Item -Path $fullTargetDir -ItemType "directory" > $null
-    $DotnetInstallDir = (Get-Command dotnet).Path | Split-Path
-    Copy-Item -Path "$DotnetInstallDir\LICENSE.txt" -Destination $fullTargetDir
-    Copy-Item -Path "$DotnetInstallDir\ThirdPartyNotices.txt" -Destination $fullTargetDir
+    $dotnetInstallDir = (Get-Command dotnet).Path | Split-Path
+    Copy-Item -Path "$dotnetInstallDir\LICENSE.txt" -Destination $fullTargetDir
+    Copy-Item -Path "$dotnetInstallDir\ThirdPartyNotices.txt" -Destination $fullTargetDir
 }
