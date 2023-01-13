@@ -1,34 +1,38 @@
 . "../publishutils.ps1"
 
 $PublishFolder = "$PSScriptRoot/bin/publish"
+$MainProject = "Vcon.csproj"
+$ImageName = "vcon_image"
 
 Write-Host "--- Removing (old) folder $PublishFolder ---"
 Remove-Item -Recurse -Force $PublishFolder 2> $null
 
 Write-Host "--- Starting build ---"
-dotnet publish --output bin/publish --configuration Release
+dotnet publish $MainProject --output $PublishFolder --configuration Release
 
-$MainProject = "Vcon.csproj"
 $MainFullVersion = GetVersionFromCsproj $MainProject
 WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" (GetVersionFile $MainProject)
 
 Write-Host "--- Building Docker image: vcon_image ---"
-docker image rm vcon_image
-docker build -t vcon_image -f Dockerfile .
+
+docker image rm $ImageName
+docker build -t $ImageName -f Dockerfile .
 
 Write-Host "--- Saving Docker image: bin/publish/vcon_image.tar ---"
-docker save --output bin/publish/vcon_image.tar vcon_image
+docker save --output "$PublishFolder\$ImageName.tar" $ImageName
 
 Write-Host "--- Compiling license information ---"
 
+$OpenSourceDir = "openSourceInformation"
+
 Write-Host "--- ... for dotnet ---"
-$DotnetDir = "$PublishFolder/openSourceInformation/dotnet"
+$DotnetDir = "$PublishFolder/$OpenSourceDir/dotnet"
 New-Item -Path $DotnetDir -ItemType "directory" > $null
 Copy-Item -Path "c:\Program Files\dotnet\LICENSE.txt" -Destination $DotnetDir
 Copy-Item -Path "c:\Program Files\dotnet\ThirdPartyNotices.txt" -Destination $DotnetDir
 
 Write-Host "--- ... for nuget ---"
-$NugetDir = "$PublishFolder/openSourceInformation/nuget"
+$NugetDir = "$PublishFolder/$OpenSourceDir/nuget"
 New-Item -Path $NugetDir -ItemType "directory" > $null
 
 WriteNugetInfo "$NugetDir\$MainProject" $MainProject
@@ -39,13 +43,13 @@ foreach ($Project in GetReferencedProjects $MainProject) {
 }
 
 Write-Host "--- ... for docker ---"
-$DockerDir = "$PublishFolder/openSourceInformation/docker"
+$DockerDir = "$PublishFolder/$OpenSourceDir/docker"
 New-Item -Path $DockerDir -ItemType "directory" > $null
 
-$ImageLicenseInfo = & docker run --rm --entrypoint python3 vcon_image /LicenseInfo/GetLicenseInformation.py
+$ImageLicenseInfo = & docker run --rm --entrypoint python3 $ImageName /LicenseInfo/GetLicenseInformation.py
 WriteUtf8NoBom "$DockerDir/DockerImageLicenses.md" $ImageLicenseInfo 
 
-$containerId = & docker run --rm -d --entrypoint /bin/bash vcon_image -c 'sleep infinity'
+$containerId = & docker run --rm -d --entrypoint /bin/bash $ImageName -c 'sleep infinity'
 $filesLs = docker exec $containerId sh -c 'cd /usr/share/common-licenses && ls'
 [string[]]$files = $filesLs.split(" ")
 
