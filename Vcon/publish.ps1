@@ -10,8 +10,7 @@ Remove-Item -Recurse -Force $PublishFolder 2> $null
 Write-Host "--- Starting build ---"
 dotnet publish $MainProject --output $PublishFolder --configuration Release
 
-$MainFullVersion = GetVersionFromCsproj $MainProject
-WriteUtf8NoBom "$PublishFolder/ReleaseVersion_$MainFullVersion.md" (GetVersionFile $MainProject)
+WriteVersionFile $PublishFolder $MainProject
 
 Write-Host "--- Building Docker image ---"
 
@@ -26,22 +25,10 @@ Write-Host "--- Compiling license information ---"
 $OpenSourceDir = "openSourceInformation"
 
 Write-Host "--- ... for dotnet ---"
-$DotnetLicenseDir = "$PublishFolder/$OpenSourceDir/dotnet"
-New-Item -Path $DotnetLicenseDir -ItemType "directory" > $null
-$DotnetInstallDir = (Get-Command dotnet).Path | Split-Path
-Copy-Item -Path "$DotnetInstallDir\LICENSE.txt" -Destination $DotnetLicenseDir
-Copy-Item -Path "$DotnetInstallDir\ThirdPartyNotices.txt" -Destination $DotnetLicenseDir
+CopyDotnetLicense "$PublishFolder/$OpenSourceDir"
 
 Write-Host "--- ... for nuget ---"
-$NugetLicenseDir = "$PublishFolder/$OpenSourceDir/nuget"
-New-Item -Path $NugetLicenseDir -ItemType "directory" > $null
-
-WriteNugetInfo "$NugetLicenseDir\$MainProject" $MainProject
-
-foreach ($Project in GetReferencedProjects $MainProject) {
-    $ProjectShort = $Project.split("\")[-1]
-    WriteNugetInfo "$NugetLicenseDir\$ProjectShort" $Project
-}
+CompileNugetInfo "$PublishFolder/$OpenSourceDir" $MainProject
 
 Write-Host "--- ... for docker ---"
 $DockerLicenseDir = "$PublishFolder/$OpenSourceDir/docker"
@@ -67,7 +54,6 @@ for ($i = 0; $i -lt $files.Length; $i += 1) {
 
 docker cp "$containerId`:/usr/share/dotnet/LICENSE.txt" "$DockerLicenseDir/dotnet_LICENSE.txt" 2> $null
 docker cp "$containerId`:/usr/share/dotnet/ThirdPartyNotices.txt" "$DockerLicenseDir/dotnet_ThirdPartyNotices.txt" 2> $null
-
 docker stop $containerId > $null
 
 Write-Host "--- Done! ---"
