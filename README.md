@@ -1,4 +1,9 @@
-# 79-0024-0109 VCON
+# 79-0024-0109
+
+## About
+- This software was developed by VTHL as part of the diagnostic project for Trumpf punching machines
+- Activities lasted from spring 2021 to fall 2022
+- The project was put on hold because of internal clarification needs at Trumpf
 
 ## Tech Stack
 - C#
