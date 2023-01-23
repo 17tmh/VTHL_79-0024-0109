@@ -4,33 +4,33 @@ $PublishFolder = "$PSScriptRoot/bin/publish"
 $MainProject = "Vcon.csproj"
 $ImageName = "vcon_image"
 
-Write-Host "--- Removing (old) folder $PublishFolder ---"
+Write-Host -ForegroundColor Green "Removing (old) folder $PublishFolder"
 Remove-Item -Recurse -Force $PublishFolder 2> $null
 
-Write-Host "--- Starting build ---"
+Write-Host -ForegroundColor Green "Starting build"
 dotnet publish $MainProject --output $PublishFolder --configuration Release
 
 WriteVersionFile $PublishFolder $MainProject
 
-Write-Host "--- Building Docker image ---"
+Write-Host -ForegroundColor Green "Building Docker image"
 
 docker image rm $ImageName
 docker build -t $ImageName -f Dockerfile .
 
-Write-Host "--- Saving Docker image ---"
+Write-Host -ForegroundColor Green "Saving Docker image"
 docker save --output "$PublishFolder\$ImageName.tar" $ImageName
 
-Write-Host "--- Compiling license information ---"
+Write-Host -ForegroundColor Green "Compiling license information"
 
 $OpenSourceDir = "openSourceInformation"
 
-Write-Host "--- ... for dotnet ---"
+Write-Host -ForegroundColor Green "... for dotnet"
 CopyDotnetLicense "$PublishFolder/$OpenSourceDir"
 
-Write-Host "--- ... for nuget ---"
+Write-Host -ForegroundColor Green "... for nuget"
 CompileNugetInfo "$PublishFolder/$OpenSourceDir" $MainProject
 
-Write-Host "--- ... for docker ---"
+Write-Host -ForegroundColor Green "... for docker"
 $DockerLicenseDir = "$PublishFolder/$OpenSourceDir/docker"
 New-Item -Path $DockerLicenseDir -ItemType "directory" > $null
 
@@ -56,4 +56,4 @@ docker cp "$containerId`:/usr/share/dotnet/LICENSE.txt" "$DockerLicenseDir/dotne
 docker cp "$containerId`:/usr/share/dotnet/ThirdPartyNotices.txt" "$DockerLicenseDir/dotnet_ThirdPartyNotices.txt" 2> $null
 docker stop $containerId > $null
 
-Write-Host "--- Done! ---"
+Write-Host -ForegroundColor Green "Done!"
